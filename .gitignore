@@ -1,0 +1,12 @@
+node_modules
+dist
+.vercel
+
+# Página única com todos os assets embutidos, gerada por scripts/inline-site.py
+narvi-site.html
+
+# Material bruto pesado da fase de exploração do mascote (raposa original)
+reference/fox-*
+
+# Cache incremental do TypeScript
+*.tsbuildinfo
