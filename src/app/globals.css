@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
+/* Tododia design tokens: base neutra (estilo iOS/Android), uma cor de marca (verde de chamada) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f4f6;
+  --surface: #ffffff;
+  --surface-2: #f0f0f3;
+  --label: #0b0b0f;
+  --label-2: #5f5f66;
+  --label-3: #8e8e95;
+  --sep: rgba(60, 60, 67, 0.13);
+  --brand: #0a7f55;
+  --brand-ink: #ffffff;
+  --brand-soft: #e5f4ed;
+  --brand-ink-soft: #075c3d;
+  --warn: #a35f00;
+  --warn-soft: #fff3df;
+  --danger: #d1291b;
+  --danger-soft: #feeceb;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.03);
+  color-scheme: light;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #000000;
+    --surface: #161618;
+    --surface-2: #232326;
+    --label: #f5f5f7;
+    --label-2: #a1a1a8;
+    --label-3: #76767e;
+    --sep: rgba(84, 84, 88, 0.45);
+    --brand: #2fd08f;
+    --brand-ink: #032417;
+    --brand-soft: #0e2a1e;
+    --brand-ink-soft: #7ff0bf;
+    --warn: #ffb547;
+    --warn-soft: #2e2210;
+    --danger: #ff6a5c;
+    --danger-soft: #331512;
+    --shadow: none;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-sep: var(--sep);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink-soft: var(--brand-ink-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", "Segoe UI", system-ui, sans-serif;
+  --radius-card: 20px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  min-width: 0;
+}
+::selection {
+  background: color-mix(in srgb, var(--brand) 25%, transparent);
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.safe-b {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.safe-t {
+  padding-top: env(safe-area-inset-top);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter 0.22s ease-out both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .ring-pulse::before,
+  .ring-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  .ring-pulse::after {
+    animation-delay: 1.2s;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
 }

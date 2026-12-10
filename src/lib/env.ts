@@ -1,0 +1,39 @@
+import "server-only";
+
+/**
+ * Configuração lida das variáveis de ambiente.
+ * Sem as chaves do Supabase, o app roda em "modo demonstração":
+ * tudo funciona, mas os dados ficam em memória/arquivo local.
+ */
+const e = process.env;
+
+export const env = {
+  supabaseUrl: e.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  supabaseAnon: e.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  supabaseService: e.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  sessionSecret: e.SESSION_SECRET ?? "",
+  appUrl: (e.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  anthropicKey: e.ANTHROPIC_API_KEY ?? "",
+  anthropicModel: e.ANTHROPIC_MODEL ?? "claude-haiku-5-5",
+  waToken: e.WHATSAPP_TOKEN ?? "",
+  waPhoneId: e.WHATSAPP_PHONE_NUMBER_ID ?? "",
+  waAppSecret: e.WHATSAPP_APP_SECRET ?? "",
+  waVerifyToken: e.WHATSAPP_VERIFY_TOKEN ?? "",
+  waTemplate: e.WHATSAPP_TEMPLATE_RESUMO ?? "",
+  mpToken: e.MERCADOPAGO_ACCESS_TOKEN ?? "",
+  mpWebhookSecret: e.MERCADOPAGO_WEBHOOK_SECRET ?? "",
+};
+
+export const mode = {
+  supabase: Boolean(env.supabaseUrl && env.supabaseAnon),
+  anthropic: Boolean(env.anthropicKey),
+  whatsapp: Boolean(env.waToken && env.waPhoneId),
+  mercadopago: Boolean(env.mpToken),
+};
+
+export const isDemo = !mode.supabase;
+
+if (process.env.NODE_ENV === "production" && isDemo && !env.sessionSecret && process.env.NEXT_PHASE !== "phase-production-build") {
+  // Em produção sem Supabase é obrigatório definir SESSION_SECRET.
+  console.warn("[tododia] Modo demonstração em produção sem SESSION_SECRET: sessões usarão um segredo temporário.");
+}

@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { ipCliente, sessao } from "@/lib/auth/session";
+import { falaRoteiro, promptClara } from "@/lib/clara/engine";
+import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
+import { claude } from "@/lib/integrations/anthropic";
+import { limitar } from "@/lib/security/ratelimit";
+import { conversaSchema } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
+
+/** Próxima fala da Clara numa ligação de teste. */
+export async function POST(req: Request) {
+  try {
+    if (!mesmaOrigem(req)) return erro("Origem não permitida.", 403);
+    const s = await sessao();
+    if (!s) return erro("Faça login.", 401);
+    if (!limitar("fala:" + s.usuario.id, 40, 10 * 60 * 1000).ok || !limitar("fala-ip:" + (await ipCliente()), 80, 10 * 60 * 1000).ok)
+      return erro("Muitas mensagens em pouco tempo. Aguarde um pouco.", 429);
+    const p = z.object({ falas: conversaSchema }).safeParse(await lerJson(req));
+    if (!p.success) return erro("Conversa inválida.", 400);
+    const [idoso, remedios, contatos] = await Promise.all([s.store.idoso(), s.store.remedios(), s.store.contatos()]);
+    if (!idoso) return erro("Cadastre a pessoa acompanhada primeiro.", 409);
+    const falas = p.data.falas;
+
+    const msgs = [
+      { role: "user" as const, content: "(A ligação foi atendida. Diga sua primeira fala.)" },
+      ...falas.map((f) => ({ role: f.quem === "clara" ? ("assistant" as const) : ("user" as const), content: f.texto })),
+    ];
+    // a API exige alternância: junta mensagens seguidas do mesmo papel
+    const alternadas = msgs.reduce<typeof msgs>((acc, m) => {
+      const ult = acc[acc.length - 1];
+      if (ult && ult.role === m.role) ult.content += "\n" + m.content;
+      else acc.push({ ...m });
+      return acc;
+    }, []);
+    if (alternadas[alternadas.length - 1].role !== "user") alternadas.push({ role: "user", content: "(silêncio)" });
+
+    const ia = await claude(promptClara(idoso, remedios, contatos), alternadas);
+    const texto = (ia ?? falaRoteiro(idoso, remedios, contatos, falas)).replace(/[*_#`]/g, "").slice(0, 400);
+    return json({ texto: texto.replace("[FIM]", "").trim(), fim: texto.includes("[FIM]"), fonte: ia ? "ia" : "roteiro" });
+  } catch (e) {
+    if (e instanceof ErroHttp) return erro(e.message, e.status);
+    console.error(e);
+    return erro("Erro inesperado.", 500);
+  }
+}

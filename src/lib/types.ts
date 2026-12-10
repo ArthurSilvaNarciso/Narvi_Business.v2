@@ -1,0 +1,106 @@
+export type Nivel = "ok" | "warn" | "urg";
+export type Plano = "essencial" | "familia" | "cuidado";
+
+export interface Usuario {
+  id: string;
+  email: string;
+}
+
+export interface Perfil {
+  id: string;
+  nome: string;
+  whatsapp: string;
+}
+
+export interface Idoso {
+  id: string;
+  nome: string;
+  apelido: string;
+  idade: number | null;
+  cidade: string;
+  telefone: string;
+  horario: string; // HH:MM
+  gostos: string;
+  consentimento_idoso: boolean;
+  consentimento_em: string | null;
+}
+
+export interface Remedio {
+  id: string;
+  nome: string;
+  horario: string; // HH:MM
+}
+
+export interface Contato {
+  id: string;
+  nome: string;
+  parentesco: string;
+  whatsapp: string;
+  ordem: number;
+  recebe_whatsapp: boolean;
+}
+
+export interface Fala {
+  quem: "clara" | "idoso";
+  texto: string;
+}
+
+export interface Ligacao {
+  id: string;
+  inicio: string; // ISO
+  duracao_seg: number;
+  status: "atendida" | "nao_atendeu";
+  nivel: Nivel;
+  humor: string;
+  remedio: string;
+  resumo: string;
+  motivo: string;
+  transcricao: Fala[];
+  teste: boolean;
+}
+
+export interface Consentimento {
+  id: string;
+  tipo: "termos" | "privacidade" | "dados_saude" | "whatsapp" | "consentimento_idoso";
+  versao: string;
+  aceito: boolean;
+  criado_em: string;
+}
+
+export interface Assinatura {
+  plano: Plano;
+  status: "teste" | "pendente" | "ativa" | "pausada" | "cancelada";
+  mp_preapproval_id: string | null;
+  teste_ate: string | null;
+  atualizado_em: string;
+}
+
+export interface Mensagem {
+  id: string;
+  canal: "whatsapp";
+  destino: string;
+  conteudo: string;
+  status: "enviada" | "simulada" | "erro";
+  criado_em: string;
+}
+
+export const PLANOS: Record<Plano, { nome: string; preco: number; resumo: string; itens: string[] }> = {
+  essencial: {
+    nome: "Essencial",
+    preco: 99,
+    resumo: "Ligação de 3 minutos, 5 dias por semana",
+    itens: ["Ligação de segunda a sexta", "Lembrete de 1 remédio", "Resumo semanal no WhatsApp", "Alerta se não atender"],
+  },
+  familia: {
+    nome: "Família",
+    preco: 149,
+    resumo: "Ligação diária e resumo todo dia",
+    itens: ["Ligação todos os dias", "Lembrete de todos os remédios", "Resumo diário para até 3 contatos", "Alerta na hora para dor, queda ou confusão"],
+  },
+  cuidado: {
+    nome: "Cuidado+",
+    preco: 199,
+    resumo: "Duas ligações por dia e relatório médico",
+    itens: ["Ligação de manhã e à noite", "Relatório mensal para o médico", "Tudo do plano Família"],
+  },
+};

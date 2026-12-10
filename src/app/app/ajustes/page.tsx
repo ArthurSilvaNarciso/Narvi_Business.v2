@@ -1,0 +1,63 @@
+import { Bell, KeyRound, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
+import Link from "next/link";
+import { Group, LargeTitle, Row, SectionLabel } from "@/components/ui";
+import { sair } from "@/app/(auth)/actions";
+import { exigirSessao } from "@/lib/auth/session";
+import { fmtHora } from "@/lib/datas";
+import { PLANOS } from "@/lib/types";
+
+export const metadata = { title: "Ajustes" };
+
+export default async function Ajustes() {
+  const { store, usuario } = await exigirSessao();
+  const [perfil, idoso, remedios, contatos, assinatura] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.contatos(), store.assinatura()]);
+  return (
+    <div className="enter">
+      <LargeTitle title="Ajustes" />
+      <Group>
+        <div className="flex items-center gap-3 px-4 py-4">
+          <span className="grid size-12 place-items-center rounded-full bg-surface-2 text-[18px] font-semibold text-label-2">{(perfil?.nome || usuario.email).charAt(0).toUpperCase()}</span>
+          <div className="flex-1">
+            <p className="text-[17px] font-semibold">{perfil?.nome || "Sua conta"}</p>
+            <p className="truncate text-[14px] text-label-2">{usuario.email}</p>
+          </div>
+        </div>
+      </Group>
+
+      <SectionLabel>Pessoa acompanhada</SectionLabel>
+      <Group>
+        <Row href="/app/ajustes/pessoa" icon={<UserRound className="size-[18px]" />} title={idoso?.apelido || idoso?.nome || "Cadastrar"} detail={[idoso?.nome, idoso?.idade ? `${idoso.idade} anos` : "", idoso?.cidade].filter(Boolean).join(" · ")} />
+        <Row href="/app/ajustes/pessoa" icon={<Clock3 className="size-[18px]" />} title="Horário da ligação" value={idoso ? `${fmtHora(idoso.horario)}` : "—"} />
+        <Row href="/app/ajustes/remedios" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
+        <Row href="/app/ajustes/pessoa" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />
+      </Group>
+
+      <SectionLabel>Família</SectionLabel>
+      <Group>
+        <Row href="/app/ajustes/contatos" icon={<Users className="size-[18px]" />} title="Quem recebe os avisos" detail={contatos.map((c) => c.nome).join(", ") || "Nenhum contato"} />
+        <Row href="/app/ajustes/privacidade" icon={<Bell className="size-[18px]" />} title="Resumos no WhatsApp" />
+      </Group>
+
+      <SectionLabel>Conta</SectionLabel>
+      <Group>
+        <Row href="/app/ajustes/plano" icon={<CreditCard className="size-[18px]" />} title="Plano e pagamento" value={assinatura ? PLANOS[assinatura.plano].nome : "—"} />
+        <Row href="/app/ajustes/privacidade" icon={<Shield className="size-[18px]" />} title="Privacidade e dados" />
+        <Row href="/app/ajustes/senha" icon={<KeyRound className="size-[18px]" />} title="Trocar senha" />
+      </Group>
+
+      <Group className="mt-6">
+        <form action={sair}>
+          <button className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left text-[16px] text-danger active:bg-surface-2">
+            <LogOut className="size-5" /> Sair
+          </button>
+        </form>
+      </Group>
+
+      <p className="mt-6 px-8 text-center text-[13px] text-label-3">
+        A Clara é companhia e acompanhamento. Não substitui médico nem serviço de emergência. Emergência: 192.
+        <br />
+        <Link href="/termos" className="underline">Termos</Link> · <Link href="/privacidade" className="underline">Privacidade</Link>
+      </p>
+    </div>
+  );
+}
