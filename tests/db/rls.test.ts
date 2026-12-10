@@ -32,6 +32,7 @@ beforeAll(async () => {
   await admin.query(readFileSync("supabase/migrations/0004_cuidado.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0005_regras.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0006_recados.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0007_voz.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -207,10 +208,38 @@ describe("recados da família", () => {
   });
 });
 
+describe("ligação por telefone, memória e novidades", () => {
+  it("estado das ligações telefônicas fica invisível para usuários", async () => {
+    await admin.query(`insert into ligacoes_voz (owner_id,tipo) values ($1,'diaria')`, [B]);
+    await expect(como(B, (c) => c.query("select * from ligacoes_voz"))).rejects.toThrow(/permission denied/);
+    await expect(como(B, (c) => c.query(`insert into ligacoes_voz (owner_id,tipo) values ($1,'teste')`, [B]))).rejects.toThrow(/permission denied/);
+    await expect(admin.query(`insert into ligacoes_voz (owner_id,tipo,call_sid) values ($1,'diaria','forjado')`, [B])).rejects.toThrow(/check constraint/);
+  });
+  it("memória: família anota, mas não finge que a Clara aprendeu; cada família só vê a sua", async () => {
+    await admin.query(`insert into memorias (owner_id,tipo,texto,fonte) values ($1,'gosto','Gosta de sacolão','ligacao')`, [B]);
+    const a = (await como(A, (c) => c.query("select * from memorias"))) as { rows: unknown[] };
+    expect(a.rows).toHaveLength(0);
+    await como(A, (c) => c.query(`insert into memorias (owner_id,tipo,texto,fonte) values ($1,'pessoa','Neto Pedrinho','familia')`, [A]));
+    await expect(como(A, (c) => c.query(`insert into memorias (owner_id,tipo,texto,fonte) values ($1,'gosto','x y','ligacao')`, [A]))).rejects.toThrow(/row-level security/);
+    await expect(como(A, (c) => c.query(`insert into memorias (owner_id,tipo,texto,fonte) values ($1,'gosto','x y','familia')`, [B]))).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update memorias set texto='alterado'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+  it("novidades: só o servidor grava, sempre com fonte https", async () => {
+    await expect(como(B, (c) => c.query(`insert into novidades (owner_id,texto,fonte_nome,fonte_url) values ($1,'Oferta inventada','x','https://x.com')`, [B]))).rejects.toThrow(/row-level security/);
+    await expect(admin.query(`insert into novidades (owner_id,texto,fonte_nome,fonte_url) values ($1,'Oferta sem fonte segura','x','http://x.com')`, [B])).rejects.toThrow(/check constraint/);
+    await admin.query(`insert into novidades (owner_id,texto,fonte_nome,fonte_url) values ($1,'Tomate em oferta no sacolão','Sacolão','https://sacolao.example')`, [B]);
+    const b = (await como(B, (c) => c.query("select texto from novidades"))) as { rows: unknown[] };
+    expect(b.rows).toHaveLength(1);
+    const up = (await como(B, (c) => c.query(`update novidades set texto='forjada'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+});
+
 describe("exclusão de conta (LGPD)", () => {
   it("apagar o usuário apaga todos os dados dele", async () => {
     await admin.query("delete from auth.users where id=$1", [B]);
-    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push", "atendimentos", "familiares", "recados"]) {
+    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push", "atendimentos", "familiares", "recados", "memorias", "novidades", "ligacoes_voz"]) {
       const col = t === "perfis" ? "id" : "owner_id";
       const r = await admin.query(`select count(*)::int n from ${t} where ${col}=$1`, [B]);
       expect(r.rows[0].n).toBe(0);

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { idAleatorio, novoProtocolo } from "@/lib/security/crypto";
 import { PLANOS } from "@/lib/types";
-import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { LigacaoVoz, Memoria, Novidade, Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 import type { AdminStore, PainelResumo, Store } from "./types";
 
 /**
@@ -28,6 +28,9 @@ interface Conta {
   atendimentos?: (Atendimento & { email: string | null })[];
   familiares?: (Familiar & { token_hash: string })[];
   recados?: Recado[];
+  memorias?: Memoria[];
+  novidades?: Novidade[];
+  voz?: LigacaoVoz[];
 }
 interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string>; acessos?: { evento: string; owner_id: string | null; ip: string; criado_em: string }[] }
 
@@ -89,7 +92,7 @@ export function demoStore(uid: string): Store {
     async perfil() { return conta().perfil; },
     async salvarPerfil(p) { conta().perfil = { id: uid, ...p }; gravar(); },
     async idoso() { return conta().idoso; },
-    async salvarIdoso(i) { const c = conta(); c.idoso = { id: c.idoso?.id ?? crypto.randomUUID(), ...i }; gravar(); return c.idoso; },
+    async salvarIdoso(i) { const c = conta(); c.idoso = { id: c.idoso?.id ?? crypto.randomUUID(), canal: c.idoso?.canal ?? "app", ...i }; gravar(); return c.idoso; },
     async remedios() { return [...conta().remedios].sort((a, b) => a.horario.localeCompare(b.horario)); },
     async salvarRemedios(r) { conta().remedios = r.map((x) => ({ id: crypto.randomUUID(), ...x })); gravar(); },
     async contatos() { return [...conta().contatos].sort((a, b) => a.ordem - b.ordem); },
@@ -143,6 +146,26 @@ export function demoStore(uid: string): Store {
     },
     async removerRecado(id) { const c = conta(); c.recados = (c.recados ?? []).filter((r) => r.id !== id); gravar(); },
     async marcarRecadoLido(id) { const r = (conta().recados ?? []).find((x) => x.id === id); if (r && !r.lido_em) { r.lido_em = agora(); gravar(); } },
+    async memorias() { return [...(conta().memorias ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)); },
+    async criarMemoria(m) {
+      const c = conta();
+      const r: Memoria = { id: crypto.randomUUID(), tipo: m.tipo, texto: m.texto, busca: m.busca ?? null, fonte: m.fonte, criado_em: agora() };
+      c.memorias = [...(c.memorias ?? []), r].slice(-200);
+      gravar();
+      return r;
+    },
+    async removerMemoria(id) { const c = conta(); c.memorias = (c.memorias ?? []).filter((m) => m.id !== id); c.novidades = (c.novidades ?? []).filter((n) => n.memoria_id !== id); gravar(); },
+    async novidades(limite = 20) { return [...(conta().novidades ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, limite); },
+    async criarNovidade(n) {
+      const c = conta();
+      const r: Novidade = { id: crypto.randomUUID(), ...n, criado_em: agora(), contada_em: null };
+      c.novidades = [...(c.novidades ?? []), r].slice(-200);
+      gravar();
+      return r;
+    },
+    async marcarNovidadeContada(id) { const n = (conta().novidades ?? []).find((x) => x.id === id); if (n && !n.contada_em) { n.contada_em = agora(); gravar(); } },
+    async definirCanal(canal) { const c = conta(); if (c.idoso) { c.idoso.canal = canal; gravar(); } },
+    async ligacoesVoz(limite = 50) { return [...(conta().voz ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, limite); },
   };
 }
 
@@ -256,4 +279,29 @@ export const demoAdmin: AdminStore = {
   },
   async config(chave) { return carregar().config?.[chave] ?? null; },
   async definirConfig(chave, valor) { const db = carregar(); db.config = { ...(db.config ?? {}), [chave]: valor }; gravar(); },
+  async donosComTelefone() {
+    return Object.entries(carregar().contas).filter(([, c]) => c.idoso?.canal === "telefone" && c.idoso.telefone).map(([id]) => id);
+  },
+  async donoPorTelefone(telefone) {
+    const achados = Object.entries(carregar().contas).filter(([, c]) => c.idoso?.canal === "telefone" && c.idoso.telefone === telefone);
+    return achados.length === 1 ? achados[0][0] : null;
+  },
+  async criarVoz(ownerId, v) {
+    const c = carregar().contas[ownerId];
+    const r: LigacaoVoz = {
+      id: crypto.randomUUID(), owner_id: ownerId, call_sid: null, turno: null, remedio_nome: null, remedio_horario: null, novidade_id: null,
+      etapa: "conversa", falas: [], silencios: 0, turnos_fala: 0, status: "discando", duracao_seg: null, criado_em: new Date().toISOString(),
+      atendida_em: null, encerrada_em: null, ligacao_id: null, ...v,
+    };
+    c.voz = [...(c.voz ?? []), r].slice(-300);
+    gravar();
+    return r;
+  },
+  async voz(id) {
+    for (const c of Object.values(carregar().contas)) { const v = (c.voz ?? []).find((x) => x.id === id); if (v) return { ...v, falas: [...v.falas] }; }
+    return null;
+  },
+  async atualizarVoz(id, campos) {
+    for (const c of Object.values(carregar().contas)) { const v = (c.voz ?? []).find((x) => x.id === id); if (v) { Object.assign(v, campos); gravar(); return; } }
+  },
 };

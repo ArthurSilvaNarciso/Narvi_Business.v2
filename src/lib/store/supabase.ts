@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServico } from "@/lib/supabase/server";
 import { novoProtocolo } from "@/lib/security/crypto";
-import { PLANOS, type Aparelho, type Assinatura, type Atendimento, type Chamada, type Familiar, type Ligacao, type PushSub, type Recado, type Tomada } from "@/lib/types";
+import { PLANOS, type LigacaoVoz, type Memoria, type Novidade, type Aparelho, type Assinatura, type Atendimento, type Chamada, type Familiar, type Ligacao, type PushSub, type Recado, type Tomada } from "@/lib/types";
 import type { AdminStore, PainelResumo, Store } from "./types";
 
 const hm = (t: string | null | undefined) => (t ? String(t).slice(0, 5) : "");
@@ -169,6 +169,42 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return;
       falhou((await sb.from("recados").update({ lido_em: new Date().toISOString() }).eq("owner_id", uid).eq("id", id).is("lido_em", null)).error);
     },
+    async memorias() {
+      const { data, error } = await sb.from("memorias").select("id,tipo,texto,busca,fonte,criado_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(200);
+      falhou(error);
+      return (data ?? []) as Memoria[];
+    },
+    async criarMemoria(m) {
+      const { data, error } = await sb.from("memorias").insert({ owner_id: uid, tipo: m.tipo, texto: m.texto, busca: m.busca ?? null, fonte: m.fonte }).select("id,tipo,texto,busca,fonte,criado_em").single();
+      falhou(error);
+      return data as Memoria;
+    },
+    async removerMemoria(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("memorias").delete().eq("owner_id", uid).eq("id", id)).error);
+    },
+    async novidades(limite = 20) {
+      const { data, error } = await sb.from("novidades").select("id,memoria_id,texto,fonte_nome,fonte_url,ligar,criado_em,contada_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(limite);
+      falhou(error);
+      return (data ?? []) as Novidade[];
+    },
+    async criarNovidade(n) {
+      const { data, error } = await sb.from("novidades").insert({ owner_id: uid, ...n }).select("id,memoria_id,texto,fonte_nome,fonte_url,ligar,criado_em,contada_em").single();
+      falhou(error);
+      return data as Novidade;
+    },
+    async marcarNovidadeContada(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("novidades").update({ contada_em: new Date().toISOString() }).eq("owner_id", uid).eq("id", id).is("contada_em", null)).error);
+    },
+    async definirCanal(canal) {
+      falhou((await sb.from("idosos").update({ canal }).eq("owner_id", uid)).error);
+    },
+    async ligacoesVoz(limite = 50) {
+      const { data, error } = await sb.from("ligacoes_voz").select("*").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(limite);
+      falhou(error);
+      return (data ?? []) as LigacaoVoz[];
+    },
   };
 }
 
@@ -259,7 +295,33 @@ export const supabaseAdmin: AdminStore = {
   },
   async definirConfig(chave, valor) {
     falhou((await supabaseServico().from("app_config").upsert({ chave, valor, atualizado_em: new Date().toISOString() })).error);
+  },  async donosComTelefone() {
+    const { data, error } = await supabaseServico().from("idosos").select("owner_id").eq("canal", "telefone").neq("telefone", "");
+    falhou(error);
+    return (data ?? []).map((d) => d.owner_id as string);
   },
+  async donoPorTelefone(telefone) {
+    if (!/^55\d{10,11}$/.test(telefone)) return null;
+    const { data, error } = await supabaseServico().from("idosos").select("owner_id").eq("telefone", telefone).eq("canal", "telefone").limit(2);
+    falhou(error);
+    // número repetido em duas famílias: não adivinha de quem é
+    return data && data.length === 1 ? (data[0].owner_id as string) : null;
+  },
+  async criarVoz(ownerId, v) {
+    const { data, error } = await supabaseServico().from("ligacoes_voz").insert({ owner_id: ownerId, ...v }).select("*").single();
+    falhou(error);
+    return data as LigacaoVoz;
+  },
+  async voz(id) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    const { data, error } = await supabaseServico().from("ligacoes_voz").select("*").eq("id", id).maybeSingle();
+    falhou(error);
+    return (data as LigacaoVoz) ?? null;
+  },
+  async atualizarVoz(id, campos) {
+    falhou((await supabaseServico().from("ligacoes_voz").update(campos).eq("id", id)).error);
+  },
+
 };
 
 export function resumoPainel(contas: number, comPessoa: number, ass: Pick<Assinatura, "plano" | "status">[], celulares: number, lig: number, atend: number, alertas: number, abertos: number): PainelResumo {

@@ -1,4 +1,4 @@
-import { Bell, BellRing, HeartHandshake, KeyRound, LifeBuoy, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
+import { Bell, BellRing, PhoneCall, Sparkles, HeartHandshake, KeyRound, LifeBuoy, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { Group, LargeTitle, Row, SectionLabel } from "@/components/ui";
 import { sair } from "@/app/(auth)/actions";
@@ -32,7 +32,9 @@ export default async function Ajustes() {
       <Group>
         <Row href="/app/ajustes/pessoa" icon={<UserRound className="size-[18px]" />} title={idoso?.apelido || idoso?.nome || "Cadastrar"} detail={[idoso?.nome, idoso?.idade ? `${idoso.idade} anos` : "", idoso?.cidade].filter(Boolean).join(" · ")} />
         <Row href="/app/ajustes/pessoa" cor="sol" icon={<Clock3 className="size-[18px]" />} title={assinatura?.plano === "cuidado" && idoso?.horario2 ? "Horários das ligações" : "Horário da ligação"} value={idoso ? [idoso.horario, assinatura?.plano === "cuidado" ? idoso.horario2 : null].filter(Boolean).map((h) => fmtHora(h as string)).join(" e ") : "—"} />
-        <Row href="/app/ajustes/aparelho" cor="ceu" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />
+        <Row href="/app/ajustes/telefone" cor="brand" icon={<PhoneCall className="size-[18px]" />} title="Como a Clara liga" value={idoso?.canal === "telefone" ? "Telefone" : "App"} />
+        {idoso?.canal !== "telefone" && <Row href="/app/ajustes/aparelho" cor="ceu" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />}
+        <Row href="/app/memoria" cor="sol" icon={<Sparkles className="size-[18px]" />} title="O que a Clara sabe" />
         <Row href="/app/ajustes/remedios" cor="lilas" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
         <Row href="/app/ajustes/pessoa" cor="terra" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />
       </Group>

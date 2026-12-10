@@ -21,6 +21,7 @@ export interface Idoso {
   telefone: string;
   horario: string; // HH:MM
   horario2?: string | null; // segunda ligação (plano Cuidado+)
+  canal?: "app" | "telefone"; // como a Clara chega: app no celular dela ou ligação telefônica
   gostos: string;
   consentimento_idoso: boolean;
   consentimento_em: string | null;
@@ -168,4 +169,51 @@ export interface Recado {
   texto: string;
   criado_em: string;
   lido_em: string | null;
+}
+
+/** O que a Clara sabe sobre a pessoa: aprendeu nas conversas ou a família contou. */
+export type TipoMemoria = "gosto" | "pessoa" | "rotina" | "saude" | "acompanhar";
+export interface Memoria {
+  id: string;
+  tipo: TipoMemoria;
+  texto: string;
+  /** só em "acompanhar": o que a Clara pesquisa para ela (ex.: ofertas do sacolão em Volta Redonda) */
+  busca: string | null;
+  fonte: "ligacao" | "familia";
+  criado_em: string;
+}
+
+/** Novidade pesquisada na internet para contar na ligação, sempre com a fonte. */
+export interface Novidade {
+  id: string;
+  memoria_id: string | null;
+  texto: string;
+  fonte_nome: string;
+  fonte_url: string;
+  ligar: boolean;
+  criado_em: string;
+  contada_em: string | null;
+}
+
+/** Ligação telefônica em andamento (estado guardado no servidor entre uma fala e outra). */
+export type TipoVoz = "diaria" | "lembrete" | "novidade" | "recebida" | "teste";
+export interface LigacaoVoz {
+  id: string;
+  owner_id: string;
+  call_sid: string | null;
+  tipo: TipoVoz;
+  turno: 1 | 2 | null;
+  remedio_nome: string | null;
+  remedio_horario: string | null;
+  novidade_id: string | null;
+  etapa: "aceite" | "conversa";
+  falas: Fala[];
+  silencios: number;
+  turnos_fala: number;
+  status: "discando" | "simulada" | "em_curso" | "encerrada" | "sem_resposta" | "falhou";
+  duracao_seg: number | null;
+  criado_em: string;
+  atendida_em: string | null;
+  encerrada_em: string | null;
+  ligacao_id: string | null;
 }

@@ -27,6 +27,8 @@ A Clara não usa telefone (nada de Twilio ou Retell): a família cria um **link 
 | Porta | Quem | O que faz |
 |---|---|---|
 | `/app` | Família que contrata | Tudo, inclusive mandar recados que a Clara lê em voz alta |
+| Telefone da Clara | Pessoa acompanhada (sem app) | A Clara liga de verdade para o fixo ou celular, conversa, lembra do remédio e atende quando ela liga de volta |
+| `/app/memoria` | Família | O que a Clara aprendeu sobre ela e as novidades que pesquisou (com fonte) |
 | `/c` | Pessoa acompanhada | Relógio grande, letra maior (AA), a Clara fala ao toque, recados da família, remédios, jardim da semana, ajuda |
 | `/f` | Irmãos e netos (link, sem conta) | Resumos, remédios, alertas e recados |
 | `/ajuda` | Qualquer pessoa | Perguntas e atendimento com protocolo |
@@ -71,7 +73,7 @@ npm run dev                  # http://localhost:3000
 
 ### 1. Supabase
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
-2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql`, `0005_regras.sql`, `0006_recados.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
+2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql`, `0005_regras.sql`, `0006_recados.sql`, `0007_voz.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
 3. **Authentication → URL Configuration**
    - Site URL: `https://SEU-DOMINIO`
    - Redirect URLs: `https://SEU-DOMINIO/auth/confirmar`
@@ -91,7 +93,23 @@ npm run dev                  # http://localhost:3000
 - Em [console.anthropic.com](https://console.anthropic.com), crie uma API Key e cadastre-a em `ANTHROPIC_API_KEY`.
 - Sem a chave, a Clara segue um roteiro fixo, e os alertas por regra continuam funcionando.
 
-### 4. WhatsApp Cloud API
+### 4. Ligação por telefone de verdade (Twilio)
+A Clara liga para o telefone da pessoa (fixo ou celular), conversa por voz e atende quando ela liga de volta. Sem isso, as ligações saem pelo app no celular dela.
+1. Crie a conta em [twilio.com](https://www.twilio.com) e compre um **número brasileiro** (Phone Numbers). Para número local, a Twilio pede os dados da empresa: CNPJ, comprovante de endereço no Brasil e o registro comercial.
+2. No número comprado, em **Voice → A call comes in**, coloque `https://SEU-DOMINIO/api/voz/recebida` (HTTP POST).
+3. Cadastre na Vercel:
+   - `TWILIO_ACCOUNT_SID` e `TWILIO_AUTH_TOKEN` (página inicial do Console)
+   - `TWILIO_NUMERO`: o número da Clara no formato `+5524...`
+   - opcional `TWILIO_VOZ` (padrão `Polly.Camila-Neural`, voz feminina em português)
+4. Rode a migração `0007_voz.sql`. Em **Ajustes → Como a Clara liga**, toque em **Ligar para … agora** para testar.
+
+Como funciona: o agendador disca na hora marcada; a Twilio fala o texto da Clara, ouve a resposta (reconhecimento de fala em pt-BR) e manda para `/api/voz/turno`, que devolve a próxima fala. Todo aviso da Twilio é conferido pela assinatura (`X-Twilio-Signature`). Na primeira ligação, a Clara se apresenta e pergunta se pode ligar todo dia; se a pessoa disser não, as ligações param e a família é avisada. Caixa postal é detectada e conta como não atendida.
+
+Memória e novidades: depois de cada conversa, a Clara anota gostos, pessoas e rotina (`/app/memoria`). Para interesses que mudam (ofertas do sacolão, jogo do time, missa), ela pesquisa uma vez por dia na internet (ferramenta de busca da Anthropic, só com `ANTHROPIC_API_KEY`), guarda a novidade **com a fonte** e conta na próxima ligação. Se for por tempo limitado, liga para avisar (no máximo 1 vez por dia, entre 10h e 19h, longe da ligação diária). Planos Família e Cuidado+.
+
+Custos de referência (preços públicos da Twilio para o Brasil, em dólar): ligação para celular US$ 0,0663/min, para fixo US$ 0,031/min, número local US$ 4,25/mês, cada vez que a Clara ouve uma resposta US$ 0,02, voz neural US$ 0,0032 a cada 100 letras. Busca na internet: US$ 10 a cada mil buscas.
+
+### 5. WhatsApp Cloud API
 1. Em [developers.facebook.com](https://developers.facebook.com), crie um app do tipo Business e adicione o produto **WhatsApp**.
 2. Cadastre:
    - `WHATSAPP_TOKEN`: token permanente de usuário do sistema
@@ -103,7 +121,7 @@ npm run dev                  # http://localhost:3000
 4. Crie um template de **Utilidade** com uma variável `{{1}}` (o texto do resumo). Depois de aprovado, cadastre o nome dele em `WHATSAPP_TEMPLATE_RESUMO`.
 5. Sem o token, as mensagens ficam registradas como "simulada" no app.
 
-### 5. Mercado Pago
+### 6. Mercado Pago
 1. Pegue as credenciais em **Suas integrações → Credenciais de produção** e cadastre `MERCADOPAGO_ACCESS_TOKEN`.
 2. Em **Webhooks**, configure:
    - URL: `https://SEU-DOMINIO/api/webhooks/mercadopago`

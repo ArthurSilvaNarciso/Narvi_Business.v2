@@ -24,6 +24,13 @@ export const env = {
   mpToken: e.MERCADOPAGO_ACCESS_TOKEN ?? "",
   mpWebhookSecret: e.MERCADOPAGO_WEBHOOK_SECRET ?? "",
   cronSecret: e.CRON_SECRET ?? "",
+  // Ligação telefônica de verdade (Twilio): conta, chave e o número da Clara (+55...)
+  twilioSid: e.TWILIO_ACCOUNT_SID ?? "",
+  twilioToken: e.TWILIO_AUTH_TOKEN ?? "",
+  twilioNumero: e.TWILIO_NUMERO ?? "",
+  twilioVoz: e.TWILIO_VOZ || "Polly.Camila-Neural",
+  // só para testes automáticos: não disca de verdade, mas aceita os avisos assinados
+  twilioSimular: e.TWILIO_SIMULAR === "1",
   // e-mails da equipe Narvi que podem abrir o painel /admin (separados por vírgula)
   adminEmails: (e.ADMIN_EMAILS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean),
 };
@@ -33,6 +40,7 @@ export const mode = {
   anthropic: Boolean(env.anthropicKey),
   whatsapp: Boolean(env.waToken && env.waPhoneId),
   mercadopago: Boolean(env.mpToken),
+  telefone: Boolean(env.twilioSid && env.twilioToken && /^\+55\d{10,11}$/.test(env.twilioNumero)),
 };
 
 export const isDemo = !mode.supabase;

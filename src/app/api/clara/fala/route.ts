@@ -2,6 +2,7 @@ import { z } from "zod";
 import { contextoLigacao } from "@/lib/auth/contexto";
 import { ipCliente } from "@/lib/auth/session";
 import { falaRoteiro, promptClara } from "@/lib/clara/engine";
+import { memoriaParaPrompt } from "@/lib/clara/memoria";
 import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
 import { claude } from "@/lib/integrations/anthropic";
 import { limitar } from "@/lib/security/ratelimit";
@@ -38,7 +39,13 @@ export async function POST(req: Request) {
 
     // recados da família das últimas 24 h: a Clara conta logo no começo
     const recados = (await s.store.recados(5)).filter((r) => Date.now() - Date.parse(r.criado_em) < 864e5).reverse();
-    const ia = await claude(promptClara(idoso, remedios, contatos, new Date(), recados), alternadas);
+    const [memorias, novidades] = await Promise.all([s.store.memorias(), s.store.novidades(5)]);
+    const novs = novidades.filter((n) => !n.contada_em).slice(0, 2);
+    const extra = [
+      memorias.length ? `O que você já sabe sobre ela (use com naturalidade, sem listar): ${memoriaParaPrompt(memorias)}.` : "",
+      novs.length ? `Novidades que você pesquisou para contar quando couber, dizendo a fonte: ${novs.map((n) => `"${n.texto}" (fonte: ${n.fonte_nome})`).join("; ")}.` : "",
+    ].filter(Boolean).join("\n");
+    const ia = await claude(promptClara(idoso, remedios, contatos, new Date(), recados) + (extra ? "\n" + extra : ""), alternadas);
     const texto = (ia ?? falaRoteiro(idoso, remedios, contatos, falas, undefined, recados)).replace(/[*_#`]/g, "").slice(0, 400);
     return json({ texto: texto.replace("[FIM]", "").trim(), fim: texto.includes("[FIM]"), fonte: ia ? "ia" : "roteiro" });
   } catch (e) {

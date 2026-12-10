@@ -1,4 +1,4 @@
-import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { LigacaoVoz, Memoria, Novidade, TipoMemoria, Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 
 /** Acesso a dados sempre restrito ao usuário logado. */
 export interface Store {
@@ -37,6 +37,15 @@ export interface Store {
   removerRecado(id: string): Promise<void>;
   /** só o celular da pessoa (cliente do servidor) consegue marcar como lido */
   marcarRecadoLido(id: string): Promise<void>;
+  memorias(): Promise<Memoria[]>;
+  criarMemoria(m: { tipo: TipoMemoria; texto: string; busca?: string | null; fonte: Memoria["fonte"] }): Promise<Memoria>;
+  removerMemoria(id: string): Promise<void>;
+  novidades(limite?: number): Promise<Novidade[]>;
+  /** só o servidor grava novidades (vêm da pesquisa) */
+  criarNovidade(n: Omit<Novidade, "id" | "criado_em" | "contada_em">): Promise<Novidade>;
+  marcarNovidadeContada(id: string): Promise<void>;
+  definirCanal(canal: "app" | "telefone"): Promise<void>;
+  ligacoesVoz(limite?: number): Promise<LigacaoVoz[]>;
 }
 
 /** Números do negócio para o painel da Narvi (sem dados de saúde). */
@@ -74,4 +83,11 @@ export interface AdminStore {
   salvarTomada(ownerId: string, t: Omit<Tomada, "atualizado_em">): Promise<void>;
   config(chave: string): Promise<string | null>;
   definirConfig(chave: string, valor: string): Promise<void>;
+  /** Donos cuja pessoa recebe a Clara por ligação telefônica. */
+  donosComTelefone(): Promise<string[]>;
+  /** Quem é a pessoa acompanhada que está ligando (telefone no formato 55DDNNNNNNNN). */
+  donoPorTelefone(telefone: string): Promise<string | null>;
+  criarVoz(ownerId: string, v: Partial<Omit<LigacaoVoz, "id" | "owner_id">> & { tipo: LigacaoVoz["tipo"] }): Promise<LigacaoVoz>;
+  voz(id: string): Promise<LigacaoVoz | null>;
+  atualizarVoz(id: string, campos: Partial<Omit<LigacaoVoz, "id" | "owner_id">>): Promise<void>;
 }

@@ -62,19 +62,22 @@ export function falaRoteiro(i: Idoso, remedios: Remedio[], contatos: Contato[], 
   else if (/d[oó]i|dor\b|doendo/.test(ultima) && !ditas.includes("vou contar")) eco = `Entendi, vou contar para ${fam}. Se piorar, procure atendimento, tá? `;
   else if (/triste|sozinh|saudade/.test(ultima)) eco = `Eu entendo. ${fam} pensa muito na senhora, viu? `;
   else if (/j[aá] tomei|tomei sim|tomei o|tomei a/.test(ultima)) eco = "Muito bem, assim que eu gosto! ";
+  else if (/\b(gosto|adoro|amo)\b/.test(ultima)) eco = "Que legal saber disso! Vou guardar aqui comigo. ";
+  else if (/\b(neto|neta|filho|filha)\b/.test(ultima)) eco = "Que alegria! ";
 
   // remédio mais recente cuja hora já chegou (ou o primeiro do dia)
   const devidos = remedios.filter((r) => minutosDe(r.horario) <= agoraMin);
   const rem = devidos[devidos.length - 1] ?? remedios[0];
   const assunto = (i.gostos || "as novidades").split(",")[0].trim();
   const passos = [
-    `Bom dia, ${nome}! Aqui é a Clara, a assistente virtual que ${fam} colocou para ligar todo dia. Como a senhora dormiu?`,
+    `${agoraMin < 720 ? "Bom dia" : agoraMin < 1080 ? "Boa tarde" : "Boa noite"}, ${nome}! Aqui é a Clara, a assistente virtual que ${fam} colocou para ligar todo dia. Como a senhora dormiu?`,
     `Que bom falar com a senhora. E como está se sentindo hoje?`,
     ...(rem && p.remedio !== "tomou" ? [`E o remédio das ${fmtHoraCurta(rem.horario)}, ${rem.nome}: a senhora já tomou?`] : []),
     `E me conta, como estão as coisas com ${assunto}?`,
     `Adorei saber. Vou mandar um resumo para ${fam}. Amanhã eu ligo de novo no mesmo horário, tá bom? Um beijo! [FIM]`,
   ];
-  const usados = passos.filter((x) => ditas.includes(x.replace(" [FIM]", "").slice(0, 25))).length;
+  const ditasMin = ditas.toLowerCase();
+  const usados = passos.filter((x) => ditasMin.includes(x.replace(" [FIM]", "").slice(-20).toLowerCase())).length;
   const prox = passos[Math.min(usados, passos.length - 1)];
   if (usados === 0 && recados.length) {
     const r = recados[0];

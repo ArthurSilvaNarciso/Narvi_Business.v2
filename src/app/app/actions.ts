@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { admin, COOKIE_DEMO, exigirSessao, ipHash } from "@/lib/auth/session";
 import { nomeCurto } from "@/lib/clara/engine";
-import { env, isDemo } from "@/lib/env";
+import { env, isDemo, mode } from "@/lib/env";
+import { ligarPara } from "@/lib/voz/ligar";
+import { e164 } from "@/lib/voz/twilio";
 import { tocarFamilia, toqueDaClara } from "@/lib/push/enviar";
 import { enviarRecado } from "@/lib/recados/enviar";
 import { limitar } from "@/lib/security/ratelimit";
@@ -29,6 +31,7 @@ export async function salvarIdoso(_: Estado, fd: FormData): Promise<Estado> {
     return { erro: "Confirme que a pessoa sabe do serviço e concorda em receber as ligações." };
   await s.store.salvarIdoso({
     ...p.data,
+    canal: atual?.canal ?? (mode.telefone && e164(p.data.telefone) ? "telefone" : "app"),
     consentimento_idoso: atual?.consentimento_idoso || fd.get("consentimento") === "on",
     consentimento_em: atual?.consentimento_em ?? new Date().toISOString(),
   });
@@ -232,4 +235,56 @@ export async function apagarRecado(id: string) {
   if (!z.string().uuid().safeParse(id).success) return;
   await s.store.removerRecado(id);
   revalidatePath("/app/recados");
+}
+
+// ── Ligação por telefone de verdade ──
+export async function definirCanal(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSessao();
+  const canal = fd.get("canal") === "telefone" ? "telefone" : "app";
+  const idoso = await s.store.idoso();
+  if (!idoso) return { erro: "Cadastre a pessoa primeiro." };
+  if (canal === "telefone" && !e164(idoso.telefone)) return { erro: "Cadastre o telefone dela primeiro (fixo ou celular, com DDD)." };
+  await s.store.definirCanal(canal);
+  await s.store.auditar("canal_alterado", { canal });
+  revalidatePath("/app", "layout");
+  return { ok: canal === "telefone" ? "Pronto: a Clara vai ligar para o telefone dela." : "Pronto: a Clara vai ligar pelo app no celular dela." };
+}
+
+export async function ligarTesteTelefone(): Promise<Estado> {
+  const s = await exigirSessao();
+  if (!mode.telefone) return { erro: "A ligação por telefone ainda não foi configurada pela equipe." };
+  if (!limitar("ligar-teste:" + s.usuario.id, 3, 24 * 60 * 60 * 1000).ok) return { erro: "Você já fez 3 ligações de teste hoje. Tente amanhã." };
+  const idoso = await s.store.idoso();
+  if (!idoso || !e164(idoso.telefone)) return { erro: "Cadastre o telefone dela primeiro." };
+  const r = await ligarPara(s.usuario.id, idoso.telefone, { tipo: "teste" });
+  await s.store.auditar("ligacao_teste_telefone", { ok: r.ok });
+  return r.ok ? { ok: `Ligando para ${nomeCurto(idoso)} agora. O telefone dela vai tocar em alguns segundos.` } : { erro: "Não conseguimos ligar agora. Confira o número e tente de novo." };
+}
+
+// ── O que a Clara sabe sobre a pessoa ──
+const memoriaSchema = z.object({
+  tipo: z.enum(["gosto", "pessoa", "rotina", "saude", "acompanhar"]),
+  texto: z.string().trim().min(2, "Escreva o que a Clara deve saber.").max(200, "Até 200 letras."),
+  busca: z.string().trim().max(200).optional(),
+});
+
+export async function adicionarMemoria(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSessao();
+  const p = memoriaSchema.safeParse({ tipo: fd.get("tipo"), texto: String(fd.get("texto") ?? "").replace(/[\u0000-\u001f]/g, " "), busca: fd.get("busca") || undefined });
+  if (!p.success) return { erro: msg(p.error) };
+  if (!limitar("memoria:" + s.usuario.id, 40, 24 * 60 * 60 * 1000).ok) return { erro: "Muitas alterações hoje. Tente amanhã." };
+  const idoso = await s.store.idoso();
+  const busca = p.data.tipo === "acompanhar" ? (p.data.busca || `${p.data.texto}${idoso?.cidade ? ` em ${idoso.cidade}` : ""}`).slice(0, 200) : null;
+  await s.store.criarMemoria({ tipo: p.data.tipo, texto: p.data.texto, busca, fonte: "familia" });
+  await s.store.auditar("memoria_familia", { tipo: p.data.tipo });
+  revalidatePath("/app/memoria");
+  return { ok: "A Clara anotou." };
+}
+
+export async function apagarMemoria(id: string) {
+  const s = await exigirSessao();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await s.store.removerMemoria(id);
+  await s.store.auditar("memoria_apagada");
+  revalidatePath("/app/memoria");
 }

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, BellRing, Check, ChevronRight, Clock3, MessageCircleHeart, Moon, Phone, PlayCircle, Sun, Sunset } from "lucide-react";
+import { AlertTriangle, BellRing, Check, ChevronRight, Clock3, MessageCircleHeart, Moon, Phone, PlayCircle, Sparkles, Sun, Sunset } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clara } from "@/components/Clara";
@@ -24,9 +24,10 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
   if (!idoso) redirect("/app/boas-vindas");
   const agora = new Date();
   const hoje = diaBR(agora);
-  const [tomadas, recados] = await Promise.all([store.tomadas(hoje), store.recados(1)]);
+  const [tomadas, recados, memorias, novidades] = await Promise.all([store.tomadas(hoje), store.recados(1), store.memorias(), store.novidades(5)]);
   const recado = recados[0];
-  const celularAtivo = aparelhos.some((a) => a.push);
+  const porTelefone = idoso?.canal === "telefone";
+  const celularAtivo = porTelefone || aparelhos.some((a) => a.push);
   const bemVindo = (await searchParams)["bem-vindo"];
   const nome = idoso.apelido || idoso.nome.split(" ")[0];
   const deHoje = ligacoes.find((l) => diaBR(new Date(l.inicio)) === hoje && (l.transcricao.length > 0 || l.status === "nao_atendeu"));
@@ -181,7 +182,26 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
         </Link>
       )}
 
-      {/* 4. A semana num relance */}
+      {/* 4. O que a Clara sabe dela (aprende nas conversas) */}
+      <SectionLabel action={<Link href="/app/memoria" className="text-[15px] font-semibold text-brand">Ver tudo</Link>}>A Clara sabe</SectionLabel>
+      <Link href="/app/memoria" className="toque mx-4 block rounded-[22px] bg-surface p-4">
+        {novidades.find((n) => !n.contada_em) && (
+          <span className="mb-3 flex items-start gap-2.5 rounded-[16px] bg-sol-soft p-3 text-[15px] leading-snug">
+            <Sparkles className="mt-0.5 size-5 shrink-0 text-sol" />
+            <span><b className="font-semibold">Vai contar para {nome}:</b> {novidades.find((n) => !n.contada_em)!.texto}</span>
+          </span>
+        )}
+        {memorias.length ? (
+          <span className="flex flex-wrap gap-2">
+            {memorias.slice(0, 5).map((m) => <span key={m.id} className="rounded-full bg-surface-2 px-3 py-1.5 text-[14px]">{m.texto}</span>)}
+            {memorias.length > 5 && <span className="rounded-full px-2 py-1.5 text-[14px] text-label-2">+{memorias.length - 5}</span>}
+          </span>
+        ) : (
+          <span className="flex items-center gap-3 text-[15px] text-label-2"><Clara size={32} />O que {nome} contar nas ligações aparece aqui. Toque para contar algo à Clara.</span>
+        )}
+      </Link>
+
+      {/* 5. A semana num relance */}
       <SectionLabel action={ligacoes.length > 0 && <Link href="/app/ligacoes" className="text-[15px] font-semibold text-brand">Ver todas</Link>}>Esta semana</SectionLabel>
       <ol className="mx-4 grid grid-cols-7 gap-1 rounded-[22px] bg-surface px-2 py-3">
         {semana.map((d) => {
