@@ -43,15 +43,15 @@ export default async function Relatorio() {
         <>
           <div className="mx-4 grid grid-cols-2 gap-3">
             {[
-              [pct(atendidas.length, doMes.length), "ligações atendidas"],
-              [pct(remOk, atendidas.length), "remédio confirmado"],
-              [String(alertas), alertas === 1 ? "dia com alerta" : "dias com alerta"],
-              [media === "—" ? "—" : `${media} min`, "de conversa, em média"],
-            ].map(([v, l]) => (
-              <Card key={l} className="p-4">
-                <p className="font-display num text-[40px] leading-none font-[780]">{v}</p>
+              [pct(atendidas.length, doMes.length), "ligações atendidas", "bg-brand-soft", "text-brand-ink-soft"],
+              [pct(remOk, atendidas.length), "remédio confirmado", "bg-lilas-soft", "text-lilas"],
+              [String(alertas), alertas === 1 ? "dia com alerta" : "dias com alerta", "bg-warn-soft", "text-warn"],
+              [media === "—" ? "—" : `${media} min`, "de conversa, em média", "bg-ceu-soft", "text-ceu"],
+            ].map(([v, l, fundo, cor]) => (
+              <div key={l} className={`rounded-[var(--radius-card)] p-4 ${fundo}`}>
+                <p className={`font-display num text-[40px] leading-none font-[780] ${cor}`}>{v}</p>
                 <p className="mt-1.5 text-[14px] text-label-2">{l}</p>
-              </Card>
+              </div>
             ))}
           </div>
 

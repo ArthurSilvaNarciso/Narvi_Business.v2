@@ -1,4 +1,6 @@
-import { Phone } from "lucide-react";
+import clsx from "clsx";
+import { Moon, Phone, Sun, Sunset } from "lucide-react";
+import { periodoDe } from "@/lib/periodo";
 import Link from "next/link";
 import { aparelhoAtual } from "@/lib/auth/aparelho";
 import { nomeCurto } from "@/lib/clara/engine";
@@ -18,6 +20,18 @@ const ERROS: Record<string, string> = {
   link: "Este link não vale mais. Peça um link novo para a sua família.",
   tentativas: "Muitas tentativas seguidas. Espere um pouco e abra o link de novo.",
 };
+
+// céu do momento: manhã clara, tarde azul, noite escura (com contraste alto)
+const CEU = {
+  manha: "bg-gradient-to-b from-[#ffe7a8] to-[#fff3d1] text-[#2a1d00] dark:from-[#4a3608] dark:to-[#2a2008] dark:text-[#ffe7a8]",
+  tarde: "bg-gradient-to-b from-[#cfe0ff] to-[#e8f0ff] text-[#0d1f40] dark:from-[#1c3566] dark:to-[#14233f] dark:text-[#dce8ff]",
+  noite: "bg-gradient-to-b from-[#1d1b4a] to-[#2d2a66] text-white",
+} as const;
+const ASTRO = {
+  manha: "bg-[#ffc93c] shadow-[0_0_0_18px_rgba(255,201,60,.25),0_0_0_40px_rgba(255,201,60,.12)]",
+  tarde: "bg-[#ffb347] shadow-[0_0_0_18px_rgba(255,179,71,.22),0_0_0_40px_rgba(255,179,71,.1)]",
+  noite: "bg-[#f4f1de] shadow-[0_0_0_18px_rgba(244,241,222,.10),0_0_0_40px_rgba(244,241,222,.05)]",
+} as const;
 
 export default async function CelularDoIdoso({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
@@ -52,6 +66,8 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
   const recado = recados.find((r) => Date.now() - Date.parse(r.criado_em) < 3 * 864e5);
   const proximo = itens.find((i) => i.chegou && i.status !== "tomou");
   const hora = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(agora);
+  const per = periodoDe(Number(hora.slice(0, 2)));
+  const IconePer = per === "manha" ? Sun : per === "tarde" ? Sunset : Moon;
   const falaTexto = [
     `${saudacao()}${nome ? `, ${nome}` : ""}! Aqui é a Clara.`,
     idoso ? `Eu ligo todo dia às ${fmtHora(idoso.horario).replace("h00", " horas")}.` : "",
@@ -61,19 +77,26 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
 
   return (
     <main id="tela-idoso" className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-6 pb-6 safe-t safe-b">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <Relogio inicial={hora} />
-          <p className="mt-2 text-[18px] font-medium text-label-2">{diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}, {diaDoMes(agora)} de {mesNome(agora)}</p>
+      <header className={clsx("relative -mx-5 -mt-6 overflow-hidden rounded-b-[40px] px-5 pt-6 pb-14", CEU[per])}>
+        <span aria-hidden className={clsx("absolute -top-10 -right-10 size-36 rounded-full", ASTRO[per])} />
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <Relogio inicial={hora} />
+            <p className="mt-2 flex items-center gap-2 text-[18px] font-medium opacity-90">
+              <IconePer className="size-5" /> {diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}, {diaDoMes(agora)} de {mesNome(agora)}
+            </p>
+          </div>
+          <LetraMaior />
         </div>
-        <LetraMaior />
       </header>
 
+      <div className="relative -mt-10">
       <ClaraFala
         titulo={`${saudacao()}${nome ? `, ${nome}` : ""}!`}
         linha={idoso ? <>Eu ligo todo dia às <b className="font-display text-[22px] font-[760] text-label">{fmtHora(idoso.horario)}</b>.</> : "Eu ligo todo dia."}
         falaTexto={falaTexto}
       />
+      </div>
       <h1 className="sr-only">{saudacao()}{nome ? `, ${nome}` : ""}!</h1>
 
       {a.aceite ? (

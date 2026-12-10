@@ -20,7 +20,7 @@ export default async function Ajustes() {
       <LargeTitle title="Ajustes" />
       <Group>
         <div className="flex items-center gap-3 px-4 py-4">
-          <span className="grid size-12 place-items-center rounded-full bg-surface-2 text-[18px] font-semibold text-label-2">{(perfil?.nome || usuario.email).charAt(0).toUpperCase()}</span>
+          <span className="grid size-12 place-items-center rounded-full bg-brand-deep text-[18px] font-semibold text-white">{(perfil?.nome || usuario.email).charAt(0).toUpperCase()}</span>
           <div className="flex-1">
             <p className="text-[17px] font-semibold">{perfil?.nome || "Sua conta"}</p>
             <p className="truncate text-[14px] text-label-2">{usuario.email}</p>
@@ -31,17 +31,17 @@ export default async function Ajustes() {
       <SectionLabel>Pessoa acompanhada</SectionLabel>
       <Group>
         <Row href="/app/ajustes/pessoa" icon={<UserRound className="size-[18px]" />} title={idoso?.apelido || idoso?.nome || "Cadastrar"} detail={[idoso?.nome, idoso?.idade ? `${idoso.idade} anos` : "", idoso?.cidade].filter(Boolean).join(" · ")} />
-        <Row href="/app/ajustes/pessoa" icon={<Clock3 className="size-[18px]" />} title={assinatura?.plano === "cuidado" && idoso?.horario2 ? "Horários das ligações" : "Horário da ligação"} value={idoso ? [idoso.horario, assinatura?.plano === "cuidado" ? idoso.horario2 : null].filter(Boolean).map((h) => fmtHora(h as string)).join(" e ") : "—"} />
-        <Row href="/app/ajustes/aparelho" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />
-        <Row href="/app/ajustes/remedios" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
-        <Row href="/app/ajustes/pessoa" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />
+        <Row href="/app/ajustes/pessoa" cor="sol" icon={<Clock3 className="size-[18px]" />} title={assinatura?.plano === "cuidado" && idoso?.horario2 ? "Horários das ligações" : "Horário da ligação"} value={idoso ? [idoso.horario, assinatura?.plano === "cuidado" ? idoso.horario2 : null].filter(Boolean).map((h) => fmtHora(h as string)).join(" e ") : "—"} />
+        <Row href="/app/ajustes/aparelho" cor="ceu" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />
+        <Row href="/app/ajustes/remedios" cor="lilas" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
+        <Row href="/app/ajustes/pessoa" cor="terra" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />
       </Group>
 
       <SectionLabel>Família</SectionLabel>
       <Group>
-        <Row href="/app/ajustes/contatos" icon={<Users className="size-[18px]" />} title="Quem recebe os avisos" detail={contatos.map((c) => c.nome).join(", ") || "Nenhum contato"} />
-        <Row href="/app/ajustes/familia" icon={<HeartHandshake className="size-[18px]" />} title="Família que acompanha" detail="Irmãos e netos, sem criar conta" />
-        <Row href="/app/ajustes/privacidade" icon={<Bell className="size-[18px]" />} title="Resumos no WhatsApp" />
+        <Row href="/app/ajustes/contatos" cor="ceu" icon={<Users className="size-[18px]" />} title="Quem recebe os avisos" detail={contatos.map((c) => c.nome).join(", ") || "Nenhum contato"} />
+        <Row href="/app/ajustes/familia" cor="terra" icon={<HeartHandshake className="size-[18px]" />} title="Família que acompanha" detail="Irmãos e netos, sem criar conta" />
+        <Row href="/app/ajustes/privacidade" cor="sol" icon={<Bell className="size-[18px]" />} title="Resumos no WhatsApp" />
       </Group>
       <Group className="mt-3">
         <AlertasNesteCelular chavePublica={chave} />
@@ -49,10 +49,10 @@ export default async function Ajustes() {
 
       <SectionLabel>Conta</SectionLabel>
       <Group>
-        <Row href="/app/ajustes/plano" icon={<CreditCard className="size-[18px]" />} title="Plano e pagamento" value={assinatura ? PLANOS[assinatura.plano].nome : "—"} />
-        <Row href="/app/ajustes/privacidade" icon={<Shield className="size-[18px]" />} title="Privacidade e dados" />
-        <Row href="/app/ajustes/senha" icon={<KeyRound className="size-[18px]" />} title="Trocar senha" />
-        <Row href="/ajuda" icon={<LifeBuoy className="size-[18px]" />} title="Central de ajuda" />
+        <Row href="/app/ajustes/plano" cor="lilas" icon={<CreditCard className="size-[18px]" />} title="Plano e pagamento" value={assinatura ? PLANOS[assinatura.plano].nome : "—"} />
+        <Row href="/app/ajustes/privacidade" cor="brand" icon={<Shield className="size-[18px]" />} title="Privacidade e dados" />
+        <Row href="/app/ajustes/senha" cor="neutro" icon={<KeyRound className="size-[18px]" />} title="Trocar senha" />
+        <Row href="/ajuda" cor="ceu" icon={<LifeBuoy className="size-[18px]" />} title="Central de ajuda" />
       </Group>
 
       <Group className="mt-6">

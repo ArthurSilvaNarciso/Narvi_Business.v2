@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { AlertTriangle, BellRing, Check, ChevronRight, MessageCircleHeart, Phone, PlayCircle } from "lucide-react";
+import { AlertTriangle, BellRing, Check, ChevronRight, MessageCircleHeart, Moon, Phone, PlayCircle, Sun, Sunset } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clara } from "@/components/Clara";
 import { ButtonLink, Notice, SectionLabel } from "@/components/ui";
 import { exigirSessao } from "@/lib/auth/session";
 import { anoBR, diaBR, diaDoMes, diaSemanaBR, diaSemanaCurto, diaSemanaLongo, fmtHora, horaBR, mesNome, minutosAgoraBR, rotuloDia, saudacao } from "@/lib/datas";
+import { PERIODO, periodoDe } from "@/lib/periodo";
 import { PLANOS, type Ligacao } from "@/lib/types";
 
 export const metadata = { title: "Hoje" };
@@ -46,7 +47,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
           <p className="text-[15px] text-label-2">{saudacao(agora)}{perfil?.nome ? `, ${perfil.nome.split(" ")[0]}` : ""}</p>
           <h1 className="font-display text-[40px] leading-[1] font-[760]">{nome}</h1>
         </div>
-        <Link href="/app/ajustes/pessoa" aria-label="Dados da pessoa acompanhada" className="toque font-display grid size-12 place-items-center rounded-full bg-label text-[22px] font-[700] text-bg">
+        <Link href="/app/ajustes/pessoa" aria-label="Dados da pessoa acompanhada" className="toque font-display grid size-12 place-items-center rounded-full bg-brand-deep text-[22px] font-[700] text-white ring-4 ring-brand-soft">
           {nome.replace(/^(Dona|Seu|Sr\.?|Sra\.?) /i, "").charAt(0).toUpperCase()}
         </Link>
       </header>
@@ -59,7 +60,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
 
       {/* A folha do dia, como uma folhinha de parede */}
       <section aria-label="Ligação de hoje" className="mx-4 overflow-hidden rounded-[26px] bg-surface">
-        <div className="flex items-center justify-between bg-label px-5 py-2 text-[13px] font-semibold text-bg">
+        <div className="flex items-center justify-between bg-brand-deep px-5 py-2 text-[13px] font-semibold text-white">
           <span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-bg" /><i className="size-2.5 rounded-full bg-bg" /></span>
           <span className="capitalize">{mesNome(agora)} · {anoBR(agora)}</span>
           <span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-bg" /><i className="size-2.5 rounded-full bg-bg" /></span>
@@ -69,7 +70,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
             <p className={clsx("font-display num text-[96px] leading-[0.82] font-[820]", domingo ? "text-danger" : "text-label")}>{diaDoMes(agora)}</p>
             <p className="mt-2 text-[14px] font-medium text-label-2">{diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}</p>
           </div>
-          <div className="border-l border-sep pl-5">
+          <div className={clsx("rounded-[18px] px-4 py-3", deHoje ? (deHoje.status === "nao_atendeu" ? "bg-warn-soft" : { ok: "bg-brand-soft", warn: "bg-warn-soft", urg: "bg-danger-soft" }[deHoje.nivel]) : "bg-surface-2")}>
             <p className="text-[13px] font-medium text-label-2">Ligação de hoje</p>
             {deHoje ? (
               <>
@@ -100,8 +101,8 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
         </div>
       </section>
 
-      <Link href="/app/recados" className="toque mx-4 mt-3 flex items-center gap-3 rounded-[22px] bg-surface p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><MessageCircleHeart className="size-6" /></span>
+      <Link href="/app/recados" className="toque mx-4 mt-3 flex items-center gap-3 rounded-[22px] bg-sol-soft p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sol-vivo text-[#3a2600]"><MessageCircleHeart className="size-6" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[16px] font-semibold">Mandar recado para {nome}</p>
           <p className="truncate text-[14px] text-label-2">
@@ -187,14 +188,19 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
           {remedios.map((r) => {
             const t = tomadas.find((x) => x.nome === r.nome && x.horario === r.horario);
             const ok = t?.status === "tomou";
+            const per = periodoDe(r.horario);
+            const P = PERIODO[per];
+            const Icone = per === "manha" ? Sun : per === "tarde" ? Sunset : Moon;
             return (
-              <li key={r.id} className={clsx("flex flex-col rounded-[18px] p-3", ok ? "bg-brand-soft" : "bg-surface")}>
+              <li key={r.id} className={clsx("relative flex flex-col overflow-hidden rounded-[18px] p-3 pt-4", ok ? "bg-brand-soft" : "bg-surface")}>
+                <span aria-hidden className={clsx("absolute inset-x-0 top-0 h-1.5", ok ? "bg-brand" : P.fundo)} />
                 <div className="flex items-center justify-between">
-                  <span className="font-display num text-[24px] leading-none font-[760]">{fmtHora(r.horario)}</span>
+                  <span className={clsx("flex items-center gap-1 text-[12px] font-semibold", ok ? "text-brand-ink-soft" : P.texto)}><Icone className="size-3.5" />{P.nome}</span>
                   <span className={clsx("grid size-6 place-items-center rounded-full", ok ? "bg-brand text-brand-ink" : t?.status === "lembrado" ? "bg-warn-soft text-warn" : "border-2 border-sep")}>
                     {ok ? <Check className="size-4" strokeWidth={3} /> : t?.status === "lembrado" ? <span className="text-[13px] font-bold">!</span> : null}
                   </span>
                 </div>
+                <span className="font-display num mt-1 text-[26px] leading-none font-[780]">{fmtHora(r.horario)}</span>
                 <p className="mt-2 line-clamp-2 text-[14.5px] leading-tight font-semibold">{r.nome}</p>
                 <p className="mt-1 text-[12.5px] leading-snug text-label-2">
                   {ok ? `Tomou às ${horaBR(new Date(t.atualizado_em))}` : t?.status === "lembrado" ? "Lembrado, sem confirmação" : t?.status === "pulou" ? "Pulou hoje" : "Ainda não"}

@@ -31,7 +31,7 @@ export function LetraMaior() {
     try { localStorage.setItem("td-letra", grande ? "1" : "0"); } catch {}
   }, [grande]);
   return (
-    <button type="button" onClick={() => setGrande(!grande)} aria-pressed={grande} className={clsx("toque grid h-14 min-w-14 place-items-center rounded-full px-3 font-display text-[24px] font-[780]", grande ? "bg-label text-bg" : "bg-surface")}>
+    <button type="button" onClick={() => setGrande(!grande)} aria-pressed={grande} className={clsx("toque grid h-14 min-w-14 place-items-center rounded-full px-3 font-display text-[24px] font-[780]", grande ? "bg-label text-bg" : "bg-surface text-label")}>
       <span aria-hidden>A<span className="text-[30px]">A</span></span>
       <span className="sr-only">{grande ? "Letra normal" : "Letra maior"}</span>
     </button>

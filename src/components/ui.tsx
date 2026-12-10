@@ -2,6 +2,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { COR_ICONE, type CorIcone } from "@/lib/periodo";
 
 type BtnVar = "primary" | "secondary" | "plain" | "danger";
 const btnBase =
@@ -63,10 +64,10 @@ export function Group({ children, className }: { children: ReactNode; className?
   return <div className={clsx("mx-4 overflow-hidden rounded-[var(--radius-card)] bg-surface", className)}>{children}</div>;
 }
 
-export function Row({ href, icon, title, detail, value, tone, children }: { href?: string; icon?: ReactNode; title: ReactNode; detail?: ReactNode; value?: ReactNode; tone?: "danger"; children?: ReactNode }) {
+export function Row({ href, icon, title, detail, value, tone, cor = "brand", children }: { href?: string; icon?: ReactNode; title: ReactNode; detail?: ReactNode; value?: ReactNode; tone?: "danger"; cor?: CorIcone; children?: ReactNode }) {
   const inner = (
     <>
-      {icon && <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-brand-soft text-brand-ink-soft">{icon}</span>}
+      {icon && <span className={clsx("grid size-10 shrink-0 place-items-center rounded-[12px]", COR_ICONE[tone === "danger" ? "danger" : cor])}>{icon}</span>}
       <span className="flex-1 py-3">
         <span className={clsx("block text-[16px]", tone === "danger" && "text-danger")}>{title}</span>
         {detail && <span className="mt-0.5 block truncate text-[14px] text-label-2">{detail}</span>}

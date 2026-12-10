@@ -1,50 +1,71 @@
 @import "tailwindcss";
 
 /* Tododia · identidade "folhinha": papel, tinta, verde de "tudo bem", vermelho de domingo e de urgência.
-   Tipos: Archivo (estreita, para números e títulos) + Instrument Sans (texto). Superfícies chapadas, sem sombra. */
+   Tipos: Archivo (estreita, para números e títulos) + Instrument Sans (texto). Cartões com sombra quente e curta; cores de apoio: sol (manhã), céu (tarde), lilás (noite), terra. */
 :root {
-  --bg: #eeede8;
-  --surface: #ffffff;
-  --surface-2: #f5f4f0;
-  --label: #121412;
-  --label-2: #5a5f5a;
-  --label-3: #676c66;
-  --sep: #e1e0d9;
-  --brand: #0e7a4e;
+  /* papel creme, tinta quente, verde-mata; cores de apoio por período do dia */
+  --bg: #f3efe7;
+  --surface: #fffdf9;
+  --surface-2: #f6f2ea;
+  --label: #1a1915;
+  --label-2: #5b584f;
+  --label-3: #6b675d;
+  --sep: #e7e1d5;
+  --brand: #0b7048;
   --brand-ink: #ffffff;
-  --brand-soft: #e2f1e8;
-  --brand-ink-soft: #0a5a39;
-  --warn: #b86e00;
-  --warn-soft: #fcefd9;
-  --danger: #d93a26;
-  --danger-soft: #fbe6e1;
+  --brand-soft: #dff0e5;
+  --brand-ink-soft: #095637;
+  --brand-deep: #0a3d2a;
+  --warn: #a86200;
+  --warn-soft: #fcedd3;
+  --danger: #cf3520;
+  --danger-soft: #fbe4de;
+  --sol: #8a5a00;
+  --sol-vivo: #f2b233;
+  --sol-soft: #fdf0cf;
+  --ceu: #2a63c9;
+  --ceu-soft: #e3ecfb;
+  --lilas: #6d4fc4;
+  --lilas-soft: #ece6fa;
+  --terra: #a8431f;
+  --terra-soft: #fbe5da;
   --clara: #13b06d;
-  --bar: #121412;
+  --bar: #17221c;
   --bar-ink: #ffffff;
-  --shadow: none;
+  --shadow-card: 0 1px 1px rgba(70, 50, 20, 0.04), 0 6px 20px -10px rgba(70, 50, 20, 0.16);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d0f0e;
-    --surface: #171a18;
-    --surface-2: #202421;
-    --label: #f2f3f0;
-    --label-2: #a6aba5;
-    --label-3: #868b85;
-    --sep: #2a2e2b;
+    --bg: #0f110f;
+    --surface: #191c19;
+    --surface-2: #222622;
+    --label: #f3f1ea;
+    --label-2: #aaa79d;
+    --label-3: #8d8a80;
+    --sep: #2b2f2b;
     --brand: #34c98a;
     --brand-ink: #04140c;
-    --brand-soft: #12261b;
+    --brand-soft: #13281c;
     --brand-ink-soft: #8fe6bc;
+    --brand-deep: #0c2a1e;
     --warn: #f0a93a;
     --warn-soft: #2b2111;
     --danger: #ff6b57;
     --danger-soft: #2e1612;
+    --sol: #f5bf4a;
+    --sol-vivo: #f5bf4a;
+    --sol-soft: #2c2410;
+    --ceu: #7aa7ff;
+    --ceu-soft: #142039;
+    --lilas: #b49cff;
+    --lilas-soft: #221a38;
+    --terra: #ff8f66;
+    --terra-soft: #2e1a12;
     --clara: #2fcf8a;
-    --bar: #f2f3f0;
-    --bar-ink: #0d0f0e;
-    --shadow: none;
+    --bar: #f3f1ea;
+    --bar-ink: #0f110f;
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04);
     color-scheme: dark;
   }
 }
@@ -65,6 +86,16 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-brand-deep: var(--brand-deep);
+  --color-sol: var(--sol);
+  --color-sol-soft: var(--sol-soft);
+  --color-sol-vivo: var(--sol-vivo);
+  --color-ceu: var(--ceu);
+  --color-ceu-soft: var(--ceu-soft);
+  --color-lilas: var(--lilas);
+  --color-lilas-soft: var(--lilas-soft);
+  --color-terra: var(--terra);
+  --color-terra-soft: var(--terra-soft);
   --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   --font-display: "Archivo Variable", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
   --radius-card: 22px;
@@ -95,6 +126,10 @@ svg {
   outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent);
   outline-offset: 2px;
   border-radius: 10px;
+}
+/* cartões: papel levemente erguido do fundo */
+.bg-surface:not(input):not(textarea):not(select) {
+  box-shadow: var(--shadow-card);
 }
 .num {
   font-variant-numeric: tabular-nums;

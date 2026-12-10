@@ -7,9 +7,9 @@ import { empresa } from "@/lib/lgpd";
 import { PLANOS, type Plano } from "@/lib/types";
 
 const PASSOS = [
-  { hora: "9h00", Icon: Phone, t: "A Clara liga", d: "O celular dela toca. Um toque e elas conversam: sono, remédio, novidades." },
-  { hora: "9h05", Icon: MessageCircle, t: "Você recebe o resumo", d: "Chega no seu celular: humor, remédio e o que ela contou." },
-  { hora: "Na hora", Icon: BellRing, t: "Alerta se algo sair do normal", d: "Queda, dor, ligação sem resposta ou o botão de ajuda: a família toda é avisada." },
+  { hora: "9h00", cor: "bg-sol-soft", ic: "bg-sol-vivo text-[#3a2600]", Icon: Phone, t: "A Clara liga", d: "O celular dela toca. Um toque e elas conversam: sono, remédio, novidades." },
+  { hora: "9h05", cor: "bg-ceu-soft", ic: "bg-ceu text-white", Icon: MessageCircle, t: "Você recebe o resumo", d: "Chega no seu celular: humor, remédio e o que ela contou." },
+  { hora: "Na hora", cor: "bg-terra-soft", ic: "bg-terra text-white", Icon: BellRing, t: "Alerta se algo sair do normal", d: "Queda, dor, ligação sem resposta ou o botão de ajuda: a família toda é avisada." },
 ];
 const FAQ = [
   ["Ela vai saber que é uma inteligência artificial?", "Sim. A Clara se apresenta como assistente virtual da família desde a primeira ligação. Quem apresenta o serviço é você."],
@@ -24,19 +24,20 @@ const FAQ = [
 function Folhinha() {
   return (
     <div aria-hidden className="relative mx-auto h-[440px] w-full max-w-[420px]">
-      <div className="absolute inset-x-8 top-10 h-[330px] rotate-[-5deg] rounded-[28px] bg-[#e3e1d9]" />
-      <div className="absolute inset-x-5 top-6 h-[340px] rotate-[3deg] rounded-[28px] bg-[#e9e7e0]" />
+      <div className="absolute inset-x-0 top-16 h-[300px] rounded-full bg-[#ffe7a8] blur-3xl opacity-70" />
+      <div className="absolute inset-x-8 top-10 h-[330px] rotate-[-5deg] rounded-[28px] bg-[#cfe0ff]" />
+      <div className="absolute inset-x-5 top-6 h-[340px] rotate-[3deg] rounded-[28px] bg-[#fde3d6]" />
       <div className="absolute inset-x-2 top-0 overflow-hidden rounded-[28px] bg-white text-[#121412] shadow-[0_30px_60px_-30px_rgba(18,20,18,.45)]">
-        <div className="flex items-center justify-between bg-[#121412] px-6 py-2.5 text-[14px] font-semibold text-white">
-          <span className="flex gap-2"><i className="size-3 rounded-full bg-[#eeede8]" /><i className="size-3 rounded-full bg-[#eeede8]" /></span>
+        <div className="flex items-center justify-between bg-[#0a3d2a] px-6 py-2.5 text-[14px] font-semibold text-white">
+          <span className="flex gap-2"><i className="size-3 rounded-full bg-[#f3efe7]" /><i className="size-3 rounded-full bg-[#f3efe7]" /></span>
           Dezembro
-          <span className="flex gap-2"><i className="size-3 rounded-full bg-[#eeede8]" /><i className="size-3 rounded-full bg-[#eeede8]" /></span>
+          <span className="flex gap-2"><i className="size-3 rounded-full bg-[#f3efe7]" /><i className="size-3 rounded-full bg-[#f3efe7]" /></span>
         </div>
         <div className="px-6 pt-5 text-center">
           <p className="font-display num text-[150px] leading-[0.8] font-[820]">10</p>
           <p className="mt-3 text-[17px] font-medium text-[#5a5f5a]">Quinta-feira</p>
         </div>
-        <div className="picote mt-5 bg-[#f5f4f0] px-6 pt-5 pb-5">
+        <div className="picote mt-5 bg-[#dff0e5] px-6 pt-5 pb-5">
           <div className="flex items-center gap-3">
             <span className="grid size-9 place-items-center rounded-full bg-[#0e7a4e] text-white"><Check className="size-5" strokeWidth={3} /></span>
             <div>
@@ -48,7 +49,7 @@ function Folhinha() {
       </div>
       <div className="absolute -bottom-1 left-0 flex items-end gap-2 sm:-left-6">
         <Clara size={84} />
-        <p className="mb-6 max-w-[220px] rounded-[20px] rounded-bl-[6px] bg-[#121412] px-4 py-3 text-[15px] leading-snug text-white">Bom dia, Dona Lúcia! Já tomou a losartana?</p>
+        <p className="mb-6 max-w-[220px] rounded-[20px] rounded-bl-[6px] bg-[#0a3d2a] px-4 py-3 text-[15px] leading-snug text-white shadow-lg">Bom dia, Dona Lúcia! Já tomou a losartana?</p>
       </div>
     </div>
   );
@@ -73,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pt-14 pb-20 md:grid-cols-[1.1fr_1fr] md:pt-20">
         <div>
-          <h1 className="font-display text-[52px] leading-[0.95] font-[780] md:text-[76px]">Alguém liga para sua mãe todo dia.</h1>
+          <h1 className="font-display text-[52px] leading-[0.95] font-[780] md:text-[76px]">Alguém liga para sua mãe <span className="relative whitespace-nowrap text-brand"><span aria-hidden className="absolute inset-x-0 bottom-[0.06em] -z-0 h-[0.32em] rounded-full bg-sol-vivo/60" /><span className="relative">todo dia.</span></span></h1>
           <p className="mt-5 max-w-[34ch] text-[19px] leading-relaxed text-label-2">
             A Clara conversa, lembra do remédio e te conta como foi. Se algo sair do normal, você sabe na hora.
           </p>
@@ -81,7 +82,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <ButtonLink href="/cadastro" size="lg">Começar teste grátis</ButtonLink>
             <ButtonLink href="#como-funciona" size="lg" variant="secondary">Como funciona</ButtonLink>
           </div>
-          <p className="mt-5 text-[14px] text-label-2">7 dias grátis, sem cartão. Funciona no celular dela, sem baixar nada.</p>
+          <ul className="mt-6 flex flex-wrap gap-2 text-[14px] font-semibold">
+            <li className="rounded-full bg-sol-soft px-3.5 py-1.5 text-sol">7 dias grátis, sem cartão</li>
+            <li className="rounded-full bg-ceu-soft px-3.5 py-1.5 text-ceu">Sem baixar nada</li>
+            <li className="rounded-full bg-brand-soft px-3.5 py-1.5 text-brand-ink-soft">Dados protegidos (LGPD)</li>
+          </ul>
         </div>
         <Folhinha />
       </section>
@@ -90,11 +95,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="mx-auto max-w-[1120px] px-5">
           <h2 className="font-display max-w-[16ch] text-[44px] leading-[1] font-[760]">Um dia com a Clara</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
-            {PASSOS.map(({ hora, Icon, t, d }) => (
-              <li key={t} className="rounded-[26px] bg-bg p-6">
+            {PASSOS.map(({ hora, cor, ic, Icon, t, d }) => (
+              <li key={t} className={`rounded-[26px] p-6 ${cor}`}>
                 <div className="flex items-center justify-between">
                   <span className="font-display num text-[44px] leading-none font-[800]">{hora}</span>
-                  <span className="grid size-11 place-items-center rounded-full bg-surface text-brand"><Icon className="size-5" /></span>
+                  <span className={`grid size-12 place-items-center rounded-full ${ic}`}><Icon className="size-5" /></span>
                 </div>
                 <h3 className="mt-6 text-[19px] font-semibold">{t}</h3>
                 <p className="mt-1.5 text-[16px] leading-relaxed text-label-2">{d}</p>
@@ -113,10 +118,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               const p = PLANOS[k];
               const dest = k === "familia";
               return (
-                <div key={k} className={`flex flex-col rounded-[26px] p-6 ${dest ? "bg-[#121412] text-white" : "bg-surface"}`}>
+                <div key={k} className={`flex flex-col rounded-[26px] p-6 ${dest ? "bg-[#0a3d2a] text-white ring-4 ring-sol-vivo/70" : "bg-surface"}`}>
                   <div className="flex items-center justify-between">
                     <h3 className="text-[19px] font-semibold">{p.nome}</h3>
-                    {dest && <span className="rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-semibold text-brand-ink">Mais escolhido</span>}
+                    {dest && <span className="rounded-full bg-sol-vivo px-2.5 py-0.5 text-[12px] font-bold text-[#3a2600]">Mais escolhido</span>}
                   </div>
                   <p className="mt-4"><span className="font-display num text-[52px] leading-none font-[800]">R$ {p.preco}</span><span className={dest ? "text-white/60" : "text-label-2"}> /mês</span></p>
                   <ul className={`mt-5 mb-7 flex flex-col gap-2.5 text-[15px] ${dest ? "text-white/80" : "text-label-2"}`}>
@@ -157,11 +162,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
       </section>
 
-      <section className="py-20 text-center">
-        <div className="mx-auto max-w-[640px] px-5">
+      <section className="px-4 py-16">
+        <div className="mx-auto max-w-[1080px] rounded-[36px] bg-[#0a3d2a] px-6 py-14 text-center text-white">
           <Clara size={72} className="mx-auto" />
-          <h2 className="font-display mt-6 text-[44px] leading-[1] font-[760]">Comece hoje. A primeira ligação é amanhã.</h2>
-          <ButtonLink href="/cadastro" size="lg" className="mt-8">Criar conta grátis</ButtonLink>
+          <h2 className="font-display mx-auto mt-6 max-w-[18ch] text-[44px] leading-[1] font-[760]">Comece hoje. A primeira ligação é amanhã.</h2>
+          <Link href="/cadastro" className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-[#f2b233] px-7 text-[17px] font-semibold text-[#2a1d00] transition active:scale-[0.98] hover:brightness-105">Criar conta grátis</Link>
         </div>
       </section>
 
