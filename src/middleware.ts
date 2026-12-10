@@ -16,6 +16,8 @@ function seguranca(res: NextResponse) {
       "font-src 'self'",
       `connect-src 'self'${supa}`,
       "media-src 'self' blob:",
+      "worker-src 'self'",
+      "manifest-src 'self'",
       "frame-ancestors 'none'",
       "form-action 'self' https://www.mercadopago.com.br",
       "base-uri 'self'",

@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { sessao } from "@/lib/auth/session";
+import { contextoLigacao } from "@/lib/auth/contexto";
+import { admin } from "@/lib/auth/session";
+import { diaBR } from "@/lib/datas";
 import { lerResumoIA, nivelMaisGrave, nomeCurto, perceber, resumoRoteiro, textoWhatsApp } from "@/lib/clara/engine";
 import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
 import { claude } from "@/lib/integrations/anthropic";
@@ -13,13 +15,14 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     if (!mesmaOrigem(req)) return erro("Origem não permitida.", 403);
-    const s = await sessao();
-    if (!s) return erro("Faça login.", 401);
-    if (!limitar("finalizar:" + s.usuario.id, 20, 60 * 60 * 1000).ok) return erro("Muitas ligações de teste. Tente mais tarde.", 429);
     const p = z
-      .object({ falas: conversaSchema, duracao_seg: z.number().int().min(0).max(3600), atendeu: z.boolean() })
+      .object({ falas: conversaSchema, duracao_seg: z.number().int().min(0).max(3600), atendeu: z.boolean(), modo: z.enum(["familia", "aparelho"]).default("familia") })
       .safeParse(await lerJson(req, 64_000));
     if (!p.success) return erro("Dados da ligação inválidos.", 400);
+    const s = await contextoLigacao(p.data.modo);
+    if (!s) return erro(p.data.modo === "aparelho" ? "Este celular não está ativado." : "Faça login.", 401);
+    const real = s.origem === "aparelho";
+    if (!limitar("finalizar:" + s.chave, real ? 8 : 20, 60 * 60 * 1000).ok) return erro("Muitas ligações seguidas. Tente mais tarde.", 429);
     const { falas, duracao_seg, atendeu } = p.data;
     const [idoso, contatos] = await Promise.all([s.store.idoso(), s.store.contatos()]);
     if (!idoso) return erro("Cadastre a pessoa acompanhada primeiro.", 409);
@@ -48,7 +51,7 @@ export async function POST(req: Request) {
     const inicio = new Date(Date.now() - duracao_seg * 1000);
     const lig = await s.store.novaLigacao({
       inicio: inicio.toISOString(), duracao_seg, status: atendeu ? "atendida" : "nao_atendeu",
-      nivel: r.nivel, humor: r.humor, remedio: r.remedio, resumo: r.resumo, motivo: r.motivo, transcricao: falas, teste: true,
+      nivel: r.nivel, humor: r.humor, remedio: r.remedio, resumo: r.resumo, motivo: r.motivo, transcricao: falas, teste: !real,
     });
 
     const consent = (await s.store.consentimentos()).find((c) => c.tipo === "whatsapp");
@@ -63,7 +66,13 @@ export async function POST(req: Request) {
         envios.push({ nome: c.nome, status: st });
       }
     }
-    await s.store.auditar("ligacao_teste", { id: lig.id, nivel: r.nivel });
+    if (real && atendeu) {
+      // conta como a ligação do dia: o agendador para de tocar
+      const dia = diaBR(new Date());
+      const ch = await s.store.chamada(dia);
+      await admin.salvarChamada(s.ownerId, { dia, tentativas: ch?.tentativas ?? 0, ultima_em: ch?.ultima_em ?? null, atendida: true, aviso_enviado: ch?.aviso_enviado ?? false });
+    }
+    await s.store.auditar(real ? "ligacao" : "ligacao_teste", { id: lig.id, nivel: r.nivel });
     return json({ ligacao: lig, envios });
   } catch (e) {
     if (e instanceof ErroHttp) return erro(e.message, e.status);

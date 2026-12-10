@@ -49,7 +49,37 @@ function falar(texto: string, quem: "clara" | "idoso", ligado: boolean): Promise
   });
 }
 
-export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; familia: string; exemplo: boolean; ia: boolean }) {
+/** Toque de chamada gerado no próprio navegador (sem arquivo de áudio). */
+function tocarCampainha() {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return () => {};
+    const ctx = new AC();
+    let parado = false;
+    const anel = () => {
+      if (parado) return;
+      const t = ctx.currentTime;
+      for (const [ini, fim] of [[0, 0.4], [0.6, 1.0]]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = 440;
+        const o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = 480;
+        g.gain.setValueAtTime(0, t + ini); g.gain.linearRampToValueAtTime(0.18, t + ini + 0.02); g.gain.setValueAtTime(0.18, t + fim - 0.02); g.gain.linearRampToValueAtTime(0, t + fim);
+        o.connect(g); o2.connect(g); g.connect(ctx.destination);
+        o.start(t + ini); o2.start(t + ini); o.stop(t + fim); o2.stop(t + fim);
+      }
+      navigator.vibrate?.([400, 200, 400]);
+    };
+    anel();
+    const i = setInterval(anel, 3000);
+    return () => { parado = true; clearInterval(i); ctx.close().catch(() => {}); navigator.vibrate?.(0); };
+  } catch {
+    return () => {};
+  }
+}
+
+export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { nome: string; familia: string; exemplo: boolean; ia: boolean; modo?: "familia" | "aparelho" }) {
+  const real = modo === "aparelho";
+  const inicio = real ? "/c" : "/app";
   const router = useRouter();
   const [fase, setFase] = useState<Fase>("tocando");
   const [falas, setFalas] = useState<Fala[]>([]);
@@ -67,6 +97,7 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
   const somRef = useRef(true);
   const rec = useRef<Rec | null>(null);
   const fimRef = useRef<HTMLDivElement>(null);
+  const ouvirDepois = useRef<(() => void) | null>(null);
   const temMic = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
   useEffect(() => { somRef.current = som; if (!som && typeof window !== "undefined") window.speechSynthesis?.cancel(); }, [som]);
@@ -76,6 +107,10 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
     window.speechSynthesis?.getVoices();
     return () => { vivo.current = false; window.speechSynthesis?.cancel(); rec.current?.abort(); };
   }, []);
+  useEffect(() => {
+    if (!real || fase !== "tocando") return;
+    return tocarCampainha();
+  }, [real, fase]);
   useEffect(() => {
     if (fase !== "conversa") return;
     const i = setInterval(() => setSeg(Math.floor((Date.now() - t0.current) / 1000)), 500);
@@ -94,7 +129,7 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
       const r = await fetch("/api/clara/finalizar", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ falas: falasRef.current.slice(-40), duracao_seg: atendeu ? Math.floor((Date.now() - t0.current) / 1000) : 0, atendeu }),
+        body: JSON.stringify({ falas: falasRef.current.slice(-40), duracao_seg: atendeu ? Math.floor((Date.now() - t0.current) / 1000) : 0, atendeu, modo }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro ?? "Falha ao salvar");
@@ -105,12 +140,12 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
       setAviso((e as Error).message);
       setFase("fim");
     }
-  }, [exemplo, router]);
+  }, [exemplo, router, modo]);
 
   const vezDaClara = useCallback(async () => {
     setPensando(true);
     try {
-      const r = await fetch("/api/clara/fala", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ falas: falasRef.current.slice(-30) }) });
+      const r = await fetch("/api/clara/fala", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ falas: falasRef.current.slice(-30), modo }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro ?? "A Clara não respondeu.");
       if (!vivo.current) return;
@@ -118,11 +153,12 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
       add({ quem: "clara", texto: j.texto });
       await falar(j.texto, "clara", somRef.current);
       if (j.fim) await encerrar(true);
+      else if (real && vivo.current) ouvirDepois.current?.();
     } catch (e) {
       setPensando(false);
       setAviso((e as Error).message);
     }
-  }, [encerrar]);
+  }, [encerrar, modo, real]);
 
   const responder = useCallback(async (texto: string) => {
     const t = texto.trim().slice(0, 600);
@@ -173,6 +209,9 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
     r.start();
   }
 
+  // No celular do idoso o microfone abre sozinho depois que a Clara fala (mãos livres).
+  ouvirDepois.current = () => { if (temMic && !teclado) { try { microfone(); } catch { /* segue pelo botão */ } } };
+
   const nivelAtual = res?.ligacao.nivel;
 
   return (
@@ -185,17 +224,17 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
         </div>
         <h1 className={clsx("mt-4 font-light tracking-[-0.01em] transition-all", fase === "tocando" ? "text-[38px]" : "text-[26px]")}>Clara</h1>
         <p className="num mt-1 text-[15px] text-white/60">
-          {fase === "tocando" ? (exemplo ? "Ligação de exemplo" : "Tododia · chamada de voz") : fase === "conversa" ? fmt(seg) : fase === "encerrando" ? "Encerrando…" : "Chamada encerrada"}
+          {fase === "tocando" ? (exemplo ? "Ligação de exemplo" : real ? "está ligando…" : "Tododia · chamada de voz") : fase === "conversa" ? fmt(seg) : fase === "encerrando" ? "Encerrando…" : "Chamada encerrada"}
         </p>
       </div>
 
       {fase === "tocando" && (
         <div className="mt-auto px-8 pb-14">
           <p className="mx-auto mb-12 max-w-[300px] text-center text-[15px] text-white/60">
-            {exemplo ? "Ouça uma ligação real de exemplo entre a Clara e a Dona Lúcia." : `Você faz o papel de ${nome}. Atenda e converse com a Clara por voz ou digitando.`}
+            {exemplo ? "Ouça uma ligação real de exemplo entre a Clara e a Dona Lúcia." : real ? `${nome}, a Clara quer saber como você está hoje.` : `Você faz o papel de ${nome}. Atenda e converse com a Clara por voz ou digitando.`}
           </p>
           <div className="flex justify-between">
-            <button onClick={() => (exemplo ? router.push("/app") : encerrar(false))} className="flex flex-col items-center gap-2 text-[13px] text-white/80" aria-label="Recusar">
+            <button onClick={() => (exemplo || real ? router.push(inicio) : encerrar(false))} className="flex flex-col items-center gap-2 text-[13px] text-white/80" aria-label="Recusar">
               <span className="grid size-[74px] place-items-center rounded-full bg-[#ff3b30]"><PhoneOff className="size-8" /></span>
               Recusar
             </button>
@@ -215,7 +254,7 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
                 const recente = i >= falas.length - 2;
                 return (
                   <li key={i} className={clsx("enter max-w-[88%] text-[17px] leading-snug transition-opacity", f.quem === "clara" ? "self-start" : "self-end text-right", recente ? "opacity-100" : "opacity-45")}>
-                    <span className="mb-0.5 block text-[12px] font-medium tracking-wide text-white/45 uppercase">{f.quem === "clara" ? "Clara" : exemplo ? "Dona Lúcia" : `${nome} (você)`}</span>
+                    <span className="mb-0.5 block text-[12px] font-medium tracking-wide text-white/45 uppercase">{f.quem === "clara" ? "Clara" : exemplo ? "Dona Lúcia" : real ? "Você" : `${nome} (você)`}</span>
                     {f.texto}
                   </li>
                 );
@@ -251,7 +290,7 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
               ))}
             </div>
             <div className="flex justify-center">
-              <button onClick={() => (exemplo ? router.push("/app") : encerrar(true))} aria-label="Desligar" className="grid size-[74px] place-items-center rounded-full bg-[#ff3b30]">
+              <button onClick={() => (exemplo ? router.push(inicio) : encerrar(true))} aria-label="Desligar" className="grid size-[74px] place-items-center rounded-full bg-[#ff3b30]">
                 <PhoneOff className="size-8" />
               </button>
             </div>
@@ -262,14 +301,23 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
       {fase === "encerrando" && (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-white/70">
           <span className="size-8 animate-spin rounded-full border-2 border-white/70 border-r-transparent" />
-          Preparando o resumo para {familia}…
+          {real ? "Encerrando a ligação…" : <>Preparando o resumo para {familia}…</>}
         </div>
       )}
 
       {fase === "fim" && (
         <div className="enter mt-8 flex flex-1 flex-col px-5 pb-8 safe-b">
           <div className="rounded-[22px] bg-white p-5 text-[#0b0b0f]">
-            {exemplo ? (
+            {real ? (
+              res ? (
+                <>
+                  <p className="text-[22px] leading-snug font-semibold">Obrigada pela conversa, {nome}!</p>
+                  <p className="mt-2 text-[18px] leading-relaxed text-[#3c3c43]">Amanhã a Clara liga de novo. Se precisar de ajuda antes, ligue para {familia} ou para o 192.</p>
+                </>
+              ) : (
+                <p className="text-[18px] text-[#d1291b]">{aviso || "Não foi possível salvar a ligação."}</p>
+              )
+            ) : exemplo ? (
               <>
                 <p className="text-[13px] font-medium text-[#5f5f66]">Resumo que a Marta recebeu no WhatsApp</p>
                 <p className="mt-2 text-[16px] leading-relaxed">Dona Lúcia dormiu bem e estava animada: o Pedrinho vem almoçar no domingo. A losartana ainda não tinha sido tomada; ela disse que tomaria depois do café.</p>
@@ -299,10 +347,10 @@ export function CallScreen({ nome, familia, exemplo, ia }: { nome: string; famil
             )}
           </div>
           <div className="mt-auto flex flex-col gap-2 pt-6">
-            {res && <Link href={`/app/ligacoes/${res.ligacao.id}`} className="flex h-12 items-center justify-center rounded-full bg-white text-[16px] font-semibold text-black">Ver ligação completa</Link>}
-            <Link href="/app" className="flex h-12 items-center justify-center rounded-full bg-white/12 text-[16px] font-semibold">Voltar ao início</Link>
+            {res && !real && <Link href={`/app/ligacoes/${res.ligacao.id}`} className="flex h-12 items-center justify-center rounded-full bg-white text-[16px] font-semibold text-black">Ver ligação completa</Link>}
+            <Link href={inicio} className="flex h-12 items-center justify-center rounded-full bg-white/12 text-[16px] font-semibold">Voltar ao início</Link>
           </div>
-          {!ia && !exemplo && <p className="mt-4 text-center text-[12px] text-white/40">A Clara está em modo roteiro. Com a chave da Anthropic ela conversa livremente.</p>}
+          {!ia && !exemplo && !real && <p className="mt-4 text-center text-[12px] text-white/40">A Clara está em modo roteiro. Com a chave da Anthropic ela conversa livremente.</p>}
         </div>
       )}
     </div>

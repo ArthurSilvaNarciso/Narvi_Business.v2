@@ -2,7 +2,7 @@ import "server-only";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { idAleatorio } from "@/lib/security/crypto";
-import type { Assinatura, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Chamada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 import type { AdminStore, Store } from "./types";
 
 /**
@@ -20,8 +20,10 @@ interface Conta {
   assinatura: Assinatura | null;
   mensagens: Mensagem[];
   auditoria: { acao: string; detalhe: Record<string, unknown>; criado_em: string }[];
+  aparelhos?: (Aparelho & { token_hash: string })[];
+  chamadas?: Chamada[];
 }
-interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string }
+interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string> }
 
 const ARQ = process.env.DEMO_DATA_FILE ?? (process.env.VERCEL ? "/tmp/tododia-demo.json" : path.join(process.cwd(), ".data", "demo.json"));
 const g = globalThis as unknown as { __tododiaDemo?: Db };
@@ -68,6 +70,8 @@ export const demoDb = {
   },
 };
 
+const semToken = (a: Aparelho & { token_hash: string }): Aparelho => ({ id: a.id, nome: a.nome, push: a.push, criado_em: a.criado_em, ativado_em: a.ativado_em, visto_em: a.visto_em });
+
 export function demoStore(uid: string): Store {
   const conta = () => {
     const c = carregar().contas[uid];
@@ -93,6 +97,16 @@ export function demoStore(uid: string): Store {
     async mensagens(limite = 30) { return [...conta().mensagens].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, limite); },
     async registrarMensagem(m) { conta().mensagens.push({ ...m, id: crypto.randomUUID(), criado_em: agora() }); gravar(); },
     async auditar(acao, detalhe = {}) { conta().auditoria.push({ acao, detalhe, criado_em: agora() }); gravar(); },
+    async aparelhos() { return (conta().aparelhos ?? []).map(semToken); },
+    async criarAparelho(nome, tokenHash) {
+      const c = conta();
+      const a = { id: crypto.randomUUID(), nome, token_hash: tokenHash, push: null, criado_em: agora(), ativado_em: null, visto_em: null };
+      c.aparelhos = [...(c.aparelhos ?? []), a];
+      gravar();
+      return semToken(a);
+    },
+    async removerAparelho(id) { const c = conta(); c.aparelhos = (c.aparelhos ?? []).filter((a) => a.id !== id); gravar(); },
+    async chamada(dia) { return (conta().chamadas ?? []).find((c) => c.dia === dia) ?? null; },
   };
 }
 
@@ -109,4 +123,31 @@ export const demoAdmin: AdminStore = {
     delete db.contas[ownerId];
     gravar();
   },
+  storeDoDono(ownerId) {
+    return demoStore(ownerId);
+  },
+  async aparelhoPorToken(tokenHash) {
+    for (const [owner_id, c] of Object.entries(carregar().contas)) {
+      const a = (c.aparelhos ?? []).find((x) => x.token_hash === tokenHash);
+      if (a) return { id: a.id, owner_id, nome: a.nome };
+    }
+    return null;
+  },
+  async atualizarAparelho(id, campos) {
+    for (const c of Object.values(carregar().contas)) {
+      const a = (c.aparelhos ?? []).find((x) => x.id === id);
+      if (a) { Object.assign(a, campos); gravar(); return; }
+    }
+  },
+  async donosComAparelho() {
+    return Object.entries(carregar().contas).filter(([, c]) => (c.aparelhos ?? []).some((a) => a.push)).map(([id]) => id);
+  },
+  async salvarChamada(ownerId, ch) {
+    const c = carregar().contas[ownerId];
+    if (!c) return;
+    c.chamadas = [...(c.chamadas ?? []).filter((x) => x.dia !== ch.dia), ch].slice(-60);
+    gravar();
+  },
+  async config(chave) { return carregar().config?.[chave] ?? null; },
+  async definirConfig(chave, valor) { const db = carregar(); db.config = { ...(db.config ?? {}), [chave]: valor }; gravar(); },
 };

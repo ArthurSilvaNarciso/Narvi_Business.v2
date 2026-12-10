@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ipCliente, sessao } from "@/lib/auth/session";
+import { contextoLigacao } from "@/lib/auth/contexto";
+import { ipCliente } from "@/lib/auth/session";
 import { falaRoteiro, promptClara } from "@/lib/clara/engine";
 import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
 import { claude } from "@/lib/integrations/anthropic";
@@ -12,12 +13,12 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     if (!mesmaOrigem(req)) return erro("Origem não permitida.", 403);
-    const s = await sessao();
-    if (!s) return erro("Faça login.", 401);
-    if (!limitar("fala:" + s.usuario.id, 40, 10 * 60 * 1000).ok || !limitar("fala-ip:" + (await ipCliente()), 80, 10 * 60 * 1000).ok)
-      return erro("Muitas mensagens em pouco tempo. Aguarde um pouco.", 429);
-    const p = z.object({ falas: conversaSchema }).safeParse(await lerJson(req));
+    const p = z.object({ falas: conversaSchema, modo: z.enum(["familia", "aparelho"]).default("familia") }).safeParse(await lerJson(req));
     if (!p.success) return erro("Conversa inválida.", 400);
+    const s = await contextoLigacao(p.data.modo);
+    if (!s) return erro(p.data.modo === "aparelho" ? "Este celular não está ativado." : "Faça login.", 401);
+    if (!limitar("fala:" + s.chave, 40, 10 * 60 * 1000).ok || !limitar("fala-ip:" + (await ipCliente()), 80, 10 * 60 * 1000).ok)
+      return erro("Muitas mensagens em pouco tempo. Aguarde um pouco.", 429);
     const [idoso, remedios, contatos] = await Promise.all([s.store.idoso(), s.store.remedios(), s.store.contatos()]);
     if (!idoso) return erro("Cadastre a pessoa acompanhada primeiro.", 409);
     const falas = p.data.falas;

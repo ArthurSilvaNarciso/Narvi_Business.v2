@@ -1,0 +1,135 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+/** Ligação grátis pelo app: a família cria o link, o celular do idoso ativa e conversa com a Clara. */
+const shot = (p: Page, n: string) => p.screenshot({ path: `tests/e2e/telas/${n}.png` });
+const CRON = "e2e-segredo-do-agendador-123";
+const ENDPOINT = "https://fcm.googleapis.com/fcm/send/teste-e2e";
+const CHAVES = { p256dh: "B" + "A".repeat(86), auth: "c2VncmVkby1kZS10ZXN0ZQ" };
+
+test.describe.configure({ mode: "serial" });
+
+let link = "";
+let familia: Page;
+let idoso: Page;
+
+async function criarFamilia(page: Page) {
+  await page.goto("/cadastro");
+  await page.getByLabel("Seu nome").fill("Carlos Souza");
+  await page.getByLabel("E-mail", { exact: true }).fill(`carlos.${Date.now()}@teste.com`);
+  await page.getByLabel("Seu WhatsApp").fill("(24) 99811-2233");
+  await page.getByLabel("Crie uma senha").fill("Clara2026ok");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Criar conta grátis" }).click();
+  await expect(page).toHaveURL(/boas-vindas/);
+  await page.getByLabel("Nome completo").fill("Antônio Souza");
+  await page.getByLabel("Como gosta de ser chamada").fill("Seu Antônio");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Passo 2 de 3")).toBeVisible();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Passo 3 de 3")).toBeVisible();
+  await page.getByRole("button", { name: "Concluir" }).click();
+  await expect(page).toHaveURL(/\/app\?bem-vindo=1/);
+}
+
+async function novoCelular(browser: Browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR", timezoneId: "America/Sao_Paulo", userAgent: "Mozilla/5.0 (Linux; Android 14; moto g54) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
+  return ctx.newPage();
+}
+
+test("família cria o link de ativação do celular", async ({ browser }) => {
+  familia = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, locale: "pt-BR", timezoneId: "America/Sao_Paulo" })).newPage();
+  await criarFamilia(familia);
+  await expect(familia.getByText("Ative a ligação no celular de Seu Antônio")).toBeVisible();
+  await familia.getByText("Ative a ligação no celular de Seu Antônio").click();
+  await expect(familia).toHaveURL(/\/app\/ajustes\/aparelho/);
+  await shot(familia, "17-familia-ativar-celular");
+  await familia.getByRole("button", { name: "Criar link de ativação" }).click();
+  const campo = familia.getByLabel("Link de ativação");
+  await expect(campo).toBeVisible();
+  link = await campo.inputValue();
+  expect(link).toMatch(/\/c\/ativar\/[A-Za-z0-9_-]{43}$/);
+  await shot(familia, "18-familia-link-criado");
+});
+
+test("celular do idoso abre o link e vê a tela da Clara", async ({ browser }) => {
+  idoso = await novoCelular(browser);
+  await idoso.goto(new URL(link).pathname);
+  await expect(idoso).toHaveURL(/\/c$/);
+  await expect(idoso.getByRole("heading", { level: 1 })).toContainText("Seu Antônio");
+  await expect(idoso.getByRole("button", { name: "Ativar as ligações" })).toBeVisible();
+  await shot(idoso, "19-idoso-ativar");
+
+  const man = await (await idoso.request.get("/c/manifest.webmanifest")).json();
+  expect(man.start_url).toMatch(/^\/c\/ativar\//);
+  expect(man.scope).toBe("/c");
+});
+
+test("o link do celular não dá acesso à conta da família", async () => {
+  await idoso.goto("/app");
+  await expect(idoso).toHaveURL(/\/entrar/);
+  expect((await idoso.request.get("/api/conta/exportar")).status()).toBe(401);
+  expect((await idoso.request.post("/api/clara/fala", { data: { falas: [] } })).status()).toBe(401); // modo família exige login
+});
+
+test("canal de notificação: só aceita serviços de push reais", async () => {
+  const ruim = await idoso.request.post("/api/aparelho/push", { data: { endpoint: "https://169.254.169.254/latest/meta-data", keys: CHAVES } });
+  expect(ruim.status()).toBe(400);
+  const ok = await idoso.request.post("/api/aparelho/push", { data: { endpoint: ENDPOINT, keys: CHAVES } });
+  expect(ok.status()).toBe(200);
+  await familia.reload();
+  await expect(familia.getByText("Ativo · recebe a ligação")).toBeVisible();
+  await expect(familia.getByRole("button", { name: "Fazer o celular tocar agora" })).toBeVisible();
+  await shot(familia, "20-familia-celular-ativo");
+});
+
+test("agendador exige a senha interna", async ({ request }) => {
+  expect((await request.post("/api/cron/chamar")).status()).toBe(401);
+  expect((await request.post("/api/cron/chamar", { headers: { "x-cron": "chute-qualquer-coisa-123" } })).status()).toBe(401);
+  const r = await request.post("/api/cron/chamar", { headers: { "x-cron": CRON }, timeout: 30000 });
+  expect(r.status()).toBe(200);
+  const j = await r.json();
+  expect(j.ok).toBe(true);
+  expect(j.verificados).toBeGreaterThanOrEqual(1);
+});
+
+test("idoso atende a Clara e a família recebe a ligação de verdade", async () => {
+  await idoso.goto("/c");
+  await idoso.getByRole("link", { name: "Falar com a Clara agora" }).click();
+  await expect(idoso).toHaveURL(/\/c\/chamada/);
+  await expect(idoso.getByText("está ligando…", { exact: true })).toBeVisible();
+  await shot(idoso, "21-idoso-tocando");
+  await idoso.getByRole("button", { name: "Atender" }).click();
+  await expect(idoso.getByText("Aqui é a Clara")).toBeVisible();
+  await idoso.getByRole("button", { name: "Teclado" }).click();
+  for (const t of ["Bom dia, Clara. Dormi bem", "Já tomei o remédio"]) {
+    await idoso.getByLabel("Sua resposta").fill(t);
+    await idoso.getByRole("button", { name: "Enviar resposta" }).click();
+    await expect(idoso.getByText(t)).toBeVisible();
+    await expect(idoso.getByRole("button", { name: "Enviar resposta" })).toBeEnabled({ timeout: 15000 });
+  }
+  await shot(idoso, "22-idoso-conversa");
+  await idoso.getByRole("button", { name: "Desligar" }).click();
+  await expect(idoso.getByText("Obrigada pela conversa, Seu Antônio!")).toBeVisible();
+  await shot(idoso, "23-idoso-fim");
+
+  const dados = await (await familia.request.get("/api/conta/exportar")).json();
+  const reais = dados.ligacoes.filter((l: { teste: boolean }) => !l.teste);
+  expect(reais).toHaveLength(1);
+  expect(reais[0].status).toBe("atendida");
+  expect(dados.celulares[0].notificacoes_ativas).toBe(true);
+  await familia.goto("/app");
+  await expect(familia.getByText("Ligação de hoje")).toBeVisible();
+});
+
+test("remover o celular desliga o link na hora", async () => {
+  await familia.goto("/app/ajustes/aparelho");
+  await familia.getByRole("button", { name: /^Remover / }).click();
+  await expect(familia.getByText("Nenhum celular ainda.")).toBeVisible();
+  await idoso.goto("/c");
+  await expect(idoso.getByText("abra aqui o link")).toBeVisible();
+  expect((await idoso.request.post("/api/aparelho/push", { data: { endpoint: ENDPOINT, keys: CHAVES } })).status()).toBe(401);
+  await idoso.goto(new URL(link).pathname);
+  await expect(idoso).toHaveURL(/\/c\?erro=link/);
+  await expect(idoso.getByText("Este link não vale mais")).toBeVisible();
+});

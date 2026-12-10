@@ -5,7 +5,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { admin, COOKIE_DEMO, exigirSessao, ipHash } from "@/lib/auth/session";
-import { isDemo } from "@/lib/env";
+import { nomeCurto } from "@/lib/clara/engine";
+import { env, isDemo } from "@/lib/env";
+import { tocarFamilia, toqueDaClara } from "@/lib/push/enviar";
+import { limitar } from "@/lib/security/ratelimit";
+import { novoToken, sha256Hex } from "@/lib/security/crypto";
 import { criarAssinatura } from "@/lib/integrations/mercadopago";
 import { VERSAO_DADOS_SAUDE } from "@/lib/lgpd";
 import { supabaseUsuario } from "@/lib/supabase/server";
@@ -103,4 +107,39 @@ export async function excluirConta(_: Estado, fd: FormData): Promise<Estado> {
   if (isDemo) (await cookies()).delete(COOKIE_DEMO);
   else await (await supabaseUsuario()).auth.signOut().catch(() => {});
   redirect("/?conta=excluida");
+}
+
+// ── Celular do idoso (ligação grátis pelo app) ─────────────────────────────
+export type EstadoAparelho = { erro?: string; ok?: string; link?: string } | undefined;
+
+export async function criarAparelho(_: EstadoAparelho, fd: FormData): Promise<EstadoAparelho> {
+  const s = await exigirSessao();
+  const nome = z.string().trim().min(1, "Dê um nome ao celular.").max(40).safeParse(String(fd.get("nome") ?? "").replace(/[\u0000-\u001f]/g, ""));
+  if (!nome.success) return { erro: msg(nome.error) };
+  if (!limitar("aparelho:" + s.usuario.id, 10, 60 * 60 * 1000).ok) return { erro: "Muitos links criados. Tente mais tarde." };
+  if ((await s.store.aparelhos()).length >= 5) return { erro: "Limite de 5 celulares. Remova um antes de criar outro." };
+  const token = novoToken();
+  await s.store.criarAparelho(nome.data, sha256Hex(token));
+  await s.store.auditar("aparelho_criado");
+  revalidatePath("/app", "layout");
+  return { ok: "Link criado.", link: `${env.appUrl}/c/ativar/${token}` };
+}
+
+export async function removerAparelho(id: string) {
+  const s = await exigirSessao();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await s.store.removerAparelho(id);
+  await s.store.auditar("aparelho_removido");
+  revalidatePath("/app", "layout");
+}
+
+export async function tocarAgora(): Promise<EstadoAparelho> {
+  const s = await exigirSessao();
+  if (!limitar("tocar:" + s.usuario.id, 5, 60 * 60 * 1000).ok) return { erro: "Você já testou várias vezes. Tente mais tarde." };
+  const [idoso, aparelhos] = await Promise.all([s.store.idoso(), s.store.aparelhos()]);
+  if (!idoso) return { erro: "Cadastre a pessoa primeiro." };
+  if (!aparelhos.some((a) => a.push)) return { erro: "Nenhum celular com as ligações ativadas ainda." };
+  const n = await tocarFamilia(aparelhos, toqueDaClara(nomeCurto(idoso)));
+  await s.store.auditar("aparelho_teste", { recebidos: n });
+  return n ? { ok: `Tocou em ${n} celular${n > 1 ? "es" : ""}.` } : { erro: "Não conseguimos tocar. Abra o link de novo no celular e ative as ligações." };
 }

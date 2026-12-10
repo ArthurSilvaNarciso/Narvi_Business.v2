@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock3, Phone, PhoneMissed, Pill, PlayCircle } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCircle2, Clock3, Phone, PhoneMissed, Pill, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Badge, ButtonLink, Card, Empty, Group, LargeTitle, Notice, Row, SectionLabel } from "@/components/ui";
@@ -11,7 +11,8 @@ const NIVEL = { ok: { t: "Tudo bem", tone: "ok" }, warn: { t: "Atenção", tone:
 
 export default async function Hoje({ searchParams }: { searchParams: Promise<{ "bem-vindo"?: string }> }) {
   const { store } = await exigirSessao();
-  const [perfil, idoso, remedios, ligacoes, assinatura] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.ligacoes(40), store.assinatura()]);
+  const [perfil, idoso, remedios, ligacoes, assinatura, aparelhos] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.ligacoes(40), store.assinatura(), store.aparelhos()]);
+  const celularAtivo = aparelhos.some((a) => a.push);
   if (!idoso) redirect("/app/boas-vindas");
   const bemVindo = (await searchParams)["bem-vindo"];
   const nome = idoso.apelido || idoso.nome.split(" ")[0];
@@ -74,6 +75,14 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
           </ButtonLink>
         </div>
       </Card>
+
+      {!celularAtivo && (
+        <Link href="/app/ajustes/aparelho" className="mx-4 mt-3 block active:opacity-80">
+          <Notice tone="neutral" icon={<BellRing className="size-5" />} title={`Ative a ligação no celular de ${nome}`}>
+            Sem custo de telefone: no horário marcado, o celular toca e a Clara conversa. Leva 1 minuto.
+          </Notice>
+        </Link>
+      )}
 
       {alerta && (
         <div className="mx-4 mt-3">

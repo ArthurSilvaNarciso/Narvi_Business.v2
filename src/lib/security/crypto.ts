@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export function hmacHex(secret: string, data: string) {
   return createHmac("sha256", secret).update(data).digest("hex");
@@ -56,3 +56,13 @@ export function idAleatorio() {
 export function hashIp(ip: string) {
   return createHmac("sha256", "tododia-ip").update(ip).digest("hex").slice(0, 24);
 }
+
+export function sha256Hex(texto: string) {
+  return createHash("sha256").update(texto).digest("hex");
+}
+
+/** Token de 256 bits em base64url (43 caracteres), usado no link do celular do idoso. */
+export function novoToken() {
+  return randomBytes(32).toString("base64url");
+}
+export const tokenValido = (t: string) => /^[A-Za-z0-9_-]{43}$/.test(t);

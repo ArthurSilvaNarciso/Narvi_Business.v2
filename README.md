@@ -9,6 +9,13 @@ App web instalável (PWA) em que a **Clara**, uma assistente de voz, conversa to
 - **Cobrança:** Mercado Pago, assinatura recorrente com 7 dias grátis
 - **LGPD:** aceites gravados e imutáveis, exportação dos dados em JSON, exclusão da conta, política e termos
 
+### Ligação grátis pelo app
+A Clara não usa telefone (nada de Twilio ou Retell): a família cria um **link de ativação** em *Ajustes → Ligação no celular* e manda para o celular do idoso. No horário marcado, o celular **toca como uma chamada** (notificação do próprio app). Ele toca uma vez e conversa com a Clara pela voz do celular.
+- Sem atender: nova tentativa a cada 15 min (3 no total) e depois aviso à família no WhatsApp.
+- Custo: R$ 0 de telefonia. Só a IA (Anthropic), menos de R$ 0,05 por ligação, ou R$ 0 no modo roteiro.
+- Funciona no Android (Chrome) e no iPhone com iOS 16.4 ou mais recente (precisa *Adicionar à Tela de Início*).
+- Quem agenda é o próprio Supabase (pg_cron), a cada 5 minutos. As chaves de notificação (VAPID) se criam sozinhas no primeiro uso.
+
 Sem nenhuma chave configurada, o app roda em **modo demonstração**: tudo funciona, mas os dados ficam temporários.
 
 ---
@@ -25,9 +32,9 @@ npm run dev                  # http://localhost:3000
 
 | Comando | O que testa |
 |---|---|
-| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara (16 testes) |
-| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, exclusão em cascata (10 testes) |
-| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) |
+| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (25 testes) |
+| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (15 testes) |
+| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (24 testes) |
 
 ---
 
@@ -35,7 +42,7 @@ npm run dev                  # http://localhost:3000
 
 ### 1. Supabase
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
-2. **SQL Editor** → cole e rode `supabase/migrations/0001_init.sql`.
+2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql` e `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
 3. **Authentication → URL Configuration**
    - Site URL: `https://SEU-DOMINIO`
    - Redirect URLs: `https://SEU-DOMINIO/auth/confirmar`
@@ -45,9 +52,7 @@ npm run dev                  # http://localhost:3000
 ### 2. Vercel
 1. **Add New → Project** → importe `Narvi_Business.v2` e escolha o ramo **`tododia`**.
 2. Framework: Next.js (detectado sozinho).
-3. Em **Environment Variables**, cadastre as variáveis do `.env.example`. As obrigatórias são:
-   - `NEXT_PUBLIC_APP_URL`
-   - `SESSION_SECRET` (gere com `openssl rand -hex 32`)
+3. Em **Environment Variables**, as obrigatórias são as 3 do Supabase. O jeito mais fácil é **Integrations → Supabase**, que preenche sozinho:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -86,7 +91,7 @@ Depois de cadastrar ou alterar variáveis, faça **Redeploy** na Vercel.
 - [ ] Trocar o limitador de tentativas em memória (`src/lib/security/ratelimit.ts`) por Upstash Redis, porque a Vercel roda várias instâncias.
 - [ ] Ligar o **Leaked password protection** e a **confirmação de e-mail** no Supabase Auth.
 - [ ] Conectar um domínio próprio e configurar o SMTP próprio no Supabase (o SMTP padrão tem limite baixo de envio).
-- [ ] Ligação de voz por telefone: ainda não está incluída. Hoje a conversa acontece no app, com o microfone do celular. Para ligar no telefone fixo, dá para integrar Retell, Vapi ou Twilio.
+- [ ] Telefone fixo: não incluído de propósito, porque a ligação é grátis pelo app. Para quem não tem smartphone, um dia dá para integrar telefonia paga.
 
 ## Estrutura
 ```

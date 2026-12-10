@@ -12,7 +12,8 @@ export const env = {
   supabaseAnon: e.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
   supabaseService: e.SUPABASE_SERVICE_ROLE_KEY ?? "",
   sessionSecret: e.SESSION_SECRET ?? "",
-  appUrl: (e.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  // Na Vercel o domínio de produção vem sozinho (VERCEL_PROJECT_PRODUCTION_URL).
+  appUrl: (e.NEXT_PUBLIC_APP_URL || (e.VERCEL_PROJECT_PRODUCTION_URL ? `https://${e.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, ""),
   anthropicKey: e.ANTHROPIC_API_KEY ?? "",
   anthropicModel: e.ANTHROPIC_MODEL ?? "claude-haiku-5-5",
   waToken: e.WHATSAPP_TOKEN ?? "",
@@ -22,6 +23,7 @@ export const env = {
   waTemplate: e.WHATSAPP_TEMPLATE_RESUMO ?? "",
   mpToken: e.MERCADOPAGO_ACCESS_TOKEN ?? "",
   mpWebhookSecret: e.MERCADOPAGO_WEBHOOK_SECRET ?? "",
+  cronSecret: e.CRON_SECRET ?? "",
 };
 
 export const mode = {

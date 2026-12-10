@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServico } from "@/lib/supabase/server";
-import type { Ligacao } from "@/lib/types";
+import type { Aparelho, Chamada, Ligacao } from "@/lib/types";
 import type { AdminStore, Store } from "./types";
 
 const hm = (t: string | null | undefined) => (t ? String(t).slice(0, 5) : "");
@@ -90,6 +90,25 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
     async auditar(acao, detalhe = {}) {
       await sb.from("auditoria").insert({ owner_id: uid, acao, detalhe });
     },
+    async aparelhos() {
+      const { data, error } = await sb.from("aparelhos").select("id,nome,push,criado_em,ativado_em,visto_em").eq("owner_id", uid).order("criado_em");
+      falhou(error);
+      return (data ?? []) as Aparelho[];
+    },
+    async criarAparelho(nome, tokenHash) {
+      const { data, error } = await sb.from("aparelhos").insert({ owner_id: uid, nome, token_hash: tokenHash }).select("id,nome,push,criado_em,ativado_em,visto_em").single();
+      falhou(error);
+      return data as Aparelho;
+    },
+    async removerAparelho(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("aparelhos").delete().eq("owner_id", uid).eq("id", id)).error);
+    },
+    async chamada(dia) {
+      const { data, error } = await sb.from("chamadas").select("dia,tentativas,ultima_em,atendida,aviso_enviado").eq("owner_id", uid).eq("dia", dia).maybeSingle();
+      falhou(error);
+      return (data as Chamada) ?? null;
+    },
   };
 }
 
@@ -101,5 +120,33 @@ export const supabaseAdmin: AdminStore = {
   async excluirUsuario(ownerId) {
     const { error } = await supabaseServico().auth.admin.deleteUser(ownerId);
     falhou(error);
+  },
+  storeDoDono(ownerId) {
+    return supabaseStore(supabaseServico(), ownerId);
+  },
+  async aparelhoPorToken(tokenHash) {
+    if (!/^[0-9a-f]{64}$/.test(tokenHash)) return null;
+    const { data, error } = await supabaseServico().from("aparelhos").select("id,owner_id,nome").eq("token_hash", tokenHash).maybeSingle();
+    falhou(error);
+    return data;
+  },
+  async atualizarAparelho(id, campos) {
+    falhou((await supabaseServico().from("aparelhos").update(campos).eq("id", id)).error);
+  },
+  async donosComAparelho() {
+    const { data, error } = await supabaseServico().from("aparelhos").select("owner_id").not("push", "is", null);
+    falhou(error);
+    return [...new Set((data ?? []).map((d) => d.owner_id as string))];
+  },
+  async salvarChamada(ownerId, c) {
+    falhou((await supabaseServico().from("chamadas").upsert({ owner_id: ownerId, ...c })).error);
+  },
+  async config(chave) {
+    const { data, error } = await supabaseServico().from("app_config").select("valor").eq("chave", chave).maybeSingle();
+    falhou(error);
+    return data?.valor ?? null;
+  },
+  async definirConfig(chave, valor) {
+    falhou((await supabaseServico().from("app_config").upsert({ chave, valor, atualizado_em: new Date().toISOString() })).error);
   },
 };

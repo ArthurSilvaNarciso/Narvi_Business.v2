@@ -104,3 +104,27 @@ export const PLANOS: Record<Plano, { nome: string; preco: number; resumo: string
     itens: ["Ligação de manhã e à noite", "Relatório mensal para o médico", "Tudo do plano Família"],
   },
 };
+
+export interface PushSub {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+/** Celular do idoso ativado por link: recebe a ligação diária como notificação. */
+export interface Aparelho {
+  id: string;
+  nome: string;
+  push: PushSub | null;
+  criado_em: string;
+  ativado_em: string | null;
+  visto_em: string | null;
+}
+
+/** Controle das tentativas de ligação de um dia. */
+export interface Chamada {
+  dia: string; // AAAA-MM-DD (Brasília)
+  tentativas: number;
+  ultima_em: string | null;
+  atendida: boolean;
+  aviso_enviado: boolean;
+}

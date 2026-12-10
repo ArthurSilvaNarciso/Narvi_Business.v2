@@ -10,11 +10,12 @@ export async function GET() {
   if (!s) return erro("Faça login.", 401);
   if (!limitar("exportar:" + s.usuario.id, 5, 60 * 60 * 1000).ok) return erro("Muitas exportações. Tente mais tarde.", 429);
   const st = s.store;
-  const [perfil, idoso, remedios, contatos, ligacoes, consentimentos, assinatura, mensagens] = await Promise.all([
-    st.perfil(), st.idoso(), st.remedios(), st.contatos(), st.ligacoes(1000), st.consentimentos(), st.assinatura(), st.mensagens(1000),
+  const [perfil, idoso, remedios, contatos, ligacoes, consentimentos, assinatura, mensagens, aparelhos] = await Promise.all([
+    st.perfil(), st.idoso(), st.remedios(), st.contatos(), st.ligacoes(1000), st.consentimentos(), st.assinatura(), st.mensagens(1000), st.aparelhos(),
   ]);
   await st.auditar("dados_exportados");
-  const dados = { gerado_em: new Date().toISOString(), conta: s.usuario, perfil, pessoa_acompanhada: idoso, remedios, contatos, ligacoes, consentimentos, assinatura, mensagens };
+  const dados = { gerado_em: new Date().toISOString(), conta: s.usuario, perfil, pessoa_acompanhada: idoso, remedios, contatos, ligacoes, consentimentos, assinatura, mensagens,
+    celulares: aparelhos.map((a) => ({ nome: a.nome, criado_em: a.criado_em, ativado_em: a.ativado_em, visto_em: a.visto_em, notificacoes_ativas: Boolean(a.push) })) };
   return new Response(JSON.stringify(dados, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",

@@ -1,4 +1,4 @@
-import { Bell, KeyRound, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
+import { Bell, BellRing, KeyRound, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { Group, LargeTitle, Row, SectionLabel } from "@/components/ui";
 import { sair } from "@/app/(auth)/actions";
@@ -10,7 +10,8 @@ export const metadata = { title: "Ajustes" };
 
 export default async function Ajustes() {
   const { store, usuario } = await exigirSessao();
-  const [perfil, idoso, remedios, contatos, assinatura] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.contatos(), store.assinatura()]);
+  const [perfil, idoso, remedios, contatos, assinatura, aparelhos] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.contatos(), store.assinatura(), store.aparelhos()]);
+  const ativos = aparelhos.filter((a) => a.push).length;
   return (
     <div className="enter">
       <LargeTitle title="Ajustes" />
@@ -28,6 +29,7 @@ export default async function Ajustes() {
       <Group>
         <Row href="/app/ajustes/pessoa" icon={<UserRound className="size-[18px]" />} title={idoso?.apelido || idoso?.nome || "Cadastrar"} detail={[idoso?.nome, idoso?.idade ? `${idoso.idade} anos` : "", idoso?.cidade].filter(Boolean).join(" · ")} />
         <Row href="/app/ajustes/pessoa" icon={<Clock3 className="size-[18px]" />} title="Horário da ligação" value={idoso ? `${fmtHora(idoso.horario)}` : "—"} />
+        <Row href="/app/ajustes/aparelho" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />
         <Row href="/app/ajustes/remedios" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
         <Row href="/app/ajustes/pessoa" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />
       </Group>

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const A = "11111111-1111-1111-1111-111111111111";
 const B = "22222222-2222-2222-2222-222222222222";
-const admin = new Client({ host: "/tmp", port: 54329, user: "postgres", database: "postgres" });
+const admin = new Client({ host: "/tmp", port: Number(process.env.PGTEST_PORT ?? 54329), user: "postgres", database: "postgres" });
 
 async function como(user: string | null, fn: (c: Client) => Promise<unknown>) {
   await admin.query("begin");
@@ -28,6 +28,7 @@ beforeAll(async () => {
   for (const r of ["anon", "authenticated", "service_role"]) await admin.query(`drop role if exists ${r}`).catch(() => {});
   await admin.query(readFileSync("tests/db/supabase-stub.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0002_chamadas.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -96,10 +97,48 @@ describe("isolamento entre famílias (RLS)", () => {
   });
 });
 
+describe("ligação pelo app (celular do idoso)", () => {
+  const H = "a".repeat(64);
+  beforeAll(async () => {
+    await admin.query(`insert into aparelhos (owner_id,nome,token_hash,push) values ($1,'Celular da Lúcia',$2,'{"endpoint":"https://fcm.googleapis.com/x"}')`, [B, H]);
+    await admin.query(`insert into chamadas (owner_id,dia,tentativas) values ($1,current_date,1)`, [B]);
+  });
+  it("segredos internos (chaves e senha do agendador) ficam invisíveis para usuários", async () => {
+    const segredo = await admin.query("select valor from app_config where chave='cron_secret'");
+    expect(segredo.rows[0].valor).toMatch(/^[0-9a-f]{48}$/);
+    await expect(como(A, (c) => c.query("select * from app_config"))).rejects.toThrow(/permission denied/);
+    await expect(como(null, (c) => c.query("select * from app_config"))).rejects.toThrow(/permission denied/);
+  });
+  it("ninguém vê nem apaga o celular de outra família", async () => {
+    const r = (await como(A, (c) => c.query("select * from aparelhos"))) as { rows: unknown[] };
+    expect(r.rows).toHaveLength(0);
+    const d = (await como(A, (c) => c.query("delete from aparelhos"))) as { rowCount: number };
+    expect(d.rowCount).toBe(0);
+    await expect(como(null, (c) => c.query("select * from aparelhos"))).rejects.toThrow(/permission denied/);
+  });
+  it("usuário não consegue apontar o celular para outro canal de notificação", async () => {
+    await expect(
+      como(A, (c) => c.query(`insert into aparelhos (owner_id,nome,token_hash,push) values ($1,'x',$2,'{"endpoint":"https://evil"}')`, [A, "b".repeat(64)])),
+    ).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update aparelhos set push='{"endpoint":"https://evil"}'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+  it("controle das tentativas só é gravado pelo servidor", async () => {
+    const r = (await como(B, (c) => c.query("select tentativas from chamadas"))) as { rows: { tentativas: number }[] };
+    expect(r.rows[0].tentativas).toBe(1);
+    await expect(como(B, (c) => c.query(`insert into chamadas (owner_id,dia,atendida) values ($1,current_date+1,true)`, [B]))).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update chamadas set atendida=true`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+  it("token do celular tem formato de hash", async () => {
+    await expect(admin.query(`insert into aparelhos (owner_id,nome,token_hash) values ($1,'x','token-cru')`, [A])).rejects.toThrow(/check constraint/);
+  });
+});
+
 describe("exclusão de conta (LGPD)", () => {
   it("apagar o usuário apaga todos os dados dele", async () => {
     await admin.query("delete from auth.users where id=$1", [B]);
-    for (const t of ["perfis", "ligacoes", "assinaturas"]) {
+    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas"]) {
       const col = t === "perfis" ? "id" : "owner_id";
       const r = await admin.query(`select count(*)::int n from ${t} where ${col}=$1`, [B]);
       expect(r.rows[0].n).toBe(0);
