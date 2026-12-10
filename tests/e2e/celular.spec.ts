@@ -177,7 +177,7 @@ test("família liga os alertas no próprio celular", async () => {
 
 test("família manda recado, a Clara mostra no celular e a família vê que foi lido", async () => {
   await familia.goto("/app");
-  await familia.getByText("Mandar recado para Seu Antônio").click();
+  await familia.getByRole("link", { name: "Mandar recado para Seu Antônio" }).click();
   await expect(familia).toHaveURL(/\/app\/recados/);
   await familia.getByLabel("Recado para Seu Antônio").fill("Pai, passo aí no domingo. Te amo.");
   await familia.getByRole("button", { name: "Enviar recado" }).click();

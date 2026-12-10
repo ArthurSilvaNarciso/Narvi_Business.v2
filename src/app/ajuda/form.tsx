@@ -29,7 +29,7 @@ export function FaleConosco({ logado, tipoInicial }: { logado: boolean; tipoInic
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <div role="radiogroup" aria-label="Assunto" className="flex flex-wrap gap-2">
         {TIPOS.map((t) => (
-          <label key={t.v} className={`toque cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold ${tipo === t.v ? "bg-label text-bg" : "bg-surface"}`}>
+          <label key={t.v} className={`toque cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold ${tipo === t.v ? "bg-brand-deep text-white" : "bg-surface"}`}>
             <input type="radio" name="tipo" value={t.v} checked={tipo === t.v} onChange={() => setTipo(t.v)} className="sr-only" />
             {t.t}
           </label>

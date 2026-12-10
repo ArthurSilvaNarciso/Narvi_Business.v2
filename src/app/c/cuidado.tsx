@@ -44,13 +44,13 @@ export function RemediosHoje({ itens }: { itens: Item[] }) {
           const P = PERIODO[per];
           const Icone = per === "manha" ? Sun : per === "tarde" ? Sunset : Moon;
           return (
-            <li key={k} className={clsx("flex items-center gap-4 rounded-[24px] border-l-[6px] p-4 transition-colors duration-300", ok ? "border-brand bg-brand-soft" : clsx(P.borda, "bg-surface shadow-[var(--shadow-card)]"))}>
+            <li key={k} className={clsx("flex items-center gap-4 rounded-[24px] p-4 transition-colors duration-300", ok ? "bg-brand-soft" : "bg-surface shadow-[var(--shadow-card)]")}>
               <span className={clsx("grid size-12 shrink-0 place-items-center rounded-full", ok ? "bg-brand text-brand-ink" : clsx(P.suave, P.texto), feitos[k] && "pop")}>
                 {ok ? <Check className="size-7" /> : <Icone className="size-6" />}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[20px] leading-tight font-semibold break-words">{i.nome}</p>
-                <p className="mt-0.5 text-[17px] text-label-2">{ok ? "Tomado" : <>{P.nome}, {i.rotulo}</>}</p>
+                <p className="mt-0.5 text-[17px] text-label-2">{ok ? "Tomado" : i.rotulo}</p>
               </div>
               {!ok && i.chegou && (
                 <button onClick={() => tomei(i)} disabled={enviando === k} className="toque h-14 shrink-0 rounded-full bg-brand px-5 text-[18px] font-semibold text-brand-ink disabled:opacity-60">

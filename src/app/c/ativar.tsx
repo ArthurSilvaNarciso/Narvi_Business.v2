@@ -84,7 +84,7 @@ export function AtivarLigacoes({ chavePublica }: { chavePublica: string }) {
     <div className={caixa}>
       <p className="text-[19px] leading-snug text-label-2">Toque e depois em <b className="text-label">Permitir</b>.</p>
       {msg && <p role="alert" className="mt-3 text-[17px] text-danger">{msg}</p>}
-      <button onClick={ativar} disabled={estado === "ativando"} className="mt-4 flex h-[64px] w-full items-center justify-center gap-3 rounded-full bg-label text-[20px] font-semibold text-bg active:scale-[0.98] disabled:opacity-60">
+      <button onClick={ativar} disabled={estado === "ativando"} className="mt-4 flex h-[64px] w-full items-center justify-center gap-3 rounded-full bg-brand-deep text-[20px] font-semibold text-white active:scale-[0.98] disabled:opacity-60">
         <BellRing className="size-6" /> {estado === "ativando" ? "Ativando…" : "Ativar as ligações"}
       </button>
     </div>

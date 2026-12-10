@@ -32,7 +32,7 @@ export default async function Ligacoes({ searchParams }: { searchParams: Promise
             const ativo = x.k === f.k;
             return (
               <Link key={x.k} href={x.k === "todas" ? "/app/ligacoes" : `/app/ligacoes?f=${x.k}`} role="tab" aria-selected={ativo} scroll={false}
-                className={`toque shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${ativo ? "bg-label text-bg" : "bg-surface text-label"}`}>
+                className={`toque shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${ativo ? "bg-brand-deep text-white" : "bg-surface text-label"}`}>
                 {x.t} <span className={`num ${ativo ? "opacity-70" : "text-label-3"}`}>{n}</span>
               </Link>
             );
