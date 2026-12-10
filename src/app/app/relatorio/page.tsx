@@ -2,7 +2,7 @@ import { BarChart3, FileText } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink, Card, Empty, LargeTitle, SectionLabel } from "@/components/ui";
 import { exigirSessao } from "@/lib/auth/session";
-import { diaBR, diaDoMes } from "@/lib/datas";
+import { diaBR, diaDoMes, diaSemanaBR } from "@/lib/datas";
 import type { Ligacao } from "@/lib/types";
 import { CopiarRelatorio } from "./copiar";
 
@@ -49,7 +49,7 @@ export default async function Relatorio() {
               [media === "—" ? "—" : `${media} min`, "de conversa, em média"],
             ].map(([v, l]) => (
               <Card key={l} className="p-4">
-                <p className="num text-[30px] leading-none font-bold tracking-[-0.02em]">{v}</p>
+                <p className="font-display num text-[40px] leading-none font-[780]">{v}</p>
                 <p className="mt-1.5 text-[14px] text-label-2">{l}</p>
               </Card>
             ))}
@@ -57,17 +57,19 @@ export default async function Relatorio() {
 
           <SectionLabel>Dia a dia</SectionLabel>
           <Card className="mx-4">
-            <ol className="grid grid-cols-10 gap-1.5" aria-label="Cada quadrado é um dia, do mais antigo ao de hoje">
+            <div className="grid grid-cols-7 gap-1.5 pb-1.5 text-center text-[12px] font-semibold text-label-3" aria-hidden>
+              {["D", "S", "T", "Q", "Q", "S", "S"].map((x, i) => <span key={i} className={i === 0 ? "text-danger" : ""}>{x}</span>)}
+            </div>
+            <ol className="grid grid-cols-7 gap-1.5" aria-label="Calendário dos últimos 30 dias">
+              {Array.from({ length: diaSemanaBR(dias[0]) }, (_, i) => <li key={"v" + i} aria-hidden />)}
               {dias.map((d) => {
                 const l = porDia.get(diaBR(d));
-                const c = !l ? "bg-surface-2 text-label-3" : l.nivel === "ok" ? "bg-brand text-brand-ink" : l.nivel === "warn" ? "bg-warn text-white" : "bg-danger text-white";
+                const dom = diaSemanaBR(d) === 0;
+                const c = !l ? (dom ? "bg-surface-2 text-danger/70" : "bg-surface-2 text-label-3") : l.status === "nao_atendeu" || l.nivel === "warn" ? "bg-warn text-white" : l.nivel === "ok" ? "bg-brand text-brand-ink" : "bg-danger text-white";
+                const cls = `font-display num grid aspect-square place-items-center rounded-[10px] text-[16px] font-[720] ${c}`;
                 return (
                   <li key={d.toISOString()}>
-                    {l ? (
-                      <Link href={`/app/ligacoes/${l.id}`} className={`toque num grid aspect-square place-items-center rounded-[8px] text-[11px] font-semibold ${c}`}>{diaDoMes(d)}</Link>
-                    ) : (
-                      <span className={`num grid aspect-square place-items-center rounded-[8px] text-[11px] font-semibold ${c}`}>{diaDoMes(d)}</span>
-                    )}
+                    {l ? <Link href={`/app/ligacoes/${l.id}`} className={`toque ${cls}`}>{diaDoMes(d)}</Link> : <span className={cls}>{diaDoMes(d)}</span>}
                   </li>
                 );
               })}

@@ -1,9 +1,9 @@
 import { Phone } from "lucide-react";
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
 import { aparelhoAtual } from "@/lib/auth/aparelho";
 import { nomeCurto } from "@/lib/clara/engine";
-import { diaBR, fmtHora, minutosAgoraBR, saudacao } from "@/lib/datas";
+import { diaBR, diaDoMes, diaSemanaLongo, fmtHora, mesNome, minutosAgoraBR, saudacao } from "@/lib/datas";
+import { Clara } from "@/components/Clara";
 import { minutos } from "@/lib/push/agenda";
 import { vapid } from "@/lib/push/enviar";
 import { AtivarLigacoes } from "./ativar";
@@ -23,8 +23,8 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
   if (!a) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center gap-5 px-8 text-center safe-t safe-b">
-        <LogoMark size={64} />
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Clara · Tododia</h1>
+        <Clara size={96} />
+        <h1 className="font-display text-[36px] leading-[1] font-[780]">Oi! Eu sou a Clara.</h1>
         {erro && ERROS[erro] && <p role="alert" className="rounded-[16px] bg-warn-soft px-4 py-3 text-[18px] text-warn">{ERROS[erro]}</p>}
         <p className="text-[19px] leading-relaxed text-label-2">Abra aqui o link que a sua família mandou.</p>
         <Link href="/" className="text-[15px] text-label-3 underline">Conhecer o Tododia</Link>
@@ -43,18 +43,19 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
   });
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-6 pt-10 pb-8 safe-t safe-b">
-      <div className="flex items-center gap-3">
-        <LogoMark size={40} />
-        <span className="text-[18px] font-semibold text-label-2">Clara</span>
+    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-8 pb-8 safe-t safe-b">
+      <p className="text-[17px] font-medium text-label-2">{diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}, {diaDoMes(agora)} de {mesNome(agora)}</p>
+      <div className="mt-5 flex items-end gap-3">
+        <Clara size={76} titulo="Clara" />
+        <div className="relative mb-3 flex-1 rounded-[24px] rounded-bl-[6px] bg-surface px-5 py-4">
+          <h1 className="font-display text-[30px] leading-[1.05] font-[760]">
+            {saudacao()}{nome ? `, ${nome}` : ""}!
+          </h1>
+          <p className="mt-1 text-[19px] leading-snug text-label-2">
+            Eu ligo todo dia{idoso ? <> às <b className="font-display text-[22px] font-[760] text-label">{fmtHora(idoso.horario)}</b></> : ""}.
+          </p>
+        </div>
       </div>
-
-      <h1 className="mt-8 text-[34px] leading-[1.1] font-bold tracking-[-0.02em]">
-        {saudacao()}{nome ? `, ${nome}` : ""}!
-      </h1>
-      <p className="mt-3 text-[21px] leading-snug text-label-2">
-        A Clara liga todo dia{idoso ? <> às <b className="text-label">{fmtHora(idoso.horario)}</b></> : ""}.
-      </p>
 
       <AtivarLigacoes chavePublica={chave} />
 

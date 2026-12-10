@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Keyboard, Mic, MicOff, Phone, PhoneOff, Se
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Clara } from "@/components/Clara";
 import type { Fala, Ligacao } from "@/lib/types";
 
 type Fase = "tocando" | "conversa" | "encerrando" | "fim";
@@ -220,14 +221,14 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
   const nivelAtual = res?.ligacao.nivel;
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-[radial-gradient(120%_80%_at_50%_0%,#1d2b26_0%,#0b0d0c_55%,#060707_100%)] text-white">
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-[radial-gradient(120%_70%_at_50%_0%,#0f4a33_0%,#08241a_48%,#050d0a_100%)] text-white">
       <div className="safe-t" />
       {/* Cabeçalho da chamada */}
       <div className={clsx("flex flex-col items-center px-6 text-center transition-all", fase === "tocando" ? "pt-20" : "pt-8")}>
-        <div className={clsx("relative grid place-items-center rounded-full bg-gradient-to-b from-[#3ad79a] to-[#0a7f55] font-semibold shadow-[0_10px_40px_-10px_rgba(47,208,143,.6)] transition-all", fase === "tocando" ? "ring-pulse size-28 text-[44px]" : "size-16 text-[26px]", fase === "conversa" && voz === "clara" && "halo")}>
-          C
+        <div className={clsx("relative grid place-items-center rounded-full transition-all", fase === "tocando" ? "ring-pulse size-32" : "size-[72px]", fase === "conversa" && voz === "clara" && "halo")}>
+          <Clara size={fase === "tocando" ? 128 : 72} falando={fase === "conversa" && voz === "clara"} />
         </div>
-        <h1 className={clsx("mt-4 font-light tracking-[-0.01em] transition-all", fase === "tocando" ? "text-[38px]" : "text-[26px]")}>Clara</h1>
+        <h1 className={clsx("font-display mt-4 font-[720] transition-all", fase === "tocando" ? "text-[44px]" : "text-[28px]")}>Clara</h1>
         {fase === "conversa" && (
           <span className={clsx("barras mt-2 text-[#3ad79a]", (voz || ouvindo) && "on", !voz && !ouvindo && "opacity-30")} aria-hidden>
             <i /><i /><i /><i /><i />
@@ -263,7 +264,7 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
               {falas.map((f, i) => {
                 const recente = i >= falas.length - 2;
                 return (
-                  <li key={i} className={clsx("enter max-w-[88%] text-[17px] leading-snug transition-opacity", f.quem === "clara" ? "self-start" : "self-end text-right", recente ? "opacity-100" : "opacity-45")}>
+                  <li key={i} className={clsx("enter max-w-[90%] leading-snug transition-all", f.quem === "clara" ? "self-start" : "self-end text-right", i === falas.length - 1 ? "text-[22px] font-medium opacity-100" : recente ? "text-[17px] opacity-80" : "text-[15px] opacity-40")}>
                     <span className="mb-0.5 block text-[12px] font-medium tracking-wide text-white/45 uppercase">{f.quem === "clara" ? "Clara" : exemplo ? "Dona Lúcia" : real ? "Você" : `${nome} (você)`}</span>
                     {f.texto}
                   </li>

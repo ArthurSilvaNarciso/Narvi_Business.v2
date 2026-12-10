@@ -35,7 +35,7 @@ export default async function BoasVindas({ searchParams }: { searchParams: Promi
         {passo === 2 && <Link href="/app/boas-vindas?passo=3" className="text-[15px] font-medium text-brand">Pular</Link>}
       </div>
       <p className="text-[14px] font-medium text-label-2">Passo {passo} de 3</p>
-      <h1 className="mt-1 text-[28px] leading-tight font-bold tracking-[-0.02em]">{P.t}</h1>
+      <h1 className="font-display mt-1 text-[36px] leading-[1.02] font-[780]">{P.t}</h1>
       <p className="mt-2 mb-7 text-[16px] text-label-2">{P.s}</p>
       {passo === 1 && <IdosoForm idoso={idoso} proximo="/app/boas-vindas?passo=2" />}
       {passo === 2 && <RemediosForm remedios={remedios} onboarding />}

@@ -46,14 +46,14 @@ export function TabBar() {
   const path = usePathname();
   if (path.startsWith("/app/chamada") || path.startsWith("/app/boas-vindas")) return null;
   return (
-    <nav aria-label="Navegação principal" className="print:hidden fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-sep bg-surface/85 backdrop-blur-xl safe-b">
-      <ul className="grid grid-cols-4 pt-1.5">
+    <nav aria-label="Navegação principal" className="print:hidden fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] px-4 safe-b">
+      <ul className="grid grid-cols-4 rounded-[28px] bg-[var(--bar)] p-1.5 text-[var(--bar-ink)] shadow-[0_12px_30px_-12px_rgba(0,0,0,.45)]">
         {TABS.map(({ href, label, Icon }) => {
           const on = href === "/app" ? path === "/app" : path.startsWith(href);
           return (
             <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined} className={clsx("flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium", on ? "text-brand" : "text-label-3")}>
-                <Icon className="size-[25px]" strokeWidth={on ? 2.3 : 1.8} aria-hidden />
+              <Link href={href} aria-current={on ? "page" : undefined} className={clsx("toque flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11.5px] font-semibold transition-colors", on ? "bg-[color-mix(in_srgb,var(--bar-ink)_15%,transparent)] opacity-100" : "opacity-55")}>
+                <Icon className="size-[22px]" strokeWidth={on ? 2.4 : 1.9} aria-hidden />
                 {label}
               </Link>
             </li>

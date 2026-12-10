@@ -135,7 +135,7 @@ test("idoso confirma o remédio e a família vê", async () => {
   const falso = await idoso.request.post("/api/aparelho/tomei", { data: { horario: "03:00", nome: "Remédio inventado" } });
   expect(falso.status()).toBe(404);
   await familia.goto("/app");
-  await expect(familia.getByText(/Tomou hoje · confirmado às/)).toBeVisible();
+  await expect(familia.getByText(/Tomou às/)).toBeVisible();
 });
 
 test("botão Preciso de ajuda avisa a família na hora", async () => {

@@ -8,7 +8,7 @@ const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none";
 const btnVar: Record<BtnVar, string> = {
   primary: "bg-brand text-brand-ink hover:brightness-105",
-  secondary: "bg-surface-2 text-label hover:brightness-[0.98]",
+  secondary: "bg-surface text-label ring-1 ring-sep hover:bg-surface-2",
   plain: "text-brand hover:bg-brand-soft",
   danger: "bg-danger-soft text-danger hover:brightness-[0.98]",
 };
@@ -22,15 +22,15 @@ export function ButtonLink({ variant = "primary", size = "md", full, className, 
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={clsx("rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow)]", className)} {...p} />;
+  return <div className={clsx("rounded-[var(--radius-card)] bg-surface p-4", className)} {...p} />;
 }
 
 export function LargeTitle({ title, subtitle, right }: { title: string; subtitle?: ReactNode; right?: ReactNode }) {
   return (
-    <header className="flex items-end gap-3 px-5 pt-4 pb-3">
+    <header className="flex items-end gap-3 px-5 pt-5 pb-4">
       <div className="flex-1">
-        {subtitle && <p className="text-[14px] font-medium text-label-2">{subtitle}</p>}
-        <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.02em]">{title}</h1>
+        {subtitle && <p className="mb-0.5 text-[15px] text-label-2">{subtitle}</p>}
+        <h1 className="font-display text-[40px] leading-[1] font-[760]">{title}</h1>
       </div>
       {right}
     </header>
@@ -44,7 +44,7 @@ export function NavBar({ back, title, right }: { back: string; title: string; ri
         <ChevronRight className="size-5 rotate-180" />
         Voltar
       </Link>
-      <h1 className="flex-1 truncate text-center text-[17px] font-semibold">{title}</h1>
+      <h1 className="font-display flex-1 truncate text-center text-[19px] font-[700]">{title}</h1>
       <div className="w-[76px] text-right">{right}</div>
     </header>
   );
@@ -52,15 +52,15 @@ export function NavBar({ back, title, right }: { back: string; title: string; ri
 
 export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between px-5 pt-5 pb-2">
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-label-2">{children}</h2>
+    <div className="flex items-baseline justify-between px-5 pt-7 pb-2.5">
+      <h2 className="font-display text-[22px] leading-tight font-[700]">{children}</h2>
       {action}
     </div>
   );
 }
 
 export function Group({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx("mx-4 overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow)]", className)}>{children}</div>;
+  return <div className={clsx("mx-4 overflow-hidden rounded-[var(--radius-card)] bg-surface", className)}>{children}</div>;
 }
 
 export function Row({ href, icon, title, detail, value, tone, children }: { href?: string; icon?: ReactNode; title: ReactNode; detail?: ReactNode; value?: ReactNode; tone?: "danger"; children?: ReactNode }) {

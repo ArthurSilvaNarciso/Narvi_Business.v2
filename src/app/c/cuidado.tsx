@@ -34,7 +34,7 @@ export function RemediosHoje({ itens }: { itens: Item[] }) {
   if (!itens.length) return null;
   return (
     <section className="mt-8" aria-labelledby="rem-titulo">
-      <h2 id="rem-titulo" className="text-[22px] font-bold">Seus remédios de hoje</h2>
+      <h2 id="rem-titulo" className="font-display text-[26px] font-[760]">Seus remédios de hoje</h2>
       <ul className="mt-3 flex flex-col gap-3">
         {itens.map((i) => {
           const k = i.horario + i.nome;
