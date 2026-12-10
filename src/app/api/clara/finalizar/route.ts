@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { contextoLigacao } from "@/lib/auth/contexto";
 import { admin } from "@/lib/auth/session";
-import { diaBR } from "@/lib/datas";
+import { diaBR, diaSemanaBR, minutosAgoraBR } from "@/lib/datas";
+import { turnoDaHora, turnosDoDia } from "@/lib/push/agenda";
 import { lerResumoIA, nivelMaisGrave, nomeCurto, perceber, resumoRoteiro, textoWhatsApp } from "@/lib/clara/engine";
 import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
 import { claude } from "@/lib/integrations/anthropic";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     const real = s.origem === "aparelho";
     if (!limitar("finalizar:" + s.chave, real ? 8 : 20, 60 * 60 * 1000).ok) return erro("Muitas ligações seguidas. Tente mais tarde.", 429);
     const { falas, duracao_seg, atendeu } = p.data;
-    const [idoso, contatos] = await Promise.all([s.store.idoso(), s.store.contatos()]);
+    const [idoso, contatos, assinatura] = await Promise.all([s.store.idoso(), s.store.contatos(), s.store.assinatura()]);
     if (!idoso) return erro("Cadastre a pessoa acompanhada primeiro.", 409);
     const nome = nomeCurto(idoso);
     const fam = contatos[0]?.nome ?? "a família";
@@ -57,7 +58,9 @@ export async function POST(req: Request) {
 
     const consent = (await s.store.consentimentos()).find((c) => c.tipo === "whatsapp");
     const podeWhats = consent ? consent.aceito : true;
-    const destinos = contatos.filter((c) => c.recebe_whatsapp);
+    // Essencial: no WhatsApp vão só os alertas; o resumo de rotina fica no app e no celular.
+    const soAlertas = assinatura?.plano === "essencial" && r.nivel === "ok";
+    const destinos = soAlertas ? [] : contatos.filter((c) => c.recebe_whatsapp);
     const texto = textoWhatsApp(nome, r, Math.max(1, Math.round(duracao_seg / 60)), new Date());
     const envios = [];
     if (podeWhats) {
@@ -67,11 +70,14 @@ export async function POST(req: Request) {
         envios.push({ nome: c.nome, status: st });
       }
     }
-    if (real && atendeu) {
-      // conta como a ligação do dia: o agendador para de tocar
-      const dia = diaBR(new Date());
-      const ch = await s.store.chamada(dia);
-      await admin.salvarChamada(s.ownerId, { dia, tentativas: ch?.tentativas ?? 0, ultima_em: ch?.ultima_em ?? null, atendida: true, aviso_enviado: ch?.aviso_enviado ?? false });
+    if (real && atendeu && duracao_seg > 0 && falas.some((f) => f.quem === "idoso")) {
+      // conta como a ligação desta parte do dia: o agendador para de tocar
+      const agora = new Date();
+      const dia = diaBR(agora);
+      const turnos = assinatura ? turnosDoDia({ horario: idoso.horario, horario2: idoso.horario2, plano: assinatura.plano, diaSemana: diaSemanaBR(agora) }) : [];
+      const turno = turnoDaHora(turnos, minutosAgoraBR(agora));
+      const ch = (await s.store.chamadas(dia)).find((c) => c.turno === turno);
+      await admin.salvarChamada(s.ownerId, { dia, turno, tentativas: ch?.tentativas ?? 0, ultima_em: ch?.ultima_em ?? null, atendida: true, aviso_enviado: ch?.aviso_enviado ?? false });
     }
     if (real) {
       const titulo = r.nivel === "urg" ? `URGENTE: ${nome}` : r.nivel === "warn" ? `Atenção: ${nome}` : `Clara falou com ${nome}`;

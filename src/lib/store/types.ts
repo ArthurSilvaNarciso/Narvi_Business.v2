@@ -22,8 +22,9 @@ export interface Store {
   aparelhos(): Promise<Aparelho[]>;
   criarAparelho(nome: string, tokenHash: string): Promise<Aparelho>;
   removerAparelho(id: string): Promise<void>;
-  chamada(dia: string): Promise<Chamada | null>;
+  chamadas(dia: string): Promise<Chamada[]>;
   tomadas(dia: string): Promise<Tomada[]>;
+  tomadasPeriodo(desde: string, ate: string): Promise<Tomada[]>;
   pushesFamilia(): Promise<{ id: string; push: PushSub }[]>;
   salvarPushFamilia(push: PushSub): Promise<void>;
   removerPushFamilia(endpoint: string): Promise<void>;

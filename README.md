@@ -16,6 +16,14 @@ A Clara não usa telefone (nada de Twilio ou Retell): a família cria um **link 
 - Funciona no Android (Chrome) e no iPhone com iOS 16.4 ou mais recente (precisa *Adicionar à Tela de Início*).
 - Quem agenda é o próprio Supabase (pg_cron), a cada 5 minutos. As chaves de notificação (VAPID) se criam sozinhas no primeiro uso.
 
+### Planos (aplicados pelo app)
+| | Essencial | Família | Cuidado+ |
+|---|---|---|---|
+| Ligações | segunda a sexta | todo dia | todo dia + segunda ligação (opcional, ex.: 19h) |
+| Lembrete de remédio | 1º do dia | todos | todos |
+| WhatsApp | só alertas | resumo diário + alertas | resumo diário + alertas |
+| Relatório para o médico | — | — | 30 dias, para imprimir ou salvar em PDF |
+
 ### Cuidado no dia a dia
 - **Lembrete de remédio:** na hora de cada remédio, o celular do idoso recebe "Hora do remédio" com o botão **Já tomei**, que funciona direto na notificação. A família vê em *Hoje* o que foi tomado e a que horas.
 - **Preciso de ajuda:** botão grande na tela do idoso, com confirmação. Avisa na hora **todos** os contatos (WhatsApp e celular) e mostra o botão **Ligar 192**.
@@ -37,7 +45,7 @@ npm run dev                  # http://localhost:3000
 
 | Comando | O que testa |
 |---|---|
-| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (26 testes) |
+| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (30 testes) |
 | `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (17 testes) |
 | `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (27 testes) |
 

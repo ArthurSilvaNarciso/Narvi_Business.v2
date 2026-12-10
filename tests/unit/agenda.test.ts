@@ -4,7 +4,7 @@ import { novoToken, sha256Hex, tokenValido } from "@/lib/security/crypto";
 
 const agora = new Date("2026-12-10T12:30:00Z"); // 9h30 em Brasília
 const base = { agora, agoraMin: 9 * 60 + 30, alvoMin: 9 * 60, atendeuHoje: false };
-const ch = (t: number, minAtras: number, extra = {}) => ({ dia: "2026-12-10", tentativas: t, ultima_em: new Date(agora.getTime() - minAtras * 60000).toISOString(), atendida: false, aviso_enviado: false, ...extra });
+const ch = (t: number, minAtras: number, extra = {}) => ({ dia: "2026-12-10", turno: 1 as const, tentativas: t, ultima_em: new Date(agora.getTime() - minAtras * 60000).toISOString(), atendida: false, aviso_enviado: false, ...extra });
 
 describe("agenda da ligação diária", () => {
   it("não toca antes da hora", () => {
@@ -67,5 +67,33 @@ describe("lembrete de remédio", () => {
     expect(remediosParaLembrar(rem, [], 9 * 60).map((r) => r.nome)).toEqual(["Losartana 50 mg"]);
     expect(remediosParaLembrar(rem, [], 9 * 60 + 1)).toEqual([]);
     expect(remediosParaLembrar(rem, [{ nome: "Losartana 50 mg", horario: "08:00" }], 8 * 60 + 10)).toEqual([]);
+  });
+});
+
+import { remediosDoPlano, turnoDaHora, turnosDoDia } from "@/lib/push/agenda";
+import { diaSemanaBR } from "@/lib/datas";
+
+describe("planos", () => {
+  it("Essencial liga só de segunda a sexta", () => {
+    expect(turnosDoDia({ horario: "09:00", plano: "essencial", diaSemana: 6 })).toEqual([]);
+    expect(turnosDoDia({ horario: "09:00", plano: "essencial", diaSemana: 0 })).toEqual([]);
+    expect(turnosDoDia({ horario: "09:00", plano: "essencial", diaSemana: 3 })).toHaveLength(1);
+    expect(turnosDoDia({ horario: "09:00", plano: "familia", diaSemana: 0 })).toHaveLength(1);
+  });
+  it("Cuidado+ faz a segunda ligação; nos outros planos ela é ignorada", () => {
+    const t = turnosDoDia({ horario: "09:00", horario2: "19:00", plano: "cuidado", diaSemana: 2 });
+    expect(t.map((x) => [x.turno, x.alvoMin, x.ateMin])).toEqual([[1, 540, 1139], [2, 1140, 1439]]);
+    expect(turnosDoDia({ horario: "09:00", horario2: "19:00", plano: "familia", diaSemana: 2 })).toHaveLength(1);
+    expect(turnosDoDia({ horario: "09:00", horario2: "09:30", plano: "cuidado", diaSemana: 2 })).toHaveLength(1); // perto demais
+    expect(turnoDaHora(t, 10 * 60)).toBe(1);
+    expect(turnoDaHora(t, 18 * 60 + 45)).toBe(2);
+  });
+  it("Essencial lembra só o primeiro remédio do dia", () => {
+    const r = [{ nome: "B", horario: "20:00" }, { nome: "A", horario: "08:00" }];
+    expect(remediosDoPlano(r, "essencial").map((x) => x.nome)).toEqual(["A"]);
+    expect(remediosDoPlano(r, "familia")).toHaveLength(2);
+  });
+  it("dia da semana no fuso de Brasília", () => {
+    expect(diaSemanaBR(new Date("2026-12-13T02:00:00Z"))).toBe(6); // sábado 23h em Brasília, domingo em UTC
   });
 });

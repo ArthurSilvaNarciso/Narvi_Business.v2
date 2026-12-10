@@ -26,6 +26,9 @@ export function IdosoForm({ idoso, proximo }: { idoso: Idoso | null; proximo?: s
         <Field label="Cidade" name="cidade" maxLength={50} defaultValue={idoso?.cidade} />
         <Field label="Horário" name="horario" type="time" required defaultValue={idoso?.horario ?? "09:00"} />
       </div>
+      {idoso && (
+        <Field label="Segunda ligação do dia (opcional)" name="horario2" type="time" defaultValue={idoso.horario2 ?? ""} hint="Só no plano Cuidado+. Deixe em branco para uma ligação por dia." />
+      )}
       <label className="block">
         <span className="mb-1.5 block text-[14px] font-medium text-label-2">Assuntos de que ela gosta</span>
         <textarea name="gostos" maxLength={240} rows={2} defaultValue={idoso?.gostos} placeholder="Ex.: novela das seis, o neto Pedrinho, plantas" className={inputCls + " h-auto py-3"} />

@@ -1,5 +1,5 @@
-import { BarChart3 } from "lucide-react";
-import { Card, Empty, LargeTitle, SectionLabel } from "@/components/ui";
+import { BarChart3, FileText } from "lucide-react";
+import { ButtonLink, Card, Empty, LargeTitle, SectionLabel } from "@/components/ui";
 import { exigirSessao } from "@/lib/auth/session";
 import { diaBR, diaDoMes } from "@/lib/datas";
 import type { Ligacao } from "@/lib/types";
@@ -85,8 +85,11 @@ export default async function Relatorio() {
               </Card>
             </>
           )}
-          <div className="mx-4 mt-6">
+          <div className="mx-4 mt-6 flex flex-col gap-2">
             <CopiarRelatorio texto={texto} />
+            <ButtonLink href="/app/relatorio/medico" variant="secondary" full>
+              <FileText className="size-[18px]" /> Relatório para o médico
+            </ButtonLink>
           </div>
         </>
       )}

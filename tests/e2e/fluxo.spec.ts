@@ -118,11 +118,24 @@ test("plano: troca em modo de teste", async ({ page }) => {
   await page.getByLabel("Senha", { exact: true }).fill(senha);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/app$/);
+  await page.goto("/app/relatorio/medico");
+  await expect(page.getByText("Disponível no plano Cuidado+")).toBeVisible();
   await page.goto("/app/ajustes/plano");
   await page.locator("input[value=cuidado]").check();
   await page.getByRole("button", { name: "Continuar para o pagamento" }).click();
   await expect(page.getByText("Plano alterado")).toBeVisible();
   await shot(page, "16-plano");
+
+  // Cuidado+: segunda ligação do dia e relatório para o médico
+  await page.goto("/app/ajustes/pessoa");
+  await page.getByLabel("Segunda ligação do dia (opcional)").fill("19:00");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Salvo.")).toBeVisible();
+  await page.goto("/app/relatorio/medico");
+  await expect(page.getByRole("heading", { name: "Lúcia Ferreira" })).toBeVisible();
+  await expect(page.getByText("Remédios (confirmação pelo próprio paciente no app)")).toBeVisible();
+  await expect(page.getByText("Losartana 50 mg")).toBeVisible();
+  await shot(page, "29-relatorio-medico");
 });
 
 test("excluir conta apaga tudo e impede novo login", async ({ page }) => {

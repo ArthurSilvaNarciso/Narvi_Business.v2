@@ -108,8 +108,9 @@ export function demoStore(uid: string): Store {
       return semToken(a);
     },
     async removerAparelho(id) { const c = conta(); c.aparelhos = (c.aparelhos ?? []).filter((a) => a.id !== id); gravar(); },
-    async chamada(dia) { return (conta().chamadas ?? []).find((c) => c.dia === dia) ?? null; },
+    async chamadas(dia) { return (conta().chamadas ?? []).filter((c) => c.dia === dia); },
     async tomadas(dia) { return (conta().tomadas ?? []).filter((t) => t.dia === dia).sort((a, b) => a.horario.localeCompare(b.horario)); },
+    async tomadasPeriodo(desde, ate) { return (conta().tomadas ?? []).filter((t) => t.dia >= desde && t.dia <= ate); },
     async pushesFamilia() { return conta().familiaPush ?? []; },
     async salvarPushFamilia(push) {
       const c = conta();
@@ -155,7 +156,7 @@ export const demoAdmin: AdminStore = {
   async salvarChamada(ownerId, ch) {
     const c = carregar().contas[ownerId];
     if (!c) return;
-    c.chamadas = [...(c.chamadas ?? []).filter((x) => x.dia !== ch.dia), ch].slice(-60);
+    c.chamadas = [...(c.chamadas ?? []).filter((x) => !(x.dia === ch.dia && x.turno === ch.turno)), ch].slice(-120);
     gravar();
   },
   async salvarTomada(ownerId, t) {

@@ -35,11 +35,12 @@ create policy "aparelhos: dono apaga" on public.aparelhos for delete to authenti
 create table if not exists public.chamadas (
   owner_id uuid not null references auth.users(id) on delete cascade,
   dia date not null,
+  turno smallint not null default 1 check (turno in (1, 2)), -- 2 = segunda ligação do dia (plano Cuidado+)
   tentativas int not null default 0 check (tentativas between 0 and 10),
   ultima_em timestamptz,
   atendida boolean not null default false,
   aviso_enviado boolean not null default false,
-  primary key (owner_id, dia)
+  primary key (owner_id, dia, turno)
 );
 alter table public.chamadas enable row level security;
 create policy "chamadas: dono lê" on public.chamadas for select to authenticated using (owner_id = auth.uid());

@@ -1,5 +1,8 @@
 -- Tododia · remédio confirmado pelo idoso e avisos no celular da família
 
+-- Segunda ligação do dia (plano Cuidado+)
+alter table public.idosos add column if not exists horario2 time;
+
 -- Lembretes de remédio do dia: "lembrado" (notificação enviada), "tomou" ou "pulou".
 create table if not exists public.tomadas (
   owner_id uuid not null references auth.users(id) on delete cascade,

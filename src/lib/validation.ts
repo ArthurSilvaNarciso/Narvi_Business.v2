@@ -44,6 +44,7 @@ export const idosoSchema = z.object({
   cidade: texto(50),
   telefone: z.union([z.literal(""), telefoneBR]),
   horario: hora,
+  horario2: z.union([z.literal(""), hora]).optional().transform((v) => (v ? v : null)),
   gostos: texto(240),
 });
 

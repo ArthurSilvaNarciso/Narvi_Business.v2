@@ -24,12 +24,12 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
     async idoso() {
       const { data, error } = await sb.from("idosos").select("*").eq("owner_id", uid).maybeSingle();
       falhou(error);
-      return data ? { ...data, horario: hm(data.horario) } : null;
+      return data ? { ...data, horario: hm(data.horario), horario2: data.horario2 ? hm(data.horario2) : null } : null;
     },
     async salvarIdoso(i) {
       const { data, error } = await sb.from("idosos").upsert({ ...i, owner_id: uid }, { onConflict: "owner_id" }).select("*").single();
       falhou(error);
-      return { ...data, horario: hm(data.horario) };
+      return { ...data, horario: hm(data.horario), horario2: data.horario2 ? hm(data.horario2) : null };
     },
     async remedios() {
       const { data, error } = await sb.from("remedios").select("id,nome,horario").eq("owner_id", uid).order("horario");
@@ -104,13 +104,18 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return;
       falhou((await sb.from("aparelhos").delete().eq("owner_id", uid).eq("id", id)).error);
     },
-    async chamada(dia) {
-      const { data, error } = await sb.from("chamadas").select("dia,tentativas,ultima_em,atendida,aviso_enviado").eq("owner_id", uid).eq("dia", dia).maybeSingle();
+    async chamadas(dia) {
+      const { data, error } = await sb.from("chamadas").select("dia,turno,tentativas,ultima_em,atendida,aviso_enviado").eq("owner_id", uid).eq("dia", dia);
       falhou(error);
-      return (data as Chamada) ?? null;
+      return (data ?? []) as Chamada[];
     },
     async tomadas(dia) {
       const { data, error } = await sb.from("tomadas").select("dia,horario,nome,status,atualizado_em").eq("owner_id", uid).eq("dia", dia).order("horario");
+      falhou(error);
+      return (data ?? []).map((t) => ({ ...t, horario: hm(t.horario) })) as Tomada[];
+    },
+    async tomadasPeriodo(desde, ate) {
+      const { data, error } = await sb.from("tomadas").select("dia,horario,nome,status,atualizado_em").eq("owner_id", uid).gte("dia", desde).lte("dia", ate).order("dia").limit(2000);
       falhou(error);
       return (data ?? []).map((t) => ({ ...t, horario: hm(t.horario) })) as Tomada[];
     },

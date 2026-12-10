@@ -1,4 +1,4 @@
-import type { Chamada } from "@/lib/types";
+import type { Chamada, Plano } from "@/lib/types";
 
 /** Regras da ligação diária (puras, testadas em tests/unit). */
 export const AGENDA = {
@@ -48,3 +48,28 @@ export function remediosParaLembrar<R extends { nome: string; horario: string }>
     return !tomadas.some((t) => t.nome === r.nome && t.horario === r.horario);
   });
 }
+
+export type Turno = { turno: 1 | 2; alvoMin: number; ateMin: number };
+
+/**
+ * Ligações do dia conforme o plano:
+ * Essencial = segunda a sexta; Família = todo dia; Cuidado+ = todo dia e, se houver, segunda ligação.
+ * diaSemana: 0 = domingo ... 6 = sábado (Brasília).
+ */
+export function turnosDoDia(p: { horario: string; horario2?: string | null; plano: Plano; diaSemana: number }): Turno[] {
+  if (p.plano === "essencial" && (p.diaSemana === 0 || p.diaSemana === 6)) return [];
+  const t1 = minutos(p.horario);
+  const t2 = p.plano === "cuidado" && p.horario2 ? minutos(p.horario2) : null;
+  if (t2 !== null && t2 >= t1 + 60) return [{ turno: 1, alvoMin: t1, ateMin: t2 - 1 }, { turno: 2, alvoMin: t2, ateMin: 24 * 60 - 1 }];
+  return [{ turno: 1, alvoMin: t1, ateMin: 24 * 60 - 1 }];
+}
+
+/** Qual ligação do dia uma conversa agora conta como atendida. */
+export function turnoDaHora(turnos: Turno[], agoraMin: number): 1 | 2 {
+  const t2 = turnos.find((t) => t.turno === 2);
+  return t2 && agoraMin >= t2.alvoMin - 30 ? 2 : 1;
+}
+
+/** Remédios que o plano lembra: Essencial lembra só o primeiro do dia. */
+export const remediosDoPlano = <R extends { horario: string }>(remedios: R[], plano: Plano) =>
+  plano === "essencial" ? [...remedios].sort((a, b) => a.horario.localeCompare(b.horario)).slice(0, 1) : remedios;

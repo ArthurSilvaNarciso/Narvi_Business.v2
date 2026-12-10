@@ -39,3 +39,7 @@ export function saudacao(d = new Date()) {
 
 export const diaSemanaCurto = (d: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "narrow" }).format(d).toUpperCase();
 export const diaDoMes = (d: Date) => Number(partes(d).day);
+
+/** 0 = domingo ... 6 = sábado, no fuso de Brasília */
+export const diaSemanaBR = (d = new Date()) =>
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d));

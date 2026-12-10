@@ -20,6 +20,7 @@ export interface Idoso {
   cidade: string;
   telefone: string;
   horario: string; // HH:MM
+  horario2?: string | null; // segunda ligação (plano Cuidado+)
   gostos: string;
   consentimento_idoso: boolean;
   consentimento_em: string | null;
@@ -88,20 +89,20 @@ export const PLANOS: Record<Plano, { nome: string; preco: number; resumo: string
   essencial: {
     nome: "Essencial",
     preco: 99,
-    resumo: "Ligação de 3 minutos, 5 dias por semana",
-    itens: ["Ligação de segunda a sexta", "Lembrete de 1 remédio", "Resumo semanal no WhatsApp", "Alerta se não atender"],
+    resumo: "Ligação de segunda a sexta",
+    itens: ["Ligação de segunda a sexta", "Lembrete do 1º remédio do dia", "Resumo no app; WhatsApp só para alertas", "Alerta se não atender e botão de ajuda"],
   },
   familia: {
     nome: "Família",
     preco: 149,
     resumo: "Ligação diária e resumo todo dia",
-    itens: ["Ligação todos os dias", "Lembrete de todos os remédios", "Resumo diário para até 3 contatos", "Alerta na hora para dor, queda ou confusão"],
+    itens: ["Ligação todos os dias", "Lembrete de todos os remédios", "Resumo diário no WhatsApp para até 3 contatos", "Alerta na hora para dor, queda ou confusão"],
   },
   cuidado: {
     nome: "Cuidado+",
     preco: 199,
-    resumo: "Duas ligações por dia e relatório médico",
-    itens: ["Ligação de manhã e à noite", "Relatório mensal para o médico", "Tudo do plano Família"],
+    resumo: "Duas ligações por dia e relatório para o médico",
+    itens: ["Ligação de manhã e à noite", "Relatório de 30 dias para levar ao médico", "Tudo do plano Família"],
   },
 };
 
@@ -123,6 +124,7 @@ export interface Aparelho {
 /** Controle das tentativas de ligação de um dia. */
 export interface Chamada {
   dia: string; // AAAA-MM-DD (Brasília)
+  turno: 1 | 2;
   tentativas: number;
   ultima_em: string | null;
   atendida: boolean;

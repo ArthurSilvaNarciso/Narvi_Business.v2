@@ -133,3 +133,8 @@ body {
     }
   }
 }
+
+@media print {
+  body { background: #fff !important; color: #000; }
+  @page { margin: 16mm; }
+}

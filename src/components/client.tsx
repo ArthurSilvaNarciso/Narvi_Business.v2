@@ -46,7 +46,7 @@ export function TabBar() {
   const path = usePathname();
   if (path.startsWith("/app/chamada") || path.startsWith("/app/boas-vindas")) return null;
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-sep bg-surface/85 backdrop-blur-xl safe-b">
+    <nav aria-label="Navegação principal" className="print:hidden fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-sep bg-surface/85 backdrop-blur-xl safe-b">
       <ul className="grid grid-cols-4 pt-1.5">
         {TABS.map(({ href, label, Icon }) => {
           const on = href === "/app" ? path === "/app" : path.startsWith(href);
