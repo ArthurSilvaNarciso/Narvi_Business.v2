@@ -31,7 +31,7 @@ export default async function Ajustes() {
       <SectionLabel>Pessoa acompanhada</SectionLabel>
       <Group>
         <Row href="/app/ajustes/pessoa" icon={<UserRound className="size-[18px]" />} title={idoso?.apelido || idoso?.nome || "Cadastrar"} detail={[idoso?.nome, idoso?.idade ? `${idoso.idade} anos` : "", idoso?.cidade].filter(Boolean).join(" · ")} />
-        <Row href="/app/ajustes/pessoa" icon={<Clock3 className="size-[18px]" />} title="Horário da ligação" value={idoso ? `${fmtHora(idoso.horario)}` : "—"} />
+        <Row href="/app/ajustes/pessoa" icon={<Clock3 className="size-[18px]" />} title={assinatura?.plano === "cuidado" && idoso?.horario2 ? "Horários das ligações" : "Horário da ligação"} value={idoso ? [idoso.horario, assinatura?.plano === "cuidado" ? idoso.horario2 : null].filter(Boolean).map((h) => fmtHora(h as string)).join(" e ") : "—"} />
         <Row href="/app/ajustes/aparelho" icon={<BellRing className="size-[18px]" />} title="Ligação no celular" value={ativos ? "Ativa" : "Ativar"} />
         <Row href="/app/ajustes/remedios" icon={<Pill className="size-[18px]" />} title="Remédios" value={String(remedios.length)} />
         <Row href="/app/ajustes/pessoa" icon={<Heart className="size-[18px]" />} title="Assuntos de que gosta" detail={idoso?.gostos || "Nenhum"} />

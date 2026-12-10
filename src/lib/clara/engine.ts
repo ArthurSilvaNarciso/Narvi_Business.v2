@@ -1,3 +1,4 @@
+import { minutosAgoraBR } from "@/lib/datas";
 import type { Contato, Fala, Idoso, Nivel, Remedio } from "@/lib/types";
 
 /** Regras e roteiro da Clara. Funções puras: testáveis sem rede. */
@@ -42,23 +43,48 @@ export function perceber(falas: Fala[]): Percepcao {
 }
 
 /** Roteiro usado quando não há chave da Anthropic (ou se a IA falhar). */
-export function falaRoteiro(i: Idoso, remedios: Remedio[], contatos: Contato[], falas: Fala[]): string {
+/** Clara sem IA: roteiro que reage ao que a pessoa disse (modo gratuito). */
+export function falaRoteiro(i: Idoso, remedios: Remedio[], contatos: Contato[], falas: Fala[], agoraMin = minutosAgoraBR()): string {
   const fam = contatos[0]?.nome ?? "sua família";
   const nome = nomeCurto(i);
   const ditas = falas.filter((f) => f.quem === "clara").map((f) => f.texto).join(" ");
+  const ultima = ([...falas].reverse().find((f) => f.quem === "idoso")?.texto ?? "").toLowerCase();
   const p = perceber(falas);
   if (p.nivel === "urg" && !ditas.includes("192")) return `Fiquei preocupada, ${nome}. Se estiver machucada ou com dor forte, ligue 192 ou chame um vizinho agora. Vou avisar ${fam} neste momento.`;
   if (p.remedio === "não tomou" && !ditas.includes("como o médico")) return `Sem problema. Tome como o médico receitou, tá? Vou deixar ${fam} sabendo.`;
+
+  // reação curta ao que acabou de ouvir
+  let eco = "";
+  if (/dormi (muito |super |tão )?bem|dormi direitinho|dormi feito/.test(ultima)) eco = "Que bom que a senhora dormiu bem! ";
+  else if (/dormi mal|n[aã]o dormi|ins[oô]nia|acordei (v[aá]rias|muitas)/.test(ultima)) eco = "Poxa, sinto muito pela noite ruim. Se der, descanse um pouquinho depois do almoço. ";
+  else if (/d[oó]i|dor\b|doendo/.test(ultima) && !ditas.includes("vou contar")) eco = `Entendi, vou contar para ${fam}. Se piorar, procure atendimento, tá? `;
+  else if (/triste|sozinh|saudade/.test(ultima)) eco = `Eu entendo. ${fam} pensa muito na senhora, viu? `;
+  else if (/j[aá] tomei|tomei sim|tomei o|tomei a/.test(ultima)) eco = "Muito bem, assim que eu gosto! ";
+
+  // remédio mais recente cuja hora já chegou (ou o primeiro do dia)
+  const devidos = remedios.filter((r) => minutosDe(r.horario) <= agoraMin);
+  const rem = devidos[devidos.length - 1] ?? remedios[0];
+  const assunto = (i.gostos || "as novidades").split(",")[0].trim();
   const passos = [
     `Bom dia, ${nome}! Aqui é a Clara, a assistente virtual que ${fam} colocou para ligar todo dia. Como a senhora dormiu?`,
     `Que bom falar com a senhora. E como está se sentindo hoje?`,
-    remedios[0] ? `Passando para lembrar: a senhora já tomou o ${remedios[0].nome}?` : `A senhora está se alimentando direitinho?`,
-    `E me conta, como estão as coisas com ${(i.gostos || "as novidades").split(",")[0].trim()}?`,
+    ...(rem && p.remedio !== "tomou" ? [`E o remédio das ${fmtHoraCurta(rem.horario)}, ${rem.nome}: a senhora já tomou?`] : []),
+    `E me conta, como estão as coisas com ${assunto}?`,
     `Adorei saber. Vou mandar um resumo para ${fam}. Amanhã eu ligo de novo no mesmo horário, tá bom? Um beijo! [FIM]`,
   ];
   const usados = passos.filter((x) => ditas.includes(x.replace(" [FIM]", "").slice(0, 25))).length;
-  return passos[Math.min(usados, passos.length - 1)];
+  const prox = passos[Math.min(usados, passos.length - 1)];
+  return usados === 0 ? prox : eco + prox;
 }
+
+const minutosDe = (hhmm: string) => {
+  const [h, m] = (hhmm || "00:00").split(":").map(Number);
+  return h * 60 + (m || 0);
+};
+const fmtHoraCurta = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
+};
 
 export type Resumo = { resumo: string; humor: string; remedio: string; nivel: Nivel; motivo: string };
 

@@ -124,3 +124,19 @@ describe("regras da Clara", () => {
     expect(t.length).toBeLessThanOrEqual(1100);
   });
 });
+
+describe("Clara sem IA reage ao que ouviu", () => {
+  it("comenta o sono e não pergunta remédio já tomado", () => {
+    const f1 = falaRoteiro(idoso, remedios, contatos, [], 10 * 60);
+    const f2 = falaRoteiro(idoso, remedios, contatos, [{ quem: "clara", texto: f1 }, { quem: "idoso", texto: "Dormi bem, graças a Deus" }], 10 * 60);
+    expect(f2.startsWith("Que bom que a senhora dormiu bem!")).toBe(true);
+    const falas = [{ quem: "clara" as const, texto: f1 }, { quem: "idoso" as const, texto: "Dormi bem e já tomei a losartana" }, { quem: "clara" as const, texto: f2 }, { quem: "idoso" as const, texto: "Estou bem" }];
+    expect(falaRoteiro(idoso, remedios, contatos, falas, 10 * 60)).not.toContain("já tomou");
+  });
+  it("pergunta do remédio pelo horário", () => {
+    const f1 = falaRoteiro(idoso, remedios, contatos, [], 10 * 60);
+    const f2 = falaRoteiro(idoso, remedios, contatos, [{ quem: "clara", texto: f1 }, { quem: "idoso", texto: "bem" }], 10 * 60);
+    const f3 = falaRoteiro(idoso, remedios, contatos, [{ quem: "clara", texto: f1 }, { quem: "idoso", texto: "bem" }, { quem: "clara", texto: f2 }, { quem: "idoso", texto: "tudo certo" }], 10 * 60);
+    expect(f3).toContain("remédio das 8h, Losartana 50 mg");
+  });
+});
