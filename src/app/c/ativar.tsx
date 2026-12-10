@@ -2,24 +2,9 @@
 
 import { BellRing, CheckCircle2, Share, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { enviarInscricao, inscrever, registroAtual, suportePush } from "@/lib/push/cliente";
 
 type Estado = "verificando" | "sem-suporte" | "instalar-iphone" | "desligado" | "ativando" | "negado" | "ativo" | "erro";
-
-function chaveBytes(b64: string) {
-  const pad = "=".repeat((4 - (b64.length % 4)) % 4);
-  const bin = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-async function enviar(sub: PushSubscription) {
-  const j = sub.toJSON();
-  const r = await fetch("/api/aparelho/push", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }),
-  });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? "Não foi possível ativar.");
-}
 
 /** Liga as notificações deste celular: é por elas que a Clara "toca" na hora marcada. */
 export function AtivarLigacoes({ chavePublica }: { chavePublica: string }) {
@@ -28,16 +13,12 @@ export function AtivarLigacoes({ chavePublica }: { chavePublica: string }) {
 
   useEffect(() => {
     (async () => {
-      const nav = navigator as Navigator & { standalone?: boolean };
-      const iphone = /iPhone|iPad|iPod/.test(nav.userAgent);
-      const instalado = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
-      const suporta = "serviceWorker" in nav && "PushManager" in window && "Notification" in window;
-      if (!suporta) return setEstado(iphone && !instalado ? "instalar-iphone" : "sem-suporte");
+      const sup = suportePush();
+      if (sup !== "ok") return setEstado(sup);
       try {
-        const reg = await nav.serviceWorker.register("/sw.js", { scope: "/" });
-        const sub = await reg.pushManager.getSubscription();
+        const { sub } = await registroAtual();
         if (sub && Notification.permission === "granted") {
-          await enviar(sub).catch(() => {});
+          await enviarInscricao("/api/aparelho/push", sub).catch(() => {});
           return setEstado("ativo");
         }
         setEstado(Notification.permission === "denied" ? "negado" : "desligado");
@@ -51,11 +32,9 @@ export function AtivarLigacoes({ chavePublica }: { chavePublica: string }) {
     setEstado("ativando");
     setMsg("");
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return setEstado(perm === "denied" ? "negado" : "desligado");
-      const reg = await navigator.serviceWorker.ready;
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBytes(chavePublica) }));
-      await enviar(sub);
+      const { perm, sub } = await inscrever(chavePublica);
+      if (!sub) return setEstado(perm === "denied" ? "negado" : "desligado");
+      await enviarInscricao("/api/aparelho/push", sub);
       setEstado("ativo");
     } catch (e) {
       setMsg((e as Error).message);

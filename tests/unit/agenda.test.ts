@@ -56,3 +56,16 @@ describe("segurança do canal de notificação", () => {
     expect(tokenValido("../../etc")).toBe(false);
   });
 });
+
+import { remediosParaLembrar } from "@/lib/push/agenda";
+
+describe("lembrete de remédio", () => {
+  const rem = [{ nome: "Losartana 50 mg", horario: "08:00" }, { nome: "Sinvastatina", horario: "20:00" }];
+  it("lembra na hora e até 1 hora depois, uma vez só", () => {
+    expect(remediosParaLembrar(rem, [], 7 * 60 + 59)).toEqual([]);
+    expect(remediosParaLembrar(rem, [], 8 * 60).map((r) => r.nome)).toEqual(["Losartana 50 mg"]);
+    expect(remediosParaLembrar(rem, [], 9 * 60).map((r) => r.nome)).toEqual(["Losartana 50 mg"]);
+    expect(remediosParaLembrar(rem, [], 9 * 60 + 1)).toEqual([]);
+    expect(remediosParaLembrar(rem, [{ nome: "Losartana 50 mg", horario: "08:00" }], 8 * 60 + 10)).toEqual([]);
+  });
+});

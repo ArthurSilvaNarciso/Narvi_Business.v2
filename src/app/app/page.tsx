@@ -12,13 +12,14 @@ const NIVEL = { ok: { t: "Tudo bem", tone: "ok" }, warn: { t: "Atenção", tone:
 export default async function Hoje({ searchParams }: { searchParams: Promise<{ "bem-vindo"?: string }> }) {
   const { store } = await exigirSessao();
   const [perfil, idoso, remedios, ligacoes, assinatura, aparelhos] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.ligacoes(40), store.assinatura(), store.aparelhos()]);
+  const tomadas = await store.tomadas(diaBR(new Date()));
   const celularAtivo = aparelhos.some((a) => a.push);
   if (!idoso) redirect("/app/boas-vindas");
   const bemVindo = (await searchParams)["bem-vindo"];
   const nome = idoso.apelido || idoso.nome.split(" ")[0];
   const agora = new Date();
   const hoje = diaBR(agora);
-  const deHoje = ligacoes.find((l) => diaBR(new Date(l.inicio)) === hoje);
+  const deHoje = ligacoes.find((l) => diaBR(new Date(l.inicio)) === hoje && (l.transcricao.length > 0 || l.status === "nao_atendeu"));
   const ultima = ligacoes[0];
   const alerta = ligacoes.filter((l) => Date.now() - new Date(l.inicio).getTime() < 3 * 864e5).find((l) => l.nivel !== "ok");
   const [h, m] = idoso.horario.split(":").map(Number);
@@ -137,10 +138,16 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
         </ol>
       </Card>
 
-      <SectionLabel action={<Link href="/app/ajustes/remedios" className="text-[15px] font-medium text-brand">Editar</Link>}>Remédios</SectionLabel>
+      <SectionLabel action={<Link href="/app/ajustes/remedios" className="text-[15px] font-medium text-brand">Editar</Link>}>Remédios de hoje</SectionLabel>
       <Group>
         {remedios.length ? (
-          remedios.map((r) => <Row key={r.id} icon={<Pill className="size-[18px]" />} title={r.nome} value={<span className="num">{fmtHora(r.horario)}</span>} />)
+          remedios.map((r) => {
+            const t = tomadas.find((x) => x.nome === r.nome && x.horario === r.horario);
+            const det = !t ? undefined : t.status === "tomou" ? `Tomou hoje · confirmado às ${horaBR(new Date(t.atualizado_em))}` : t.status === "pulou" ? "Pulou hoje" : "Lembrado, ainda sem confirmação";
+            return (
+              <Row key={r.id} icon={t?.status === "tomou" ? <CheckCircle2 className="size-[18px]" /> : <Pill className="size-[18px]" />} title={r.nome} detail={det} value={<span className="num">{fmtHora(r.horario)}</span>} />
+            );
+          })
         ) : (
           <Row title={<span className="text-label-2">Nenhum remédio cadastrado</span>} href="/app/ajustes/remedios" />
         )}

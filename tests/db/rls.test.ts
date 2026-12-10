@@ -29,6 +29,7 @@ beforeAll(async () => {
   await admin.query(readFileSync("tests/db/supabase-stub.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0002_chamadas.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0004_cuidado.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -135,10 +136,31 @@ describe("ligação pelo app (celular do idoso)", () => {
   });
 });
 
+describe("remédios e alertas da família", () => {
+  it("remédio confirmado só é gravado pelo servidor, e cada família vê só o seu", async () => {
+    await admin.query(`insert into tomadas (owner_id,dia,horario,nome,status) values ($1,current_date,'08:00','Losartana','tomou')`, [B]);
+    const a = (await como(A, (c) => c.query("select * from tomadas"))) as { rows: unknown[] };
+    expect(a.rows).toHaveLength(0);
+    const b = (await como(B, (c) => c.query("select status from tomadas"))) as { rows: { status: string }[] };
+    expect(b.rows[0].status).toBe("tomou");
+    await expect(como(B, (c) => c.query(`insert into tomadas (owner_id,dia,horario,nome,status) values ($1,current_date,'09:00','X','tomou')`, [B]))).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update tomadas set status='pulou'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+  it("alertas no celular: cada um só cadastra para si e só https", async () => {
+    await como(A, (c) => c.query(`insert into familia_push (owner_id,endpoint,push) values ($1,'https://fcm.googleapis.com/a','{}')`, [A]));
+    await expect(como(A, (c) => c.query(`insert into familia_push (owner_id,endpoint,push) values ($1,'https://fcm.googleapis.com/b','{}')`, [B]))).rejects.toThrow(/row-level security/);
+    await expect(como(A, (c) => c.query(`insert into familia_push (owner_id,endpoint,push) values ($1,'http://interno/x','{}')`, [A]))).rejects.toThrow(/check constraint/);
+    await admin.query(`insert into familia_push (owner_id,endpoint,push) values ($1,'https://fcm.googleapis.com/b','{}')`, [B]);
+    const r = (await como(A, (c) => c.query("select endpoint from familia_push"))) as { rows: unknown[] };
+    expect(r.rows).toHaveLength(0);
+  });
+});
+
 describe("exclusão de conta (LGPD)", () => {
   it("apagar o usuário apaga todos os dados dele", async () => {
     await admin.query("delete from auth.users where id=$1", [B]);
-    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas"]) {
+    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push"]) {
       const col = t === "perfis" ? "id" : "owner_id";
       const r = await admin.query(`select count(*)::int n from ${t} where ${col}=$1`, [B]);
       expect(r.rows[0].n).toBe(0);

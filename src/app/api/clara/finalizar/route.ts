@@ -6,6 +6,7 @@ import { lerResumoIA, nivelMaisGrave, nomeCurto, perceber, resumoRoteiro, textoW
 import { erro, ErroHttp, json, lerJson, mesmaOrigem } from "@/lib/http";
 import { claude } from "@/lib/integrations/anthropic";
 import { enviarWhatsApp } from "@/lib/integrations/whatsapp";
+import { avisarFamilia } from "@/lib/push/enviar";
 import { limitar } from "@/lib/security/ratelimit";
 import { conversaSchema } from "@/lib/validation";
 
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
 
     let r;
     if (!atendeu) {
-      r = { resumo: `${nome} não atendeu. A Clara tenta de novo em 30 minutos e, sem resposta, avisa ${fam}.`, humor: "—", remedio: "não falou", nivel: "warn" as const, motivo: "Não atendeu a ligação" };
+      r = { resumo: `${nome} não atendeu. A Clara tenta de novo em 15 minutos e, sem resposta, avisa ${fam}.`, humor: "—", remedio: "não falou", nivel: "warn" as const, motivo: "Não atendeu a ligação" };
     } else {
       const base = resumoRoteiro(idoso, falas, duracao_seg);
       const conversa = falas.map((f) => `${f.quem === "clara" ? "Clara" : nome}: ${f.texto}`).join("\n");
@@ -71,6 +72,10 @@ export async function POST(req: Request) {
       const dia = diaBR(new Date());
       const ch = await s.store.chamada(dia);
       await admin.salvarChamada(s.ownerId, { dia, tentativas: ch?.tentativas ?? 0, ultima_em: ch?.ultima_em ?? null, atendida: true, aviso_enviado: ch?.aviso_enviado ?? false });
+    }
+    if (real) {
+      const titulo = r.nivel === "urg" ? `URGENTE: ${nome}` : r.nivel === "warn" ? `Atenção: ${nome}` : `Clara falou com ${nome}`;
+      await avisarFamilia(s.store, { titulo, corpo: r.resumo.slice(0, 200), url: `/app/ligacoes/${lig.id}`, tag: "resumo", insistente: r.nivel === "urg" });
     }
     await s.store.auditar(real ? "ligacao" : "ligacao_teste", { id: lig.id, nivel: r.nivel });
     return json({ ligacao: lig, envios });

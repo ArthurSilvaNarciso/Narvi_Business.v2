@@ -4,8 +4,8 @@ import { diaBR, fmtHora, minutosAgoraBR } from "@/lib/datas";
 import { env } from "@/lib/env";
 import { erro, json } from "@/lib/http";
 import { enviarWhatsApp } from "@/lib/integrations/whatsapp";
-import { AGENDA, decidir, minutos } from "@/lib/push/agenda";
-import { tocarFamilia, toqueDaClara } from "@/lib/push/enviar";
+import { AGENDA, decidir, minutos, remediosParaLembrar } from "@/lib/push/agenda";
+import { avisarFamilia, tocarFamilia, toqueDaClara, toqueRemedio } from "@/lib/push/enviar";
 import { safeEqual } from "@/lib/security/crypto";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +27,25 @@ async function rodar(req: Request) {
   const agora = new Date();
   const dia = diaBR(agora);
   const agoraMin = minutosAgoraBR(agora);
-  const r = { verificados: 0, tocados: 0, avisados: 0, erros: 0 };
+  const r = { verificados: 0, tocados: 0, avisados: 0, lembretes: 0, erros: 0 };
 
   for (const ownerId of await admin.donosComAparelho()) {
     r.verificados++;
     try {
       const st = admin.storeDoDono(ownerId);
-      const [idoso, assinatura, aparelhos, chamada, ligacoes] = await Promise.all([st.idoso(), st.assinatura(), st.aparelhos(), st.chamada(dia), st.ligacoes(10)]);
+      const [idoso, assinatura, aparelhos, chamada, ligacoes, remedios, tomadas] = await Promise.all([st.idoso(), st.assinatura(), st.aparelhos(), st.chamada(dia), st.ligacoes(10), st.remedios(), st.tomadas(dia)]);
       if (!idoso) continue;
       const vigente = assinatura && (assinatura.status === "ativa" || (assinatura.status === "teste" && (!assinatura.teste_ate || Date.parse(assinatura.teste_ate) > agora.getTime())));
       if (!vigente) continue;
-      const atendeuHoje = ligacoes.some((l) => !l.teste && l.status === "atendida" && diaBR(new Date(l.inicio)) === dia);
+      const atendeuHoje = ligacoes.some((l) => !l.teste && l.status === "atendida" && l.transcricao.length > 0 && diaBR(new Date(l.inicio)) === dia);
+
+      // lembretes de remédio
+      for (const rem of remediosParaLembrar(remedios, tomadas, agoraMin)) {
+        const ok = await tocarFamilia(aparelhos, toqueRemedio(rem, dia));
+        await admin.salvarTomada(ownerId, { dia, horario: rem.horario, nome: rem.nome, status: "lembrado" });
+        if (ok) r.lembretes++;
+      }
+
       const d = decidir({ agora, agoraMin, alvoMin: minutos(idoso.horario), chamada, atendeuHoje });
       const nome = nomeCurto(idoso);
 
@@ -60,6 +68,7 @@ async function rodar(req: Request) {
           resumo: `${nome} não atendeu as ${AGENDA.maxTentativas} tentativas de hoje. A família foi avisada.`, motivo: "Não atendeu a ligação", transcricao: [], teste: false,
         });
         await admin.salvarChamada(ownerId, { dia, tentativas: chamada?.tentativas ?? AGENDA.maxTentativas, ultima_em: chamada?.ultima_em ?? null, atendida: false, aviso_enviado: true });
+        await avisarFamilia(st, { titulo: `${nome} não atendeu a Clara`, corpo: `Foram ${AGENDA.maxTentativas} tentativas hoje. Vale ligar para conferir.`, url: "/app", tag: "nao-atendeu", insistente: true });
         await st.auditar("chamada_sem_resposta");
         r.avisados++;
       }

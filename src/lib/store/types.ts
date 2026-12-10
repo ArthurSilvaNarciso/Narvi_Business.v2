@@ -1,4 +1,4 @@
-import type { Aparelho, Assinatura, Chamada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Chamada, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 
 /** Acesso a dados sempre restrito ao usuário logado. */
 export interface Store {
@@ -23,6 +23,10 @@ export interface Store {
   criarAparelho(nome: string, tokenHash: string): Promise<Aparelho>;
   removerAparelho(id: string): Promise<void>;
   chamada(dia: string): Promise<Chamada | null>;
+  tomadas(dia: string): Promise<Tomada[]>;
+  pushesFamilia(): Promise<{ id: string; push: PushSub }[]>;
+  salvarPushFamilia(push: PushSub): Promise<void>;
+  removerPushFamilia(endpoint: string): Promise<void>;
 }
 
 /** Operações do servidor que não dependem de um usuário logado (webhooks, exclusão). */
@@ -36,6 +40,7 @@ export interface AdminStore {
   /** Donos que têm pessoa cadastrada e ao menos um celular com notificação ativa. */
   donosComAparelho(): Promise<string[]>;
   salvarChamada(ownerId: string, c: Chamada): Promise<void>;
+  salvarTomada(ownerId: string, t: Omit<Tomada, "atualizado_em">): Promise<void>;
   config(chave: string): Promise<string | null>;
   definirConfig(chave: string, valor: string): Promise<void>;
 }

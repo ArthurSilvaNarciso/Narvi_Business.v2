@@ -31,7 +31,7 @@ test("cadastro, primeiros passos, ligação de teste e resumo", async ({ page })
   await page.getByLabel("Nome completo").fill("Lúcia Ferreira");
   await page.getByLabel("Como gosta de ser chamada").fill("Dona Lúcia");
   await page.getByLabel("Idade", { exact: true }).fill("78");
-  await page.getByLabel("Telefone que a Clara vai ligar").fill("(24) 3342-1100");
+  await page.getByLabel("Telefone dela").fill("(24) 3342-1100");
   await page.getByLabel("Cidade").fill("Volta Redonda");
   await page.getByLabel("Assuntos de que ela gosta").fill("novela das seis, o neto Pedrinho, plantas");
   await page.getByRole("button", { name: "Continuar" }).click();

@@ -5,14 +5,15 @@ import { ButtonLink } from "@/components/ui";
 import { PLANOS, type Plano } from "@/lib/types";
 
 const PASSOS = [
-  { Icon: Phone, t: "A Clara liga", d: "No horário combinado, para o celular ou o telefone fixo. Conversa, pergunta como dormiu e lembra do remédio." },
-  { Icon: MessageCircle, t: "Você recebe o resumo", d: "Minutos depois, chega no seu WhatsApp: humor, sono, remédio e o que ela contou." },
-  { Icon: BellRing, t: "Alerta na hora", d: "Se ela falar de queda, dor ou não atender, você e o próximo contato são avisados na hora." },
+  { Icon: Phone, t: "A Clara liga", d: "No horário combinado, o celular dela toca pelo app da Clara. Ela atende com um toque, conversa, conta como dormiu e confirma o remédio." },
+  { Icon: MessageCircle, t: "Você recebe o resumo", d: "Logo depois, chega no seu celular e no WhatsApp: humor, sono, remédio e o que ela contou." },
+  { Icon: BellRing, t: "Alerta na hora", d: "Se ela falar de queda ou dor, não atender ou apertar \"Preciso de ajuda\", toda a família é avisada na hora." },
 ];
 const FAQ = [
   ["Ela vai saber que é uma inteligência artificial?", "Sim. A Clara se apresenta como assistente virtual da família desde a primeira ligação. Quem apresenta o serviço é você."],
-  ["Precisa de aplicativo no celular dela?", "Não. A ligação chega como uma chamada comum, em qualquer celular ou telefone fixo, sempre do mesmo número."],
-  ["E se ela não atender?", "A Clara tenta de novo 30 minutos depois. Sem resposta, você recebe um alerta no WhatsApp."],
+  ["Precisa de aplicativo no celular dela?", "Não precisa baixar nada da loja. Você manda um link pelo WhatsApp, ela abre e toca em Ativar. Funciona em celular Android e iPhone com internet. Telefone fixo ainda não."],
+  ["Ela precisa saber mexer no celular?", "Só atender. Na hora marcada o celular toca, ela toca em Atender e conversa falando, como numa ligação. Tem também um botão grande de Preciso de ajuda."],
+  ["E se ela não atender?", "A Clara tenta mais 2 vezes, a cada 15 minutos. Sem resposta, você recebe um alerta no celular e no WhatsApp."],
   ["A Clara substitui o médico ou o SAMU?", "Não. A Clara é companhia e acompanhamento. Em emergência, ligue 192. Ela nunca orienta dose nem faz diagnóstico."],
   ["Como ficam os dados?", "Seguimos a LGPD: pedimos consentimento, guardamos com segurança e você pode baixar ou apagar tudo quando quiser."],
 ];
@@ -73,13 +74,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </p>
           <h1 className="text-[42px] leading-[1.04] font-bold tracking-[-0.035em] md:text-[60px]">Alguém liga para sua mãe todo dia.</h1>
           <p className="mt-5 max-w-[34ch] text-[19px] leading-relaxed text-label-2">
-            A Clara conversa com quem você ama, lembra do remédio e te manda um resumo no WhatsApp. Se algo sair do normal, você sabe na hora.
+            A Clara conversa com quem você ama, lembra do remédio e te manda um resumo no celular e no WhatsApp. Se algo sair do normal, você sabe na hora.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/cadastro" size="lg">Começar teste grátis</ButtonLink>
             <ButtonLink href="#como-funciona" size="lg" variant="secondary">Como funciona</ButtonLink>
           </div>
-          <p className="mt-5 text-[14px] text-label-3">Funciona em qualquer telefone, até no fixo. Sem aplicativo para ela.</p>
+          <p className="mt-5 text-[14px] text-label-3">Funciona no celular dela, Android ou iPhone. Nada para baixar da loja: é só abrir um link.</p>
         </div>
         <Mock />
       </section>

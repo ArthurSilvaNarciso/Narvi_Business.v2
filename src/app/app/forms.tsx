@@ -21,7 +21,7 @@ export function IdosoForm({ idoso, proximo }: { idoso: Idoso | null; proximo?: s
         <Field label="Como gosta de ser chamada" name="apelido" maxLength={30} defaultValue={idoso?.apelido} placeholder="Ex.: Dona Lúcia" />
         <Field label="Idade" name="idade" type="number" inputMode="numeric" min={40} max={120} defaultValue={idoso?.idade ?? ""} />
       </div>
-      <Field label="Telefone que a Clara vai ligar" name="telefone" type="tel" inputMode="tel" placeholder="(24) 3333-4444 ou celular" defaultValue={idoso?.telefone ? telFmt(idoso.telefone) : ""} hint="Pode ser fixo ou celular." />
+      <Field label="Telefone dela" name="telefone" type="tel" inputMode="tel" placeholder="(24) 99999-8888" defaultValue={idoso?.telefone ? telFmt(idoso.telefone) : ""} hint="Para a família ter à mão. A Clara liga pelo app no celular dela." />
       <div className="grid grid-cols-[1fr_120px] gap-3">
         <Field label="Cidade" name="cidade" maxLength={50} defaultValue={idoso?.cidade} />
         <Field label="Horário" name="horario" type="time" required defaultValue={idoso?.horario ?? "09:00"} />

@@ -332,9 +332,8 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
                 <p className="mt-2 text-[16px] leading-relaxed">{res.ligacao.resumo}</p>
                 {res.ligacao.nivel === "urg" && (
                   <ol className="mt-3 flex flex-col gap-1.5 rounded-[14px] bg-[#feeceb] p-3 text-[13.5px] text-[#7a1710]">
-                    <li><b>Agora:</b> alerta no WhatsApp de {familia}.</li>
-                    <li><b>+2 min:</b> a Clara liga para {familia} por voz.</li>
-                    <li><b>+10 min:</b> sem resposta, avisa o próximo contato.</li>
+                    <li><b>Agora:</b> alerta no WhatsApp e no celular de {familia}.</li>
+                    <li><b>Ao mesmo tempo:</b> todos os contatos cadastrados recebem o aviso.</li>
                     <li><b>Emergência:</b> SAMU 192.</li>
                   </ol>
                 )}

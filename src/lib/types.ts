@@ -128,3 +128,12 @@ export interface Chamada {
   atendida: boolean;
   aviso_enviado: boolean;
 }
+
+/** Remédio do dia: lembrado pela notificação, confirmado ou pulado pelo idoso. */
+export interface Tomada {
+  dia: string;
+  horario: string; // HH:MM
+  nome: string;
+  status: "lembrado" | "tomou" | "pulou";
+  atualizado_em: string;
+}

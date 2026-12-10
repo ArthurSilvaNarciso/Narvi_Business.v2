@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServico } from "@/lib/supabase/server";
-import type { Aparelho, Chamada, Ligacao } from "@/lib/types";
+import type { Aparelho, Chamada, Ligacao, PushSub, Tomada } from "@/lib/types";
 import type { AdminStore, Store } from "./types";
 
 const hm = (t: string | null | undefined) => (t ? String(t).slice(0, 5) : "");
@@ -109,6 +109,23 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
       falhou(error);
       return (data as Chamada) ?? null;
     },
+    async tomadas(dia) {
+      const { data, error } = await sb.from("tomadas").select("dia,horario,nome,status,atualizado_em").eq("owner_id", uid).eq("dia", dia).order("horario");
+      falhou(error);
+      return (data ?? []).map((t) => ({ ...t, horario: hm(t.horario) })) as Tomada[];
+    },
+    async pushesFamilia() {
+      const { data, error } = await sb.from("familia_push").select("id,push").eq("owner_id", uid);
+      falhou(error);
+      return (data ?? []) as { id: string; push: PushSub }[];
+    },
+    async salvarPushFamilia(push) {
+      await sb.from("familia_push").delete().eq("owner_id", uid).eq("endpoint", push.endpoint);
+      falhou((await sb.from("familia_push").insert({ owner_id: uid, endpoint: push.endpoint, push })).error);
+    },
+    async removerPushFamilia(endpoint) {
+      falhou((await sb.from("familia_push").delete().eq("owner_id", uid).eq("endpoint", endpoint)).error);
+    },
   };
 }
 
@@ -140,6 +157,9 @@ export const supabaseAdmin: AdminStore = {
   },
   async salvarChamada(ownerId, c) {
     falhou((await supabaseServico().from("chamadas").upsert({ owner_id: ownerId, ...c })).error);
+  },
+  async salvarTomada(ownerId, t) {
+    falhou((await supabaseServico().from("tomadas").upsert({ owner_id: ownerId, ...t, atualizado_em: new Date().toISOString() })).error);
   },
   async config(chave) {
     const { data, error } = await supabaseServico().from("app_config").select("valor").eq("chave", chave).maybeSingle();

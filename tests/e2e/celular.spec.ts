@@ -6,6 +6,8 @@ const CRON = "e2e-segredo-do-agendador-123";
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/teste-e2e";
 const CHAVES = { p256dh: "B" + "A".repeat(86), auth: "c2VncmVkby1kZS10ZXN0ZQ" };
 
+const HORA_AGORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+
 test.describe.configure({ mode: "serial" });
 
 let link = "";
@@ -26,6 +28,8 @@ async function criarFamilia(page: Page) {
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByText("Passo 2 de 3")).toBeVisible();
+  await page.getByLabel("Remédio 1", { exact: true }).fill("Losartana 50 mg");
+  await page.getByLabel("Horário do remédio 1").fill(HORA_AGORA);
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByText("Passo 3 de 3")).toBeVisible();
   await page.getByRole("button", { name: "Concluir" }).click();
@@ -120,6 +124,47 @@ test("idoso atende a Clara e a família recebe a ligação de verdade", async ()
   expect(dados.celulares[0].notificacoes_ativas).toBe(true);
   await familia.goto("/app");
   await expect(familia.getByText("Ligação de hoje")).toBeVisible();
+});
+
+test("idoso confirma o remédio e a família vê", async () => {
+  await idoso.goto("/c");
+  await expect(idoso.getByRole("heading", { name: "Seus remédios de hoje" })).toBeVisible();
+  await idoso.getByRole("button", { name: "Já tomei" }).click();
+  await expect(idoso.getByText("Tomado", { exact: true })).toBeVisible();
+  await shot(idoso, "24-idoso-remedio");
+  const falso = await idoso.request.post("/api/aparelho/tomei", { data: { horario: "03:00", nome: "Remédio inventado" } });
+  expect(falso.status()).toBe(404);
+  await familia.goto("/app");
+  await expect(familia.getByText(/Tomou hoje · confirmado às/)).toBeVisible();
+});
+
+test("botão Preciso de ajuda avisa a família na hora", async () => {
+  await idoso.goto("/c");
+  await idoso.getByRole("button", { name: "Preciso de ajuda" }).click();
+  await expect(idoso.getByText("Avisar Carlos agora que você precisa de ajuda?")).toBeVisible();
+  await shot(idoso, "25-idoso-ajuda-confirmar");
+  await idoso.getByRole("button", { name: "Sim, avisar" }).click();
+  await expect(idoso.getByText("Avisamos Carlos. Fique perto do celular.")).toBeVisible();
+  await expect(idoso.getByRole("link", { name: "Ligar 192" })).toHaveAttribute("href", "tel:192");
+  await shot(idoso, "26-idoso-ajuda-enviada");
+
+  const dados = await (await familia.request.get("/api/conta/exportar")).json();
+  expect(dados.mensagens.some((m: { conteudo: string }) => m.conteudo.startsWith("URGENTE: Seu Antônio apertou o botão"))).toBe(true);
+  await familia.goto("/app");
+  await expect(familia.getByText("Pedido de ajuda pelo botão").first()).toBeVisible();
+  // o pedido de ajuda não conta como a conversa do dia
+  await expect(familia.getByText("Ligação de hoje")).toBeVisible();
+  await shot(familia, "27-familia-hoje-ajuda");
+});
+
+test("família liga os alertas no próprio celular", async () => {
+  await familia.goto("/app/ajustes");
+  await expect(familia.getByText("Alertas neste celular")).toBeVisible();
+  await expect(familia.getByRole("switch", { name: "Alertas neste celular" })).toHaveAttribute("aria-checked", "false");
+  const ruim = await familia.request.post("/api/familia/push", { data: { endpoint: "https://evil.example.com/x", keys: CHAVES } });
+  expect(ruim.status()).toBe(400);
+  expect((await idoso.request.post("/api/familia/push", { data: { endpoint: ENDPOINT, keys: CHAVES } })).status()).toBe(401);
+  await shot(familia, "28-familia-ajustes");
 });
 
 test("remover o celular desliga o link na hora", async () => {

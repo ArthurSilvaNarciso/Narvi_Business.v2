@@ -39,3 +39,12 @@ export function endpointPermitido(url: string) {
     return false;
   }
 }
+
+/** Remédios cuja hora chegou (até 60 min atrás) e que ainda não foram lembrados nem confirmados hoje. */
+export function remediosParaLembrar<R extends { nome: string; horario: string }>(remedios: R[], tomadas: { nome: string; horario: string }[], agoraMin: number, janelaMin = 60): R[] {
+  return remedios.filter((r) => {
+    const m = minutos(r.horario);
+    if (agoraMin < m || agoraMin - m > janelaMin) return false;
+    return !tomadas.some((t) => t.nome === r.nome && t.horario === r.horario);
+  });
+}

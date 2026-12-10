@@ -4,13 +4,16 @@ import { Group, LargeTitle, Row, SectionLabel } from "@/components/ui";
 import { sair } from "@/app/(auth)/actions";
 import { exigirSessao } from "@/lib/auth/session";
 import { fmtHora } from "@/lib/datas";
+import { vapid } from "@/lib/push/enviar";
 import { PLANOS } from "@/lib/types";
+import { AlertasNesteCelular } from "./alertas";
 
 export const metadata = { title: "Ajustes" };
 
 export default async function Ajustes() {
   const { store, usuario } = await exigirSessao();
   const [perfil, idoso, remedios, contatos, assinatura, aparelhos] = await Promise.all([store.perfil(), store.idoso(), store.remedios(), store.contatos(), store.assinatura(), store.aparelhos()]);
+  const chave = (await vapid()).publicKey;
   const ativos = aparelhos.filter((a) => a.push).length;
   return (
     <div className="enter">
@@ -38,6 +41,9 @@ export default async function Ajustes() {
       <Group>
         <Row href="/app/ajustes/contatos" icon={<Users className="size-[18px]" />} title="Quem recebe os avisos" detail={contatos.map((c) => c.nome).join(", ") || "Nenhum contato"} />
         <Row href="/app/ajustes/privacidade" icon={<Bell className="size-[18px]" />} title="Resumos no WhatsApp" />
+      </Group>
+      <Group className="mt-3">
+        <AlertasNesteCelular chavePublica={chave} />
       </Group>
 
       <SectionLabel>Conta</SectionLabel>

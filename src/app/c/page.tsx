@@ -3,9 +3,11 @@ import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { aparelhoAtual } from "@/lib/auth/aparelho";
 import { nomeCurto } from "@/lib/clara/engine";
-import { fmtHora, saudacao } from "@/lib/datas";
+import { diaBR, fmtHora, minutosAgoraBR, saudacao } from "@/lib/datas";
+import { minutos } from "@/lib/push/agenda";
 import { vapid } from "@/lib/push/enviar";
 import { AtivarLigacoes } from "./ativar";
+import { BotaoAjuda, RemediosHoje } from "./cuidado";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +32,15 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
     );
   }
 
-  const [idoso, chave] = await Promise.all([a.store.idoso(), vapid().then((v) => v.publicKey)]);
+  const agora = new Date();
+  const [idoso, chave, remedios, tomadas, contatos] = await Promise.all([a.store.idoso(), vapid().then((v) => v.publicKey), a.store.remedios(), a.store.tomadas(diaBR(agora)), a.store.contatos()]);
   const nome = idoso ? nomeCurto(idoso) : "";
+  const agoraMin = minutosAgoraBR(agora);
+  const itens = remedios.map((r) => {
+    const t = tomadas.find((x) => x.nome === r.nome && x.horario === r.horario);
+    const chegou = agoraMin >= minutos(r.horario) - 60; // pode confirmar a partir de 1 h antes
+    return { nome: r.nome, horario: r.horario, rotulo: `às ${fmtHora(r.horario)}`, status: t?.status ?? ("pendente" as const), chegou };
+  });
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-6 pt-10 pb-8 safe-t safe-b">
@@ -49,10 +58,13 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
 
       <AtivarLigacoes chavePublica={chave} />
 
-      <div className="mt-auto flex flex-col gap-4 pt-8">
+      <RemediosHoje itens={itens} />
+
+      <div className="mt-auto flex flex-col gap-4 pt-10">
         <Link href="/c/chamada" className="flex h-[68px] items-center justify-center gap-3 rounded-full bg-brand text-[21px] font-semibold text-brand-ink active:scale-[0.98]">
           <Phone className="size-7" /> Falar com a Clara agora
         </Link>
+        <BotaoAjuda familia={contatos[0]?.nome ?? "sua família"} />
         <p className="text-center text-[16px] text-label-2">Em emergência, ligue <b className="text-label">192</b>.</p>
       </div>
     </main>

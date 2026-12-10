@@ -2,7 +2,7 @@ import "server-only";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { idAleatorio } from "@/lib/security/crypto";
-import type { Aparelho, Assinatura, Chamada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Chamada, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 import type { AdminStore, Store } from "./types";
 
 /**
@@ -22,6 +22,8 @@ interface Conta {
   auditoria: { acao: string; detalhe: Record<string, unknown>; criado_em: string }[];
   aparelhos?: (Aparelho & { token_hash: string })[];
   chamadas?: Chamada[];
+  tomadas?: Tomada[];
+  familiaPush?: { id: string; push: PushSub }[];
 }
 interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string> }
 
@@ -107,6 +109,14 @@ export function demoStore(uid: string): Store {
     },
     async removerAparelho(id) { const c = conta(); c.aparelhos = (c.aparelhos ?? []).filter((a) => a.id !== id); gravar(); },
     async chamada(dia) { return (conta().chamadas ?? []).find((c) => c.dia === dia) ?? null; },
+    async tomadas(dia) { return (conta().tomadas ?? []).filter((t) => t.dia === dia).sort((a, b) => a.horario.localeCompare(b.horario)); },
+    async pushesFamilia() { return conta().familiaPush ?? []; },
+    async salvarPushFamilia(push) {
+      const c = conta();
+      c.familiaPush = [...(c.familiaPush ?? []).filter((x) => x.push.endpoint !== push.endpoint), { id: crypto.randomUUID(), push }];
+      gravar();
+    },
+    async removerPushFamilia(endpoint) { const c = conta(); c.familiaPush = (c.familiaPush ?? []).filter((x) => x.push.endpoint !== endpoint); gravar(); },
   };
 }
 
@@ -146,6 +156,13 @@ export const demoAdmin: AdminStore = {
     const c = carregar().contas[ownerId];
     if (!c) return;
     c.chamadas = [...(c.chamadas ?? []).filter((x) => x.dia !== ch.dia), ch].slice(-60);
+    gravar();
+  },
+  async salvarTomada(ownerId, t) {
+    const c = carregar().contas[ownerId];
+    if (!c) return;
+    const outras = (c.tomadas ?? []).filter((x) => !(x.dia === t.dia && x.horario === t.horario && x.nome === t.nome));
+    c.tomadas = [...outras, { ...t, atualizado_em: new Date().toISOString() }].slice(-500);
     gravar();
   },
   async config(chave) { return carregar().config?.[chave] ?? null; },
