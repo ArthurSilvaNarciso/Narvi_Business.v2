@@ -26,7 +26,7 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
         <LogoMark size={64} />
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Clara · Tododia</h1>
         {erro && ERROS[erro] && <p role="alert" className="rounded-[16px] bg-warn-soft px-4 py-3 text-[18px] text-warn">{ERROS[erro]}</p>}
-        <p className="text-[19px] leading-relaxed text-label-2">Para a Clara ligar para este celular, abra aqui o link que a sua família mandou pelo WhatsApp.</p>
+        <p className="text-[19px] leading-relaxed text-label-2">Abra aqui o link que a sua família mandou.</p>
         <Link href="/" className="text-[15px] text-label-3 underline">Conhecer o Tododia</Link>
       </main>
     );
@@ -53,7 +53,7 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
         {saudacao()}{nome ? `, ${nome}` : ""}!
       </h1>
       <p className="mt-3 text-[21px] leading-snug text-label-2">
-        A Clara liga para você todo dia{idoso ? <> às <b className="text-label">{fmtHora(idoso.horario)}</b></> : ""} para conversar um pouquinho.
+        A Clara liga todo dia{idoso ? <> às <b className="text-label">{fmtHora(idoso.horario)}</b></> : ""}.
       </p>
 
       <AtivarLigacoes chavePublica={chave} />
@@ -65,7 +65,7 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
           <Phone className="size-7" /> Falar com a Clara agora
         </Link>
         <BotaoAjuda familia={contatos[0]?.nome ?? "sua família"} />
-        <p className="text-center text-[16px] text-label-2">Em emergência, ligue <b className="text-label">192</b>.</p>
+        <p className="text-center text-[16px] text-label-2">Emergência: <b className="text-label">192</b></p>
       </div>
     </main>
   );

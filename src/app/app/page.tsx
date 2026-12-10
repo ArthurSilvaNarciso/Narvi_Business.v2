@@ -80,7 +80,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
       {!celularAtivo && (
         <Link href="/app/ajustes/aparelho" className="mx-4 mt-3 block active:opacity-80">
           <Notice tone="neutral" icon={<BellRing className="size-5" />} title={`Ative a ligação no celular de ${nome}`}>
-            Sem custo de telefone: no horário marcado, o celular toca e a Clara conversa. Leva 1 minuto.
+            Grátis. Leva 1 minuto.
           </Notice>
         </Link>
       )}
@@ -129,9 +129,13 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
             return (
               <li key={d.toISOString()} className="flex flex-col items-center gap-1.5">
                 <span className="text-[12px] font-medium text-label-3">{diaSemanaCurto(d)}</span>
-                <span className={`num grid size-9 place-items-center rounded-full text-[14px] font-semibold ${cor}`} title={l ? NIVEL[l.nivel].t : "Sem ligação"}>
-                  {diaDoMes(d)}
-                </span>
+                {l ? (
+                  <Link href={`/app/ligacoes/${l.id}`} aria-label={`${rotuloDia(d)}: ${l.status === "nao_atendeu" ? "não atendeu" : NIVEL[l.nivel].t}`} className={`toque num grid size-9 place-items-center rounded-full text-[14px] font-semibold ${cor}`}>
+                    {diaDoMes(d)}
+                  </Link>
+                ) : (
+                  <span className={`num grid size-9 place-items-center rounded-full text-[14px] font-semibold ${cor}`} title="Sem ligação">{diaDoMes(d)}</span>
+                )}
               </li>
             );
           })}

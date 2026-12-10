@@ -1,4 +1,4 @@
-import { BellRing, Smartphone, Trash2 } from "lucide-react";
+import { BellRing, Link2, Smartphone, Trash2 } from "lucide-react";
 import { Group, NavBar, Row, SectionLabel } from "@/components/ui";
 import { removerAparelho } from "@/app/app/actions";
 import { exigirSessao } from "@/lib/auth/session";
@@ -17,20 +17,24 @@ export default async function Page() {
     <>
       <NavBar back="/app/ajustes" title="Ligação no celular" />
       <div className="enter pb-8">
-        <div className="px-5 pt-2 pb-1">
-          <p className="text-[15px] leading-relaxed text-label-2">
-            A Clara liga pelo app, <b className="text-label">sem custo de telefone</b>. No horário marcado{idoso ? ` (${fmtHora(idoso.horario)})` : ""}, o celular de {nome} toca como uma chamada. Se não atender, ela tenta mais 2 vezes, a cada 15 minutos, e depois avisa vocês no WhatsApp.
-          </p>
+        <div className="mx-4 mt-2 grid grid-cols-3 gap-2 text-center">
+          {[
+            { Icon: Link2, t: "Mande o link" },
+            { Icon: Smartphone, t: `${nome} abre` },
+            { Icon: BellRing, t: "Toca em Permitir" },
+          ].map(({ Icon, t }, i) => (
+            <div key={t} className="rounded-[18px] bg-surface px-2 py-4 shadow-[var(--shadow)]">
+              <span className="relative mx-auto grid size-11 place-items-center rounded-full bg-brand-soft text-brand-ink-soft">
+                <Icon className="size-5" />
+                <b className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand text-[11px] text-brand-ink">{i + 1}</b>
+              </span>
+              <p className="mt-2 text-[13.5px] leading-tight font-semibold">{t}</p>
+            </div>
+          ))}
         </div>
-
-        <SectionLabel>Como ativar</SectionLabel>
-        <Group>
-          <ol className="flex flex-col gap-3 px-4 py-4 text-[15px] leading-snug">
-            <li><b>1.</b> Crie o link abaixo e mande para o celular de {nome} (pelo WhatsApp, por exemplo).</li>
-            <li><b>2.</b> No celular de {nome}, abra o link e toque em <b>Ativar as ligações</b> → <b>Permitir</b>.</li>
-            <li><b>3.</b> No iPhone, antes, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra pelo ícone.</li>
-          </ol>
-        </Group>
+        <p className="px-5 pt-3 text-[14px] text-label-2">
+          {idoso ? `Às ${fmtHora(idoso.horario)}` : "Na hora marcada"} o celular toca. Sem resposta, mais 2 tentativas e aviso a vocês.
+        </p>
 
         <SectionLabel>Novo link</SectionLabel>
         <NovoAparelho sugestao={`Celular de ${nome}`.slice(0, 40)} />
@@ -61,7 +65,7 @@ export default async function Page() {
             <TocarAgora />
           </>
         )}
-        <p className="px-5 pt-4 text-[13px] text-label-3">Remover um celular desliga o link na hora. O link dá acesso só à conversa com a Clara, nunca aos seus ajustes.</p>
+        <p className="px-5 pt-4 text-[13px] text-label-3">O link abre só a conversa com a Clara. Remover desliga na hora.</p>
       </div>
     </>
   );

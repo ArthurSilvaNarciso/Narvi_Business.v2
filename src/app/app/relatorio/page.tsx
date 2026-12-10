@@ -1,4 +1,5 @@
 import { BarChart3, FileText } from "lucide-react";
+import Link from "next/link";
 import { ButtonLink, Card, Empty, LargeTitle, SectionLabel } from "@/components/ui";
 import { exigirSessao } from "@/lib/auth/session";
 import { diaBR, diaDoMes } from "@/lib/datas";
@@ -60,7 +61,15 @@ export default async function Relatorio() {
               {dias.map((d) => {
                 const l = porDia.get(diaBR(d));
                 const c = !l ? "bg-surface-2 text-label-3" : l.nivel === "ok" ? "bg-brand text-brand-ink" : l.nivel === "warn" ? "bg-warn text-white" : "bg-danger text-white";
-                return <li key={d.toISOString()} className={`num grid aspect-square place-items-center rounded-[8px] text-[11px] font-semibold ${c}`}>{diaDoMes(d)}</li>;
+                return (
+                  <li key={d.toISOString()}>
+                    {l ? (
+                      <Link href={`/app/ligacoes/${l.id}`} className={`toque num grid aspect-square place-items-center rounded-[8px] text-[11px] font-semibold ${c}`}>{diaDoMes(d)}</Link>
+                    ) : (
+                      <span className={`num grid aspect-square place-items-center rounded-[8px] text-[11px] font-semibold ${c}`}>{diaDoMes(d)}</span>
+                    )}
+                  </li>
+                );
               })}
             </ol>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-label-2">

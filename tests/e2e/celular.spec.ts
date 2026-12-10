@@ -141,10 +141,10 @@ test("idoso confirma o remédio e a família vê", async () => {
 test("botão Preciso de ajuda avisa a família na hora", async () => {
   await idoso.goto("/c");
   await idoso.getByRole("button", { name: "Preciso de ajuda" }).click();
-  await expect(idoso.getByText("Avisar Carlos agora que você precisa de ajuda?")).toBeVisible();
+  await expect(idoso.getByText("Avisar Carlos agora?")).toBeVisible();
   await shot(idoso, "25-idoso-ajuda-confirmar");
   await idoso.getByRole("button", { name: "Sim, avisar" }).click();
-  await expect(idoso.getByText("Avisamos Carlos. Fique perto do celular.")).toBeVisible();
+  await expect(idoso.getByText("Avisamos Carlos.")).toBeVisible();
   await expect(idoso.getByRole("link", { name: "Ligar 192" })).toHaveAttribute("href", "tel:192");
   await shot(idoso, "26-idoso-ajuda-enviada");
 
@@ -172,7 +172,7 @@ test("remover o celular desliga o link na hora", async () => {
   await familia.getByRole("button", { name: /^Remover / }).click();
   await expect(familia.getByText("Nenhum celular ainda.")).toBeVisible();
   await idoso.goto("/c");
-  await expect(idoso.getByText("abra aqui o link")).toBeVisible();
+  await expect(idoso.getByText("Abra aqui o link")).toBeVisible();
   expect((await idoso.request.post("/api/aparelho/push", { data: { endpoint: ENDPOINT, keys: CHAVES } })).status()).toBe(401);
   await idoso.goto(new URL(link).pathname);
   await expect(idoso).toHaveURL(/\/c\?erro=link/);

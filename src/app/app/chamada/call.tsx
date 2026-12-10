@@ -89,6 +89,7 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
   const [ouvindo, setOuvindo] = useState(false);
   const [parcial, setParcial] = useState("");
   const [pensando, setPensando] = useState(false);
+  const [voz, setVoz] = useState<"clara" | "idoso" | null>(null);
   const [aviso, setAviso] = useState("");
   const [res, setRes] = useState<{ ligacao: Ligacao; envios: { nome: string; status: string }[] } | null>(null);
   const t0 = useRef(0);
@@ -151,7 +152,9 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
       if (!vivo.current) return;
       setPensando(false);
       add({ quem: "clara", texto: j.texto });
+      setVoz("clara");
       await falar(j.texto, "clara", somRef.current);
+      setVoz(null);
       if (j.fim) await encerrar(true);
       else if (real && vivo.current) ouvirDepois.current?.();
     } catch (e) {
@@ -173,7 +176,9 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
       if (!vivo.current) return;
       if (f.quem === "clara") { setPensando(true); await new Promise((r) => setTimeout(r, 500)); setPensando(false); }
       add(f);
+      setVoz(f.quem);
       await falar(f.texto, f.quem, somRef.current);
+      setVoz(null);
     }
     if (vivo.current) setFase("fim");
   }
@@ -219,10 +224,15 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
       <div className="safe-t" />
       {/* Cabeçalho da chamada */}
       <div className={clsx("flex flex-col items-center px-6 text-center transition-all", fase === "tocando" ? "pt-20" : "pt-8")}>
-        <div className={clsx("relative grid place-items-center rounded-full bg-gradient-to-b from-[#3ad79a] to-[#0a7f55] font-semibold shadow-[0_10px_40px_-10px_rgba(47,208,143,.6)] transition-all", fase === "tocando" ? "ring-pulse size-28 text-[44px]" : "size-16 text-[26px]")}>
+        <div className={clsx("relative grid place-items-center rounded-full bg-gradient-to-b from-[#3ad79a] to-[#0a7f55] font-semibold shadow-[0_10px_40px_-10px_rgba(47,208,143,.6)] transition-all", fase === "tocando" ? "ring-pulse size-28 text-[44px]" : "size-16 text-[26px]", fase === "conversa" && voz === "clara" && "halo")}>
           C
         </div>
         <h1 className={clsx("mt-4 font-light tracking-[-0.01em] transition-all", fase === "tocando" ? "text-[38px]" : "text-[26px]")}>Clara</h1>
+        {fase === "conversa" && (
+          <span className={clsx("barras mt-2 text-[#3ad79a]", (voz || ouvindo) && "on", !voz && !ouvindo && "opacity-30")} aria-hidden>
+            <i /><i /><i /><i /><i />
+          </span>
+        )}
         <p className="num mt-1 text-[15px] text-white/60">
           {fase === "tocando" ? (exemplo ? "Ligação de exemplo" : real ? "está ligando…" : "Tododia · chamada de voz") : fase === "conversa" ? fmt(seg) : fase === "encerrando" ? "Encerrando…" : "Chamada encerrada"}
         </p>

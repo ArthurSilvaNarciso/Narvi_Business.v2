@@ -22,6 +22,7 @@ export function RemediosHoje({ itens }: { itens: Item[] }) {
       const r = await fetch("/api/aparelho/tomei", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ horario: i.horario, nome: i.nome, status: "tomou" }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? "Não deu certo. Tente de novo.");
       setFeitos((f) => ({ ...f, [k]: true }));
+      navigator.vibrate?.(40);
       router.refresh();
     } catch (e) {
       setErro((e as Error).message);
@@ -39,8 +40,8 @@ export function RemediosHoje({ itens }: { itens: Item[] }) {
           const k = i.horario + i.nome;
           const ok = i.status === "tomou" || feitos[k];
           return (
-            <li key={k} className={clsx("flex items-center gap-4 rounded-[22px] p-4 shadow-[var(--shadow)]", ok ? "bg-brand-soft" : "bg-surface")}>
-              <span className={clsx("grid size-12 shrink-0 place-items-center rounded-full", ok ? "bg-brand text-brand-ink" : "bg-surface-2 text-label-2")}>
+            <li key={k} className={clsx("flex items-center gap-4 rounded-[22px] p-4 shadow-[var(--shadow)] transition-colors duration-300", ok ? "bg-brand-soft" : "bg-surface")}>
+              <span className={clsx("grid size-12 shrink-0 place-items-center rounded-full", ok ? "bg-brand text-brand-ink" : "bg-surface-2 text-label-2", feitos[k] && "pop")}>
                 {ok ? <Check className="size-7" /> : <Pill className="size-6" />}
               </span>
               <div className="min-w-0 flex-1">
@@ -48,7 +49,7 @@ export function RemediosHoje({ itens }: { itens: Item[] }) {
                 <p className="mt-0.5 text-[17px] text-label-2">{ok ? "Tomado" : i.rotulo}</p>
               </div>
               {!ok && i.chegou && (
-                <button onClick={() => tomei(i)} disabled={enviando === k} className="h-14 shrink-0 rounded-full bg-label px-5 text-[18px] font-semibold text-bg active:scale-[0.98] disabled:opacity-60">
+                <button onClick={() => tomei(i)} disabled={enviando === k} className="toque h-14 shrink-0 rounded-full bg-label px-5 text-[18px] font-semibold text-bg disabled:opacity-60">
                   {enviando === k ? "…" : "Já tomei"}
                 </button>
               )}
@@ -75,7 +76,7 @@ export function BotaoAjuda({ familia }: { familia: string }) {
       const r = await fetch("/api/aparelho/ajuda", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
       const j = await r.json().catch(() => ({}));
       if (!r.ok && r.status !== 429) throw new Error(j.erro ?? "Não foi possível avisar.");
-      setMsg(r.status === 429 ? j.erro : `Avisamos ${j.familia ?? familia}. Fique perto do celular.`);
+      setMsg(r.status === 429 ? j.erro : `Avisamos ${j.familia ?? familia}.`);
       setFase("feito");
     } catch (e) {
       setMsg((e as Error).message);
@@ -87,7 +88,7 @@ export function BotaoAjuda({ familia }: { familia: string }) {
     return (
       <div ref={caixa} role="alert" className={clsx("rounded-[24px] p-5", fase === "feito" ? "bg-brand-soft" : "bg-danger-soft")}>
         <p className="text-[21px] leading-snug font-semibold">{msg}</p>
-        <p className="mt-2 text-[18px] text-label-2">Se for grave, ligue agora para o SAMU:</p>
+
         <a href="tel:192" className="mt-3 flex h-[64px] items-center justify-center rounded-full bg-danger text-[24px] font-bold text-white">Ligar 192</a>
       </div>
     );
@@ -95,7 +96,7 @@ export function BotaoAjuda({ familia }: { familia: string }) {
   if (fase === "confirmar" || fase === "enviando")
     return (
       <div ref={caixa} className="rounded-[24px] bg-danger-soft p-5">
-        <p className="text-[21px] leading-snug font-semibold">Avisar {familia} agora que você precisa de ajuda?</p>
+        <p className="text-[21px] leading-snug font-semibold">Avisar {familia} agora?</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button onClick={() => setFase("inicio")} disabled={fase === "enviando"} className="h-[60px] rounded-full bg-surface text-[19px] font-semibold">Cancelar</button>
           <button onClick={pedir} disabled={fase === "enviando"} className="h-[60px] rounded-full bg-danger text-[19px] font-semibold text-white disabled:opacity-60">{fase === "enviando" ? "Avisando…" : "Sim, avisar"}</button>
