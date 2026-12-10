@@ -6,6 +6,7 @@ import { diaBR, diaDoMes, diaSemanaLongo, fmtHora, mesNome, minutosAgoraBR, saud
 import { Clara } from "@/components/Clara";
 import { minutos } from "@/lib/push/agenda";
 import { vapid } from "@/lib/push/enviar";
+import { AceiteIdoso } from "./aceite";
 import { AtivarLigacoes } from "./ativar";
 import { BotaoAjuda, RemediosHoje } from "./cuidado";
 
@@ -57,14 +58,19 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      <AtivarLigacoes chavePublica={chave} />
-
-      <RemediosHoje itens={itens} />
+      {a.aceite ? (
+        <>
+          <AtivarLigacoes chavePublica={chave} />
+          <RemediosHoje itens={itens} />
+        </>
+      ) : (
+        <AceiteIdoso familia={contatos[0]?.nome ?? "sua família"} />
+      )}
 
       <div className="mt-auto flex flex-col gap-4 pt-10">
-        <Link href="/c/chamada" className="flex h-[68px] items-center justify-center gap-3 rounded-full bg-brand text-[21px] font-semibold text-brand-ink active:scale-[0.98]">
+        {a.aceite && <Link href="/c/chamada" className="flex h-[68px] items-center justify-center gap-3 rounded-full bg-brand text-[21px] font-semibold text-brand-ink active:scale-[0.98]">
           <Phone className="size-7" /> Falar com a Clara agora
-        </Link>
+        </Link>}
         <BotaoAjuda familia={contatos[0]?.nome ?? "sua família"} />
         <p className="text-center text-[16px] text-label-2">Emergência: <b className="text-label">192</b></p>
       </div>

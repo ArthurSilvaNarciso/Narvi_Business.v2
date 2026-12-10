@@ -6,7 +6,7 @@ import { SubmitButton, useAcao } from "@/components/client";
 import { Field, FormMessage } from "@/components/ui";
 import type { Contato, Idoso, Plano, Remedio } from "@/lib/types";
 import { PLANOS } from "@/lib/types";
-import { assinar, definirWhatsApp, excluirConta, salvarContatos, salvarIdoso, salvarRemedios, type Estado } from "./actions";
+import { assinar, cancelarAssinatura, definirWhatsApp, excluirConta, salvarContatos, salvarIdoso, salvarRemedios, type Estado, type EstadoCancelamento } from "./actions";
 
 const inputCls = "h-12 w-full rounded-[14px] border border-sep bg-surface px-4 text-[16px] outline-none focus:border-brand focus:ring-4 focus:ring-brand/15";
 const telFmt = (t: string) => (t.startsWith("55") && t.length >= 12 ? `(${t.slice(2, 4)}) ${t.slice(4, t.length - 4)}-${t.slice(-4)}` : t);
@@ -171,6 +171,46 @@ export function ExcluirForm() {
       <FormMessage estado={estado} />
       <Field label='Para confirmar, digite EXCLUIR' name="confirma" autoComplete="off" autoCapitalize="characters" />
       <SubmitButton pending={pending} variant="danger">Excluir minha conta e todos os dados</SubmitButton>
+    </form>
+  );
+}
+
+/** Cancelar pelo mesmo canal em que contratou (Decreto 7.962/2013, art. 5º, §1º). */
+export function CancelarForm({ jaCancelada = false }: { jaCancelada?: boolean }) {
+  const { estado, onSubmit, pending } = useAcao<EstadoCancelamento>(cancelarAssinatura);
+  const [aberto, setAberto] = useState(false);
+  if (estado?.protocolo)
+    return (
+      <div role="status" className="rounded-[22px] bg-surface p-5">
+        <p className="font-display text-[24px] leading-tight font-[760]">Pronto, cancelado.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-label-2">{estado.ok}</p>
+        <p className="mt-3 rounded-[14px] bg-surface-2 px-4 py-3 text-[14px]">
+          Protocolo <b className="num font-semibold">{estado.protocolo}</b>
+        </p>
+      </div>
+    );
+  if (jaCancelada) return <p className="px-1 text-[14px] text-label-2">Assinatura cancelada. Para voltar, é só escolher um plano acima.</p>;
+  if (!aberto)
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="toque h-12 w-full rounded-full text-[15px] font-semibold text-danger ring-1 ring-sep">
+        Cancelar assinatura
+      </button>
+    );
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-[22px] bg-surface p-5">
+      <p className="font-display text-[22px] leading-tight font-[760]">Cancelar assinatura</p>
+      <p className="text-[14.5px] leading-relaxed text-label-2">Sem multa e sem ligar para ninguém. Se fizer menos de 7 dias que você pagou, devolvemos 100%.</p>
+      <label className="block">
+        <span className="mb-1.5 block text-[14px] font-medium text-label-2">Quer contar o motivo? (opcional)</span>
+        <textarea name="motivo" maxLength={500} rows={2} className={inputCls + " h-auto py-3"} />
+      </label>
+      <label className="flex items-start gap-3 text-[14.5px]">
+        <input type="checkbox" name="confirmo" className="mt-0.5 size-5 shrink-0 accent-[var(--danger)]" />
+        <span>Entendo que a Clara vai parar de ligar quando o período pago acabar.</span>
+      </label>
+      <FormMessage estado={estado} />
+      <SubmitButton variant="danger" pending={pending}>Confirmar cancelamento</SubmitButton>
+      <button type="button" onClick={() => setAberto(false)} className="h-10 text-[15px] font-semibold text-label-2">Voltar</button>
     </form>
   );
 }

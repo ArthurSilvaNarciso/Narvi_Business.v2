@@ -10,8 +10,8 @@ import { env, isDemo } from "@/lib/env";
 import { tocarFamilia, toqueDaClara } from "@/lib/push/enviar";
 import { limitar } from "@/lib/security/ratelimit";
 import { novoToken, sha256Hex } from "@/lib/security/crypto";
-import { criarAssinatura } from "@/lib/integrations/mercadopago";
-import { VERSAO_DADOS_SAUDE } from "@/lib/lgpd";
+import { cancelarAssinaturaMP, criarAssinatura } from "@/lib/integrations/mercadopago";
+import { VERSAO_DADOS_SAUDE, VERSAO_PRIVACIDADE, VERSAO_TERMOS } from "@/lib/lgpd";
 import { supabaseUsuario } from "@/lib/supabase/server";
 import { contatosSchema, idosoSchema, planoSchema, remediosSchema } from "@/lib/validation";
 
@@ -142,4 +142,71 @@ export async function tocarAgora(): Promise<EstadoAparelho> {
   const n = await tocarFamilia(aparelhos, toqueDaClara(nomeCurto(idoso)));
   await s.store.auditar("aparelho_teste", { recebidos: n });
   return n ? { ok: `Tocou em ${n} celular${n > 1 ? "es" : ""}.` } : { erro: "Não conseguimos tocar. Abra o link de novo no celular e ative as ligações." };
+}
+
+// ── Cancelamento e direito de arrependimento (CDC art. 49; Decreto 7.962/2013, art. 5º) ──
+export type EstadoCancelamento = { erro?: string; ok?: string; protocolo?: string; arrependimento?: boolean } | undefined;
+
+export async function cancelarAssinatura(_: EstadoCancelamento, fd: FormData): Promise<EstadoCancelamento> {
+  const s = await exigirSessao();
+  if (fd.get("confirmo") !== "on") return { erro: "Marque a caixa para confirmar o cancelamento." };
+  const motivo = String(fd.get("motivo") ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 500);
+  const a = await s.store.assinatura();
+  if (!a || a.status === "cancelada") return { erro: "Seu plano já está cancelado." };
+  // 7 dias contados a partir da contratação paga
+  const arrependimento = a.status === "ativa" && Date.now() - Date.parse(a.atualizado_em) <= 7 * 864e5;
+  if (a.mp_preapproval_id) {
+    try {
+      await cancelarAssinaturaMP(a.mp_preapproval_id);
+    } catch {
+      return { erro: "Não conseguimos falar com o Mercado Pago agora. Tente de novo em instantes ou use a Central de ajuda." };
+    }
+  }
+  await admin.definirAssinatura(s.usuario.id, { status: "cancelada" });
+  const at = await admin.criarAtendimento(s.usuario.id, {
+    tipo: arrependimento ? "arrependimento" : "cancelamento",
+    mensagem: (arrependimento ? "Arrependimento em até 7 dias: devolver o valor integral. " : "Cancelamento pelo app. ") + (motivo ? `Motivo: ${motivo}` : ""),
+    email: s.usuario.email,
+  });
+  await s.store.auditar(arrependimento ? "arrependimento" : "assinatura_cancelada", { protocolo: at.protocolo });
+  revalidatePath("/app", "layout");
+  return {
+    ok: arrependimento
+      ? "Assinatura cancelada. Como você está dentro dos 7 dias, devolvemos 100% do valor pago no mesmo meio de pagamento."
+      : "Assinatura cancelada. Não haverá novas cobranças. As ligações param no fim do período já pago.",
+    protocolo: at.protocolo,
+    arrependimento,
+  };
+}
+
+// ── Novo aceite quando os Termos ou a Política mudam ──
+export async function aceitarNovosTermos() {
+  const s = await exigirSessao();
+  const ip = await ipHash();
+  await s.store.registrarConsentimento({ tipo: "termos", versao: VERSAO_TERMOS, aceito: true }, ip);
+  await s.store.registrarConsentimento({ tipo: "privacidade", versao: VERSAO_PRIVACIDADE, aceito: true }, ip);
+  await s.store.auditar("termos_atualizados_aceitos", { versao: VERSAO_TERMOS });
+  revalidatePath("/app", "layout");
+}
+
+// ── Família que acompanha pelo link (irmãos, netos) ──
+export async function criarFamiliarLink(_: EstadoAparelho, fd: FormData): Promise<EstadoAparelho> {
+  const s = await exigirSessao();
+  const nome = z.string().trim().min(1, "Diga quem vai acompanhar.").max(40).safeParse(String(fd.get("nome") ?? "").replace(/[\u0000-\u001f]/g, ""));
+  if (!nome.success) return { erro: msg(nome.error) };
+  if (!limitar("familiar:" + s.usuario.id, 10, 60 * 60 * 1000).ok) return { erro: "Muitos links criados. Tente mais tarde." };
+  if ((await s.store.familiares()).length >= 8) return { erro: "Limite de 8 familiares. Remova um antes." };
+  const token = novoToken();
+  await s.store.criarFamiliar(nome.data, sha256Hex(token));
+  await s.store.auditar("familiar_convidado");
+  revalidatePath("/app/ajustes/familia");
+  return { ok: "Link criado.", link: `${env.appUrl}/f/ativar/${token}` };
+}
+
+export async function removerFamiliarLink(id: string) {
+  const s = await exigirSessao();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await s.store.removerFamiliar(id);
+  await s.store.auditar("familiar_removido");
+  revalidatePath("/app/ajustes/familia");
 }

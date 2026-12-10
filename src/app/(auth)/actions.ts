@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { env, isDemo } from "@/lib/env";
-import { COOKIE_DEMO, gravarSessaoDemo, ipCliente, ipHash, sessao } from "@/lib/auth/session";
+import { admin, COOKIE_DEMO, gravarSessaoDemo, ipCliente, ipHash, sessao } from "@/lib/auth/session";
 import { VERSAO_PRIVACIDADE, VERSAO_TERMOS } from "@/lib/lgpd";
 import { confereSenha, hashSenha } from "@/lib/security/crypto";
 import { limitar } from "@/lib/security/ratelimit";
@@ -44,6 +44,7 @@ export async function cadastrar(_: Estado, fd: FormData): Promise<Estado> {
     await s.store.registrarConsentimento({ tipo: "termos", versao: VERSAO_TERMOS, aceito: true }, ip);
     await s.store.registrarConsentimento({ tipo: "privacidade", versao: VERSAO_PRIVACIDADE, aceito: true }, ip);
     await s.store.auditar("conta_criada");
+    await admin.registrarAcesso("cadastro", s.usuario.id, await ipCliente());
   }
   redirect("/app/boas-vindas");
 }
@@ -68,6 +69,8 @@ export async function entrar(_: Estado, fd: FormData): Promise<Estado> {
   }
   const s = await sessao();
   await s?.store.auditar("login");
+  // Marco Civil da Internet, art. 15: registro de acesso guardado por 6 meses
+  await admin.registrarAcesso("login", s?.usuario.id ?? null, ip);
   redirect("/app");
 }
 

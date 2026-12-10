@@ -30,6 +30,7 @@ beforeAll(async () => {
   await admin.query(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0002_chamadas.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0004_cuidado.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0005_regras.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -157,10 +158,42 @@ describe("remédios e alertas da família", () => {
   });
 });
 
+describe("regras e leis", () => {
+  it("registros de acesso (Marco Civil) ficam invisíveis para usuários", async () => {
+    await admin.query(`insert into registros_acesso (owner_id,evento,ip) values ($1,'login','200.1.2.3')`, [A]);
+    await expect(como(A, (c) => c.query("select * from registros_acesso"))).rejects.toThrow(/permission denied/);
+    await expect(como(A, (c) => c.query(`insert into registros_acesso (owner_id,evento,ip) values ($1,'x','1')`, [A]))).rejects.toThrow(/permission denied/);
+  });
+  it("atendimento: dono lê o seu, não cria nem responde direto pelo banco", async () => {
+    await admin.query(`insert into atendimentos (owner_id,protocolo,tipo,mensagem) values ($1,'TD-20261210-ABCDE','duvida','oi')`, [A]);
+    const r = (await como(A, (c) => c.query("select protocolo from atendimentos"))) as { rows: { protocolo: string }[] };
+    expect(r.rows.map((x) => x.protocolo)).toEqual(["TD-20261210-ABCDE"]);
+    const b = (await como(B, (c) => c.query("select * from atendimentos"))) as { rows: unknown[] };
+    expect(b.rows).toHaveLength(0);
+    await expect(como(A, (c) => c.query(`insert into atendimentos (owner_id,protocolo,tipo,mensagem) values ($1,'TD-20261210-ZZZZZ','duvida','x')`, [A]))).rejects.toThrow(/row-level security/);
+    const up = (await como(A, (c) => c.query(`update atendimentos set status='fechado', resposta='forjada'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+    await expect(admin.query(`insert into atendimentos (owner_id,protocolo,tipo,mensagem) values ($1,'protocolo-ruim','duvida','x')`, [A])).rejects.toThrow(/check constraint/);
+  });
+  it("familiares: cada família só vê os seus e não liga notificação por conta própria", async () => {
+    await admin.query(`insert into familiares (owner_id,nome,token_hash) values ($1,'Ricardo',$2)`, [B, "c".repeat(64)]);
+    const a = (await como(A, (c) => c.query("select * from familiares"))) as { rows: unknown[] };
+    expect(a.rows).toHaveLength(0);
+    await expect(como(A, (c) => c.query(`insert into familiares (owner_id,nome,token_hash,push) values ($1,'x',$2,'{}')`, [A, "d".repeat(64)]))).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update familiares set push='{"endpoint":"https://evil"}'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+  it("aceite da pessoa acompanhada é um tipo de consentimento válido e imutável", async () => {
+    await como(A, (c) => c.query(`insert into consentimentos (owner_id,tipo,versao,aceito) values ($1,'aceite_idoso','2026-12',true)`, [A]));
+    const up = (await como(A, (c) => c.query(`update consentimentos set aceito=false where tipo='aceite_idoso'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+  });
+});
+
 describe("exclusão de conta (LGPD)", () => {
   it("apagar o usuário apaga todos os dados dele", async () => {
     await admin.query("delete from auth.users where id=$1", [B]);
-    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push"]) {
+    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push", "atendimentos", "familiares"]) {
       const col = t === "perfis" ? "id" : "owner_id";
       const r = await admin.query(`select count(*)::int n from ${t} where ${col}=$1`, [B]);
       expect(r.rows[0].n).toBe(0);

@@ -97,3 +97,13 @@ describe("planos", () => {
     expect(diaSemanaBR(new Date("2026-12-13T02:00:00Z"))).toBe(6); // sábado 23h em Brasília, domingo em UTC
   });
 });
+
+import { novoProtocolo } from "@/lib/security/crypto";
+
+describe("protocolo de atendimento", () => {
+  it("tem formato legível e não se repete", () => {
+    const p = novoProtocolo(new Date("2026-12-10T15:00:00Z"));
+    expect(p).toMatch(/^TD-20261210-[A-Z2-9]{5}$/);
+    expect(new Set(Array.from({ length: 200 }, () => novoProtocolo())).size).toBe(200);
+  });
+});

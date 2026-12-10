@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Clara } from "@/components/Clara";
 import { Logo } from "@/components/Logo";
 import { ButtonLink } from "@/components/ui";
+import { empresa } from "@/lib/lgpd";
 import { PLANOS, type Plano } from "@/lib/types";
 
 const PASSOS = [
@@ -55,6 +56,7 @@ function Folhinha() {
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ conta?: string }> }) {
   const excluida = (await searchParams).conta === "excluida";
+  const e = empresa();
   return (
     <div className="bg-bg text-label">
       <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur-xl safe-t">
@@ -165,9 +167,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <footer className="border-t border-sep py-8 safe-b">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-2 px-5 text-[14px] text-label-2">
-          <span>© {new Date().getFullYear()} Tododia · Narvi</span>
+          <span>© {new Date().getFullYear()} Tododia · {e.razao}{e.cnpj ? ` · CNPJ ${e.cnpj}` : ""}</span>
           <Link href="/termos" className="hover:text-label">Termos de Uso</Link>
           <Link href="/privacidade" className="hover:text-label">Privacidade</Link>
+          <Link href="/ajuda" className="hover:text-label">Ajuda</Link>
           <span className="ml-auto">Emergência: 192</span>
         </div>
       </footer>

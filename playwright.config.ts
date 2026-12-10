@@ -20,7 +20,7 @@ export default defineConfig({
     { name: "celular", use: { ...devices["iPhone 13"], browserName: "chromium", launchOptions: exe ? { executablePath: exe } : undefined } },
   ],
   webServer: {
-    command: `CRON_SECRET=e2e-segredo-do-agendador-123 LIMITE_CADASTROS_HORA=100 DEMO_DATA_FILE=/tmp/tododia-e2e.json npx next start -p ${PORTA}`,
+    command: `ADMIN_EMAILS=admin@narvi.test CRON_SECRET=e2e-segredo-do-agendador-123 LIMITE_CADASTROS_HORA=100 DEMO_DATA_FILE=/tmp/tododia-e2e.json npx next start -p ${PORTA}`,
     url: `http://localhost:${PORTA}/api/saude`,
     reuseExistingServer: true,
     timeout: 60_000,

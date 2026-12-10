@@ -1,9 +1,10 @@
 import "server-only";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { idAleatorio } from "@/lib/security/crypto";
-import type { Aparelho, Assinatura, Chamada, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
-import type { AdminStore, Store } from "./types";
+import { idAleatorio, novoProtocolo } from "@/lib/security/crypto";
+import { PLANOS } from "@/lib/types";
+import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { AdminStore, PainelResumo, Store } from "./types";
 
 /**
  * Modo demonstração: dados em memória, gravados em .data/demo.json quando possível.
@@ -24,8 +25,10 @@ interface Conta {
   chamadas?: Chamada[];
   tomadas?: Tomada[];
   familiaPush?: { id: string; push: PushSub }[];
+  atendimentos?: (Atendimento & { email: string | null })[];
+  familiares?: (Familiar & { token_hash: string })[];
 }
-interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string> }
+interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string>; acessos?: { evento: string; owner_id: string | null; ip: string; criado_em: string }[] }
 
 const ARQ = process.env.DEMO_DATA_FILE ?? (process.env.VERCEL ? "/tmp/tododia-demo.json" : path.join(process.cwd(), ".data", "demo.json"));
 const g = globalThis as unknown as { __tododiaDemo?: Db };
@@ -72,7 +75,7 @@ export const demoDb = {
   },
 };
 
-const semToken = (a: Aparelho & { token_hash: string }): Aparelho => ({ id: a.id, nome: a.nome, push: a.push, criado_em: a.criado_em, ativado_em: a.ativado_em, visto_em: a.visto_em });
+const semToken = (a: Aparelho & { token_hash: string }): Aparelho => ({ id: a.id, nome: a.nome, push: a.push, criado_em: a.criado_em, ativado_em: a.ativado_em, visto_em: a.visto_em, aceite_em: a.aceite_em ?? null });
 
 export function demoStore(uid: string): Store {
   const conta = () => {
@@ -118,6 +121,17 @@ export function demoStore(uid: string): Store {
       gravar();
     },
     async removerPushFamilia(endpoint) { const c = conta(); c.familiaPush = (c.familiaPush ?? []).filter((x) => x.push.endpoint !== endpoint); gravar(); },
+    async atendimentos() { return [...(conta().atendimentos ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).map(({ email: _e, ...a }) => a); },
+    async familiares() { return (conta().familiares ?? []).map(({ token_hash: _t, ...f }) => f); },
+    async criarFamiliar(nome, tokenHash) {
+      const c = conta();
+      const f = { id: crypto.randomUUID(), nome, token_hash: tokenHash, push: null, criado_em: agora(), visto_em: null };
+      c.familiares = [...(c.familiares ?? []), f];
+      gravar();
+      const { token_hash: _t, ...pub } = f;
+      return pub;
+    },
+    async removerFamiliar(id) { const c = conta(); c.familiares = (c.familiares ?? []).filter((f) => f.id !== id); gravar(); },
   };
 }
 
@@ -140,7 +154,7 @@ export const demoAdmin: AdminStore = {
   async aparelhoPorToken(tokenHash) {
     for (const [owner_id, c] of Object.entries(carregar().contas)) {
       const a = (c.aparelhos ?? []).find((x) => x.token_hash === tokenHash);
-      if (a) return { id: a.id, owner_id, nome: a.nome };
+      if (a) return { id: a.id, owner_id, nome: a.nome, aceite_em: a.aceite_em ?? null };
     }
     return null;
   },
@@ -151,7 +165,7 @@ export const demoAdmin: AdminStore = {
     }
   },
   async donosComAparelho() {
-    return Object.entries(carregar().contas).filter(([, c]) => (c.aparelhos ?? []).some((a) => a.push)).map(([id]) => id);
+    return Object.entries(carregar().contas).filter(([, c]) => (c.aparelhos ?? []).some((a) => a.push && a.aceite_em)).map(([id]) => id);
   },
   async salvarChamada(ownerId, ch) {
     const c = carregar().contas[ownerId];
@@ -165,6 +179,69 @@ export const demoAdmin: AdminStore = {
     const outras = (c.tomadas ?? []).filter((x) => !(x.dia === t.dia && x.horario === t.horario && x.nome === t.nome));
     c.tomadas = [...outras, { ...t, atualizado_em: new Date().toISOString() }].slice(-500);
     gravar();
+  },
+  async familiarPorToken(tokenHash) {
+    for (const [owner_id, c] of Object.entries(carregar().contas)) {
+      const f = (c.familiares ?? []).find((x) => x.token_hash === tokenHash);
+      if (f) return { id: f.id, owner_id, nome: f.nome };
+    }
+    return null;
+  },
+  async atualizarFamiliar(id, campos) {
+    for (const c of Object.values(carregar().contas)) {
+      const f = (c.familiares ?? []).find((x) => x.id === id);
+      if (f) { Object.assign(f, campos); gravar(); return; }
+    }
+  },
+  async registrarAcesso(evento, ownerId, ip) {
+    const db = carregar();
+    db.acessos = [...(db.acessos ?? []), { evento, owner_id: ownerId, ip, criado_em: new Date().toISOString() }].slice(-2000);
+    gravar();
+  },
+  async criarAtendimento(ownerId, a) {
+    const novo = { id: crypto.randomUUID(), protocolo: novoProtocolo(), tipo: a.tipo, mensagem: a.mensagem, email: a.email ?? null, status: "aberto" as const, resposta: null, criado_em: new Date().toISOString() };
+    const db = carregar();
+    const alvo = ownerId && db.contas[ownerId] ? db.contas[ownerId] : null;
+    if (alvo) alvo.atendimentos = [...(alvo.atendimentos ?? []), novo];
+    else db.config = { ...(db.config ?? {}), ["atendimento:" + novo.id]: JSON.stringify(novo) };
+    gravar();
+    const { email: _e, ...pub } = novo;
+    return pub;
+  },
+  async listarAtendimentos(status) {
+    const db = carregar();
+    const soltos = Object.entries(db.config ?? {}).filter(([k]) => k.startsWith("atendimento:")).map(([, v]) => JSON.parse(v));
+    const todos = [...Object.values(db.contas).flatMap((c) => c.atendimentos ?? []), ...soltos];
+    return todos.filter((a) => !status || a.status === status).sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, 100);
+  },
+  async responderAtendimento(id, resposta) {
+    const db = carregar();
+    for (const c of Object.values(db.contas)) {
+      const a = (c.atendimentos ?? []).find((x) => x.id === id);
+      if (a) { a.resposta = resposta; a.status = "respondido"; gravar(); return; }
+    }
+    const k = "atendimento:" + id;
+    if (db.config?.[k]) { const a = JSON.parse(db.config[k]); a.resposta = resposta; a.status = "respondido"; db.config[k] = JSON.stringify(a); gravar(); }
+  },
+  async painel(): Promise<PainelResumo> {
+    const db = carregar();
+    const desde = Date.now() - 7 * 864e5;
+    const contas = Object.values(db.contas);
+    const assinaturas = { teste: 0, pendente: 0, ativa: 0, pausada: 0, cancelada: 0 } as PainelResumo["assinaturas"];
+    const planos = { essencial: 0, familia: 0, cuidado: 0 } as PainelResumo["planos"];
+    let mrr = 0;
+    for (const c of contas) if (c.assinatura) { assinaturas[c.assinatura.status]++; if (c.assinatura.status === "ativa") { planos[c.assinatura.plano]++; mrr += PLANOS[c.assinatura.plano].preco; } }
+    const ligs = contas.flatMap((c) => c.ligacoes).filter((l) => !l.teste && Date.parse(l.inicio) >= desde);
+    return {
+      contas: db.users.length,
+      comPessoa: contas.filter((c) => c.idoso).length,
+      assinaturas, planos, mrr,
+      celularesAtivos: contas.flatMap((c) => c.aparelhos ?? []).filter((a) => a.push).length,
+      ligacoes7d: ligs.length,
+      atendidas7d: ligs.filter((l) => l.status === "atendida").length,
+      alertas7d: ligs.filter((l) => l.nivel !== "ok").length,
+      atendimentosAbertos: (await demoAdmin.listarAtendimentos("aberto")).length,
+    };
   },
   async config(chave) { return carregar().config?.[chave] ?? null; },
   async definirConfig(chave, valor) { const db = carregar(); db.config = { ...(db.config ?? {}), [chave]: valor }; gravar(); },

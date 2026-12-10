@@ -66,3 +66,11 @@ export function novoToken() {
   return randomBytes(32).toString("base64url");
 }
 export const tokenValido = (t: string) => /^[A-Za-z0-9_-]{43}$/.test(t);
+
+/** Protocolo de atendimento legível: TD-AAAAMMDD-XXXXX */
+export function novoProtocolo(agora = new Date()) {
+  const alfa = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const b = randomBytes(5);
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora).replaceAll("-", "");
+  return `TD-${ymd}-${[...b].map((x) => alfa[x % alfa.length]).join("")}`;
+}

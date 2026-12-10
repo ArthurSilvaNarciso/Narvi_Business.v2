@@ -21,10 +21,10 @@ export default async function Detalhe({ params }: { params: Promise<{ id: string
       <section className="mx-4 mt-2 overflow-hidden rounded-[26px] bg-surface">
         <div className={`flex items-end justify-between gap-3 px-5 pt-4 pb-4 ${l.status === "nao_atendeu" || l.nivel === "warn" ? "bg-warn text-white" : l.nivel === "urg" ? "bg-danger text-white" : "bg-brand text-brand-ink"}`}>
           <div>
-            <p className="text-[13px] font-semibold opacity-85">{l.teste ? "Ligação de teste" : "Ligação"}</p>
+            <p className="text-[13px] font-semibold">{l.teste ? "Ligação de teste" : "Ligação"}</p>
             <p className="font-display text-[34px] leading-none font-[780]">{l.status === "nao_atendeu" ? "Não atendeu" : NIVEL[l.nivel][0]}</p>
           </div>
-          <p className="num pb-0.5 text-[15px] font-semibold opacity-90">{l.status === "nao_atendeu" ? "3 tentativas" : `${Math.max(1, Math.round(l.duracao_seg / 60))} min`}</p>
+          <p className="num pb-0.5 text-[15px] font-semibold">{l.status === "nao_atendeu" ? "3 tentativas" : `${Math.max(1, Math.round(l.duracao_seg / 60))} min`}</p>
         </div>
         <div className="p-5">
           {l.nivel !== "ok" && l.motivo && (

@@ -13,7 +13,8 @@ export type Contexto = { store: Store; chave: string; ownerId: string; origem: "
 export async function contextoLigacao(modo: "familia" | "aparelho"): Promise<Contexto | null> {
   if (modo === "aparelho") {
     const a = await aparelhoAtual();
-    return a ? { store: a.store, chave: "ap:" + a.aparelhoId, ownerId: a.ownerId, origem: "aparelho" } : null;
+    // sem o aceite da própria pessoa, a Clara não conversa por este celular
+    return a && a.aceite ? { store: a.store, chave: "ap:" + a.aparelhoId, ownerId: a.ownerId, origem: "aparelho" } : null;
   }
   const s = await sessao();
   return s ? { store: s.store, chave: s.usuario.id, ownerId: s.usuario.id, origem: "familia" } : null;

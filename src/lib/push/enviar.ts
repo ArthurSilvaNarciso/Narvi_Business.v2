@@ -81,6 +81,12 @@ export async function avisarFamilia(store: Store, toque: Toque) {
     if (r === "ok") ok++;
     if (r === "expirada") await store.removerPushFamilia(f.push.endpoint).catch(() => {});
   }
+  // irmãos e netos que acompanham pelo link
+  for (const f of (await store.familiares().catch(() => [])).filter((x) => x.push)) {
+    const r = await enviarPush(f.push!, toque.url.startsWith("/app") ? { ...toque, url: "/f" } : toque);
+    if (r === "ok") ok++;
+    if (r === "expirada") await admin.atualizarFamiliar(f.id, { push: null }).catch(() => {});
+  }
   return ok;
 }
 

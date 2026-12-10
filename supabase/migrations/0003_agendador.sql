@@ -23,3 +23,19 @@ select cron.schedule(
   );
   $$
 );
+
+-- Limpeza diária às 3h (horário de Brasília = 6h UTC): leis de retenção e minimização de dados
+select cron.unschedule('tododia-limpeza') where exists (select 1 from cron.job where jobname = 'tododia-limpeza');
+select cron.schedule(
+  'tododia-limpeza',
+  '0 6 * * *',
+  $$
+  -- Marco Civil art. 15: registros de acesso por 6 meses, depois apagar
+  delete from public.registros_acesso where criado_em < now() - interval '6 months';
+  -- LGPD art. 6º, III (necessidade): a conversa completa fica 12 meses; o resumo continua
+  update public.ligacoes set transcricao = '[]'::jsonb where inicio < now() - interval '12 months' and transcricao <> '[]'::jsonb;
+  delete from public.tomadas where dia < current_date - 400;
+  delete from public.chamadas where dia < current_date - 60;
+  delete from public.mensagens where criado_em < now() - interval '12 months';
+  $$
+);

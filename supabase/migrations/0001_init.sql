@@ -70,7 +70,7 @@ create index on public.ligacoes(owner_id, inicio desc);
 create table public.consentimentos (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
-  tipo text not null check (tipo in ('termos','privacidade','dados_saude','whatsapp','consentimento_idoso')),
+  tipo text not null check (tipo in ('termos','privacidade','dados_saude','whatsapp','consentimento_idoso','aceite_idoso')),
   versao text not null check (char_length(versao) <= 20),
   aceito boolean not null,
   ip_hash text not null default '',

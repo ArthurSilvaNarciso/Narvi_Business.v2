@@ -1,8 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServico } from "@/lib/supabase/server";
-import type { Aparelho, Chamada, Ligacao, PushSub, Tomada } from "@/lib/types";
-import type { AdminStore, Store } from "./types";
+import { novoProtocolo } from "@/lib/security/crypto";
+import { PLANOS, type Aparelho, type Assinatura, type Atendimento, type Chamada, type Familiar, type Ligacao, type PushSub, type Tomada } from "@/lib/types";
+import type { AdminStore, PainelResumo, Store } from "./types";
 
 const hm = (t: string | null | undefined) => (t ? String(t).slice(0, 5) : "");
 
@@ -91,12 +92,12 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
       await sb.from("auditoria").insert({ owner_id: uid, acao, detalhe });
     },
     async aparelhos() {
-      const { data, error } = await sb.from("aparelhos").select("id,nome,push,criado_em,ativado_em,visto_em").eq("owner_id", uid).order("criado_em");
+      const { data, error } = await sb.from("aparelhos").select("id,nome,push,criado_em,ativado_em,visto_em,aceite_em").eq("owner_id", uid).order("criado_em");
       falhou(error);
       return (data ?? []) as Aparelho[];
     },
     async criarAparelho(nome, tokenHash) {
-      const { data, error } = await sb.from("aparelhos").insert({ owner_id: uid, nome, token_hash: tokenHash }).select("id,nome,push,criado_em,ativado_em,visto_em").single();
+      const { data, error } = await sb.from("aparelhos").insert({ owner_id: uid, nome, token_hash: tokenHash }).select("id,nome,push,criado_em,ativado_em,visto_em,aceite_em").single();
       falhou(error);
       return data as Aparelho;
     },
@@ -131,6 +132,25 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
     async removerPushFamilia(endpoint) {
       falhou((await sb.from("familia_push").delete().eq("owner_id", uid).eq("endpoint", endpoint)).error);
     },
+    async atendimentos() {
+      const { data, error } = await sb.from("atendimentos").select("id,protocolo,tipo,mensagem,status,resposta,criado_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(50);
+      falhou(error);
+      return (data ?? []) as Atendimento[];
+    },
+    async familiares() {
+      const { data, error } = await sb.from("familiares").select("id,nome,push,criado_em,visto_em").eq("owner_id", uid).order("criado_em");
+      falhou(error);
+      return (data ?? []) as Familiar[];
+    },
+    async criarFamiliar(nome, tokenHash) {
+      const { data, error } = await sb.from("familiares").insert({ owner_id: uid, nome, token_hash: tokenHash }).select("id,nome,push,criado_em,visto_em").single();
+      falhou(error);
+      return data as Familiar;
+    },
+    async removerFamiliar(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("familiares").delete().eq("owner_id", uid).eq("id", id)).error);
+    },
   };
 }
 
@@ -148,7 +168,7 @@ export const supabaseAdmin: AdminStore = {
   },
   async aparelhoPorToken(tokenHash) {
     if (!/^[0-9a-f]{64}$/.test(tokenHash)) return null;
-    const { data, error } = await supabaseServico().from("aparelhos").select("id,owner_id,nome").eq("token_hash", tokenHash).maybeSingle();
+    const { data, error } = await supabaseServico().from("aparelhos").select("id,owner_id,nome,aceite_em").eq("token_hash", tokenHash).maybeSingle();
     falhou(error);
     return data;
   },
@@ -156,7 +176,7 @@ export const supabaseAdmin: AdminStore = {
     falhou((await supabaseServico().from("aparelhos").update(campos).eq("id", id)).error);
   },
   async donosComAparelho() {
-    const { data, error } = await supabaseServico().from("aparelhos").select("owner_id").not("push", "is", null);
+    const { data, error } = await supabaseServico().from("aparelhos").select("owner_id").not("push", "is", null).not("aceite_em", "is", null);
     falhou(error);
     return [...new Set((data ?? []).map((d) => d.owner_id as string))];
   },
@@ -165,6 +185,54 @@ export const supabaseAdmin: AdminStore = {
   },
   async salvarTomada(ownerId, t) {
     falhou((await supabaseServico().from("tomadas").upsert({ owner_id: ownerId, ...t, atualizado_em: new Date().toISOString() })).error);
+  },
+  async familiarPorToken(tokenHash) {
+    if (!/^[0-9a-f]{64}$/.test(tokenHash)) return null;
+    const { data, error } = await supabaseServico().from("familiares").select("id,owner_id,nome").eq("token_hash", tokenHash).maybeSingle();
+    falhou(error);
+    return data;
+  },
+  async atualizarFamiliar(id, campos) {
+    falhou((await supabaseServico().from("familiares").update(campos).eq("id", id)).error);
+  },
+  async registrarAcesso(evento, ownerId, ip) {
+    await supabaseServico().from("registros_acesso").insert({ evento: evento.slice(0, 40), owner_id: ownerId, ip: ip.slice(0, 64) });
+  },
+  async criarAtendimento(ownerId, a) {
+    const { data, error } = await supabaseServico()
+      .from("atendimentos")
+      .insert({ owner_id: ownerId, protocolo: novoProtocolo(), tipo: a.tipo, mensagem: a.mensagem, email: a.email ?? null })
+      .select("id,protocolo,tipo,mensagem,status,resposta,criado_em")
+      .single();
+    falhou(error);
+    return data as Atendimento;
+  },
+  async listarAtendimentos(status) {
+    let q = supabaseServico().from("atendimentos").select("id,protocolo,tipo,mensagem,status,resposta,criado_em,email").order("criado_em", { ascending: false }).limit(100);
+    if (status) q = q.eq("status", status);
+    const { data, error } = await q;
+    falhou(error);
+    return (data ?? []) as (Atendimento & { email: string | null })[];
+  },
+  async responderAtendimento(id, resposta) {
+    falhou((await supabaseServico().from("atendimentos").update({ resposta, status: "respondido", respondido_em: new Date().toISOString() }).eq("id", id)).error);
+  },
+  async painel() {
+    const sb = supabaseServico();
+    const desde = new Date(Date.now() - 7 * 864e5).toISOString();
+    const conta = async (t: string) => (await sb.from(t).select("*", { count: "exact", head: true })).count ?? 0;
+    const [perfis, idosos, ass, celulares, lig, atend, alertas, abertos] = await Promise.all([
+      conta("perfis"),
+      conta("idosos"),
+      sb.from("assinaturas").select("plano,status"),
+      sb.from("aparelhos").select("id", { count: "exact", head: true }).not("push", "is", null),
+      sb.from("ligacoes").select("id", { count: "exact", head: true }).eq("teste", false).gte("inicio", desde),
+      sb.from("ligacoes").select("id", { count: "exact", head: true }).eq("teste", false).eq("status", "atendida").gte("inicio", desde),
+      sb.from("ligacoes").select("id", { count: "exact", head: true }).eq("teste", false).neq("nivel", "ok").gte("inicio", desde),
+      sb.from("atendimentos").select("id", { count: "exact", head: true }).eq("status", "aberto"),
+    ]);
+    const lista = (ass.data ?? []) as Pick<Assinatura, "plano" | "status">[];
+    return resumoPainel(perfis, idosos, lista, celulares.count ?? 0, lig.count ?? 0, atend.count ?? 0, alertas.count ?? 0, abertos.count ?? 0);
   },
   async config(chave) {
     const { data, error } = await supabaseServico().from("app_config").select("valor").eq("chave", chave).maybeSingle();
@@ -175,3 +243,14 @@ export const supabaseAdmin: AdminStore = {
     falhou((await supabaseServico().from("app_config").upsert({ chave, valor, atualizado_em: new Date().toISOString() })).error);
   },
 };
+
+export function resumoPainel(contas: number, comPessoa: number, ass: Pick<Assinatura, "plano" | "status">[], celulares: number, lig: number, atend: number, alertas: number, abertos: number): PainelResumo {
+  const assinaturas = { teste: 0, pendente: 0, ativa: 0, pausada: 0, cancelada: 0 } as PainelResumo["assinaturas"];
+  const planos = { essencial: 0, familia: 0, cuidado: 0 } as PainelResumo["planos"];
+  let mrr = 0;
+  for (const a of ass) {
+    assinaturas[a.status]++;
+    if (a.status === "ativa") { planos[a.plano]++; mrr += PLANOS[a.plano].preco; }
+  }
+  return { contas, comPessoa, assinaturas, planos, mrr, celularesAtivos: celulares, ligacoes7d: lig, atendidas7d: atend, alertas7d: alertas, atendimentosAbertos: abertos };
+}

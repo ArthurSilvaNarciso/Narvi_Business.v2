@@ -2,7 +2,7 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
-const urlSegura = (u) => (typeof u === "string" && /^\/(c|app)(\/|$|\?)/.test(u) ? u : "/c");
+const urlSegura = (u) => (typeof u === "string" && /^\/(c|app|f)(\/|$|\?)/.test(u) ? u : "/c");
 
 self.addEventListener("push", (e) => {
   let d = { titulo: "Clara está ligando", corpo: "Toque aqui para atender.", url: "/c/chamada", tag: "clara", insistente: true };
@@ -25,7 +25,7 @@ self.addEventListener("push", (e) => {
 
 async function abrir(url) {
   const lista = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  const area = url.startsWith("/app") ? "/app" : "/c";
+  const area = url.startsWith("/app") ? "/app" : url.startsWith("/f") ? "/f" : "/c";
   for (const c of lista) {
     if (new URL(c.url).pathname.startsWith(area)) { await c.navigate(url).catch(() => {}); return c.focus(); }
   }

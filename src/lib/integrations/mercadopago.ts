@@ -35,3 +35,15 @@ export async function consultarAssinatura(id: string) {
 export const statusMP: Record<string, "pendente" | "ativa" | "pausada" | "cancelada"> = {
   pending: "pendente", authorized: "ativa", paused: "pausada", cancelled: "cancelada",
 };
+
+/** Cancela a assinatura recorrente no Mercado Pago (o cliente cancela pelo próprio app). */
+export async function cancelarAssinaturaMP(id: string) {
+  if (!mode.mercadopago) return true;
+  const r = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${env.mpToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ status: "cancelled" }),
+  });
+  if (!r.ok) throw new Error("Mercado Pago: " + r.status);
+  return true;
+}

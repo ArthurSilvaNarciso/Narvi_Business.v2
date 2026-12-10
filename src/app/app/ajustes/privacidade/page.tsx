@@ -1,16 +1,18 @@
-import { Download } from "lucide-react";
+import { Download, MessageCircle, Pencil } from "lucide-react";
+import { empresa, OPERADORES, RETENCAO } from "@/lib/lgpd";
 import Link from "next/link";
 import { Group, NavBar, Row, SectionLabel } from "@/components/ui";
 import { exigirSessao } from "@/lib/auth/session";
 import { ExcluirForm, WhatsToggle } from "../../forms";
 
 export const metadata = { title: "Privacidade e dados" };
-const NOMES = { termos: "Termos de Uso", privacidade: "Política de Privacidade", dados_saude: "Uso de dados de saúde", whatsapp: "Resumos no WhatsApp", consentimento_idoso: "Concordância da pessoa acompanhada" };
+const NOMES = { termos: "Termos de Uso", privacidade: "Política de Privacidade", dados_saude: "Uso de dados de saúde", whatsapp: "Resumos no WhatsApp", consentimento_idoso: "Concordância da pessoa acompanhada", aceite_idoso: "Aceite feito no celular dela" };
 
 export default async function Page() {
   const { store } = await exigirSessao();
   const [consents, mensagens] = await Promise.all([store.consentimentos(), store.mensagens(10)]);
   const whats = consents.find((c) => c.tipo === "whatsapp");
+  const e = empresa();
   return (
     <>
       <NavBar back="/app/ajustes" title="Privacidade e dados" />
@@ -21,13 +23,25 @@ export default async function Page() {
           </Row>
         </Group>
 
-        <SectionLabel>Seus dados (LGPD)</SectionLabel>
+        <SectionLabel>Seus direitos</SectionLabel>
         <Group>
-          <a href="/api/conta/exportar" className="flex min-h-[52px] items-center gap-3 px-4 text-[16px] text-brand active:bg-surface-2">
-            <Download className="size-5" /> Baixar todos os meus dados
+          <a href="/api/conta/exportar" className="flex min-h-[56px] items-center gap-3 px-4 active:bg-surface-2">
+            <Download className="size-5 text-brand" />
+            <span className="flex-1"><b className="block text-[16px] font-semibold">Ver e levar meus dados</b><span className="text-[13.5px] text-label-2">Arquivo com tudo o que guardamos</span></span>
           </a>
+          <Row href="/app/ajustes/pessoa" icon={<Pencil className="size-[18px]" />} title="Corrigir dados" detail="Pessoa, remédios e contatos" />
+          <Row href="/ajuda?tipo=lgpd" icon={<MessageCircle className="size-[18px]" />} title="Outro pedido sobre dados" detail={`Encarregado: ${e.dpoNome}`} />
         </Group>
-        <p className="px-5 pt-2 text-[13px] text-label-3">Arquivo com tudo o que guardamos: cadastro, ligações, consentimentos e mensagens.</p>
+
+        <SectionLabel>Com quem compartilhamos</SectionLabel>
+        <Group>
+          {OPERADORES.map((o) => <Row key={o.nome} title={o.nome} detail={`${o.faz} · ${o.onde}`} />)}
+        </Group>
+
+        <SectionLabel>Quanto tempo guardamos</SectionLabel>
+        <Group>
+          {RETENCAO.map((r) => <Row key={r.dado} title={r.dado} detail={r.prazo} />)}
+        </Group>
 
         <SectionLabel>Registro de consentimentos</SectionLabel>
         <Group>
@@ -49,7 +63,7 @@ export default async function Page() {
 
         <SectionLabel>Excluir conta</SectionLabel>
         <div className="mx-4 rounded-[20px] bg-surface p-4">
-          <p className="mb-4 text-[15px] text-label-2">Apaga para sempre sua conta, a pessoa acompanhada, as ligações e os consentimentos. Assinaturas ativas no Mercado Pago devem ser canceladas antes.</p>
+          <p className="mb-4 text-[15px] text-label-2">Apaga para sempre sua conta, a pessoa acompanhada, as ligações e os consentimentos. Cancele a assinatura antes, em Plano e pagamento.</p>
           <ExcluirForm />
         </div>
         <p className="mt-4 px-5 text-center text-[13px] text-label-3">

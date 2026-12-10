@@ -6,7 +6,7 @@ import { enviarInscricao, inscrever, registroAtual, suportePush } from "@/lib/pu
 type Estado = "verificando" | "sem-suporte" | "instalar-iphone" | "desligado" | "ocupado" | "negado" | "ativo";
 
 /** Interruptor "Alertas neste celular": a família recebe os avisos da Clara como notificação, grátis. */
-export function AlertasNesteCelular({ chavePublica }: { chavePublica: string }) {
+export function AlertasNesteCelular({ chavePublica, endpoint = "/api/familia/push" }: { chavePublica: string; endpoint?: string }) {
   const [estado, setEstado] = useState<Estado>("verificando");
   const [erro, setErro] = useState("");
 
@@ -18,7 +18,7 @@ export function AlertasNesteCelular({ chavePublica }: { chavePublica: string }) 
         const { sub } = await registroAtual();
         if (Notification.permission === "denied") return setEstado("negado");
         if (sub && Notification.permission === "granted") {
-          await enviarInscricao("/api/familia/push", sub).catch(() => {});
+          await enviarInscricao(endpoint, sub).catch(() => {});
           return setEstado("ativo");
         }
         setEstado("desligado");
@@ -26,7 +26,7 @@ export function AlertasNesteCelular({ chavePublica }: { chavePublica: string }) 
         setEstado("sem-suporte");
       }
     })();
-  }, []);
+  }, [endpoint]);
 
   async function alternar() {
     setErro("");
@@ -36,14 +36,14 @@ export function AlertasNesteCelular({ chavePublica }: { chavePublica: string }) 
       if (antes === "ativo") {
         const { sub } = await registroAtual();
         if (sub) {
-          await fetch("/api/familia/push", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+          await fetch(endpoint, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
           await sub.unsubscribe().catch(() => {});
         }
         return setEstado("desligado");
       }
       const { perm, sub } = await inscrever(chavePublica);
       if (!sub) return setEstado(perm === "denied" ? "negado" : "desligado");
-      await enviarInscricao("/api/familia/push", sub);
+      await enviarInscricao(endpoint, sub);
       setEstado("ativo");
     } catch (e) {
       setErro((e as Error).message);

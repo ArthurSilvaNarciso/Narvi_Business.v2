@@ -16,6 +16,22 @@ A Clara não usa telefone (nada de Twilio ou Retell): a família cria um **link 
 - Funciona no Android (Chrome) e no iPhone com iOS 16.4 ou mais recente (precisa *Adicionar à Tela de Início*).
 - Quem agenda é o próprio Supabase (pg_cron), a cada 5 minutos. As chaves de notificação (VAPID) se criam sozinhas no primeiro uso.
 
+### Regras e leis (dentro do app)
+- **Aceite da própria pessoa** no celular dela antes da primeira ligação (LGPD art. 11, I). Sem aceite, nada toca.
+- **Cancelar pelo app**, com resumo do contrato antes e protocolo na hora; até 7 dias depois de pagar vira pedido de reembolso integral (CDC art. 49; Decreto 7.962/2013).
+- **Registros de acesso por 6 meses** (Marco Civil art. 15) e **limpeza automática**: conversa completa some após 12 meses, fica o resumo.
+- **Direitos LGPD no app**: baixar tudo, corrigir, excluir, operadores, prazos e pedido ao encarregado.
+- **Novo aceite** automático quando a versão dos termos muda (`src/lib/lgpd.ts`).
+
+### Ecossistema
+| Porta | Quem | O que faz |
+|---|---|---|
+| `/app` | Família que contrata | Tudo |
+| `/c` | Pessoa acompanhada | Aceite, ligação, remédios, ajuda |
+| `/f` | Irmãos e netos (link, sem conta) | Resumos, remédios e alertas |
+| `/ajuda` | Qualquer pessoa | Perguntas e atendimento com protocolo |
+| `/admin` | Equipe (`ADMIN_EMAILS`) | Números do negócio e respostas; sem dados de saúde |
+
 ### Planos (aplicados pelo app)
 | | Essencial | Família | Cuidado+ |
 |---|---|---|---|
@@ -45,9 +61,9 @@ npm run dev                  # http://localhost:3000
 
 | Comando | O que testa |
 |---|---|
-| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (30 testes) |
-| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (17 testes) |
-| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (27 testes) |
+| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (33 testes) |
+| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (21 testes) |
+| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (35 testes, com acessibilidade axe e telas de 320 px) |
 
 ---
 
@@ -55,7 +71,7 @@ npm run dev                  # http://localhost:3000
 
 ### 1. Supabase
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
-2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
+2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql`, `0005_regras.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
 3. **Authentication → URL Configuration**
    - Site URL: `https://SEU-DOMINIO`
    - Redirect URLs: `https://SEU-DOMINIO/auth/confirmar`

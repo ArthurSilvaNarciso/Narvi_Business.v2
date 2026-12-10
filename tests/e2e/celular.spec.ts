@@ -61,6 +61,13 @@ test("celular do idoso abre o link e vê a tela da Clara", async ({ browser }) =
   await idoso.goto(new URL(link).pathname);
   await expect(idoso).toHaveURL(/\/c$/);
   await expect(idoso.getByRole("heading", { level: 1 })).toContainText("Seu Antônio");
+  // antes de tudo, a própria pessoa decide (LGPD art. 11, I)
+  await expect(idoso.getByRole("heading", { name: "Antes de começar" })).toBeVisible();
+  await expect(idoso.getByText("assistente virtual")).toBeVisible();
+  await expect(idoso.getByRole("link", { name: "Falar com a Clara agora" })).toHaveCount(0);
+  expect((await idoso.request.post("/api/clara/fala", { data: { falas: [], modo: "aparelho" } })).status()).toBe(401);
+  await shot(idoso, "19a-idoso-aceite");
+  await idoso.getByRole("button", { name: "Concordo" }).click();
   await expect(idoso.getByRole("button", { name: "Ativar as ligações" })).toBeVisible();
   await shot(idoso, "19-idoso-ativar");
 

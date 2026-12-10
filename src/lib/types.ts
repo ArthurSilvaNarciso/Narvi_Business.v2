@@ -62,7 +62,7 @@ export interface Ligacao {
 
 export interface Consentimento {
   id: string;
-  tipo: "termos" | "privacidade" | "dados_saude" | "whatsapp" | "consentimento_idoso";
+  tipo: "termos" | "privacidade" | "dados_saude" | "whatsapp" | "consentimento_idoso" | "aceite_idoso";
   versao: string;
   aceito: boolean;
   criado_em: string;
@@ -116,6 +116,7 @@ export interface Aparelho {
   id: string;
   nome: string;
   push: PushSub | null;
+  aceite_em?: string | null; // a própria pessoa concordou no celular dela
   criado_em: string;
   ativado_em: string | null;
   visto_em: string | null;
@@ -138,4 +139,24 @@ export interface Tomada {
   nome: string;
   status: "lembrado" | "tomou" | "pulou";
   atualizado_em: string;
+}
+
+/** Pedido ao atendimento: dúvida, cancelamento, arrependimento (7 dias) ou direito LGPD. */
+export interface Atendimento {
+  id: string;
+  protocolo: string;
+  tipo: "duvida" | "cancelamento" | "arrependimento" | "lgpd" | "problema";
+  mensagem: string;
+  status: "aberto" | "respondido" | "fechado";
+  resposta: string | null;
+  criado_em: string;
+}
+
+/** Familiar que acompanha pelo link (irmão, neto...), sem criar conta. */
+export interface Familiar {
+  id: string;
+  nome: string;
+  push: PushSub | null;
+  criado_em: string;
+  visto_em: string | null;
 }

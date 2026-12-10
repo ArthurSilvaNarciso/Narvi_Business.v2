@@ -1,4 +1,4 @@
-import { Bell, BellRing, KeyRound, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
+import { Bell, BellRing, HeartHandshake, KeyRound, LifeBuoy, Clock3, CreditCard, Heart, LogOut, Pill, Shield, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { Group, LargeTitle, Row, SectionLabel } from "@/components/ui";
 import { sair } from "@/app/(auth)/actions";
@@ -40,6 +40,7 @@ export default async function Ajustes() {
       <SectionLabel>Família</SectionLabel>
       <Group>
         <Row href="/app/ajustes/contatos" icon={<Users className="size-[18px]" />} title="Quem recebe os avisos" detail={contatos.map((c) => c.nome).join(", ") || "Nenhum contato"} />
+        <Row href="/app/ajustes/familia" icon={<HeartHandshake className="size-[18px]" />} title="Família que acompanha" detail="Irmãos e netos, sem criar conta" />
         <Row href="/app/ajustes/privacidade" icon={<Bell className="size-[18px]" />} title="Resumos no WhatsApp" />
       </Group>
       <Group className="mt-3">
@@ -51,6 +52,7 @@ export default async function Ajustes() {
         <Row href="/app/ajustes/plano" icon={<CreditCard className="size-[18px]" />} title="Plano e pagamento" value={assinatura ? PLANOS[assinatura.plano].nome : "—"} />
         <Row href="/app/ajustes/privacidade" icon={<Shield className="size-[18px]" />} title="Privacidade e dados" />
         <Row href="/app/ajustes/senha" icon={<KeyRound className="size-[18px]" />} title="Trocar senha" />
+        <Row href="/ajuda" icon={<LifeBuoy className="size-[18px]" />} title="Central de ajuda" />
       </Group>
 
       <Group className="mt-6">

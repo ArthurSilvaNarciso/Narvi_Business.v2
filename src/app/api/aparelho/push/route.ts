@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     if (!mesmaOrigem(req)) return erro("Origem não permitida.", 403);
     const a = await aparelhoAtual();
     if (!a) return erro("Este celular não está ativado.", 401);
+    if (!a.aceite) return erro("Falta a pessoa concordar em receber as ligações.", 403);
     if (!limitar("push:" + a.aparelhoId, 10, 60 * 60 * 1000).ok) return erro("Muitas tentativas.", 429);
     const p = assinaturaPush.safeParse(await lerJson(req, 4000));
     if (!p.success) return erro(p.error.issues[0]?.message ?? "Dados inválidos.", 400);

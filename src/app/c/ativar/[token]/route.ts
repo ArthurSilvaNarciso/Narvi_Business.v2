@@ -18,6 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     return r;
   }
   await admin.atualizarAparelho(a.id, { visto_em: new Date().toISOString() });
+  await admin.registrarAcesso("celular_idoso", a.owner_id, await ipCliente());
   const r = NextResponse.redirect(new URL("/c", base));
   r.cookies.set(COOKIE_APARELHO, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 400,

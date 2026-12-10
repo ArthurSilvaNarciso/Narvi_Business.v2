@@ -24,6 +24,8 @@ export const env = {
   mpToken: e.MERCADOPAGO_ACCESS_TOKEN ?? "",
   mpWebhookSecret: e.MERCADOPAGO_WEBHOOK_SECRET ?? "",
   cronSecret: e.CRON_SECRET ?? "",
+  // e-mails da equipe Narvi que podem abrir o painel /admin (separados por vírgula)
+  adminEmails: (e.ADMIN_EMAILS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean),
 };
 
 export const mode = {

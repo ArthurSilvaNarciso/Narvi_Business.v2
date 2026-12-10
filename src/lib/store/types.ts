@@ -1,4 +1,4 @@
-import type { Aparelho, Assinatura, Chamada, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 
 /** Acesso a dados sempre restrito ao usuário logado. */
 export interface Store {
@@ -28,16 +28,41 @@ export interface Store {
   pushesFamilia(): Promise<{ id: string; push: PushSub }[]>;
   salvarPushFamilia(push: PushSub): Promise<void>;
   removerPushFamilia(endpoint: string): Promise<void>;
+  atendimentos(): Promise<Atendimento[]>;
+  familiares(): Promise<Familiar[]>;
+  criarFamiliar(nome: string, tokenHash: string): Promise<Familiar>;
+  removerFamiliar(id: string): Promise<void>;
 }
 
-/** Operações do servidor que não dependem de um usuário logado (webhooks, exclusão). */
+/** Números do negócio para o painel da Narvi (sem dados de saúde). */
+export interface PainelResumo {
+  contas: number;
+  comPessoa: number;
+  assinaturas: Record<Assinatura["status"], number>;
+  planos: Record<Assinatura["plano"], number>;
+  mrr: number;
+  celularesAtivos: number;
+  ligacoes7d: number;
+  atendidas7d: number;
+  alertas7d: number;
+  atendimentosAbertos: number;
+}
+
+/** Operações do servidor que não dependem de um usuário logado (webhooks, exclusão, agendador, painel). */
 export interface AdminStore {
   definirAssinatura(ownerId: string, a: Partial<Assinatura>): Promise<void>;
   excluirUsuario(ownerId: string): Promise<void>;
   /** Acesso aos dados de uma família pelo servidor (agendador e celular do idoso). */
   storeDoDono(ownerId: string): Store;
-  aparelhoPorToken(tokenHash: string): Promise<{ id: string; owner_id: string; nome: string } | null>;
-  atualizarAparelho(id: string, campos: Partial<Pick<Aparelho, "push" | "ativado_em" | "visto_em">>): Promise<void>;
+  aparelhoPorToken(tokenHash: string): Promise<{ id: string; owner_id: string; nome: string; aceite_em: string | null } | null>;
+  atualizarAparelho(id: string, campos: Partial<Pick<Aparelho, "push" | "ativado_em" | "visto_em" | "aceite_em">>): Promise<void>;
+  familiarPorToken(tokenHash: string): Promise<{ id: string; owner_id: string; nome: string } | null>;
+  atualizarFamiliar(id: string, campos: Partial<Pick<Familiar, "push" | "visto_em">>): Promise<void>;
+  registrarAcesso(evento: string, ownerId: string | null, ip: string): Promise<void>;
+  criarAtendimento(ownerId: string | null, a: { tipo: Atendimento["tipo"]; mensagem: string; email?: string | null }): Promise<Atendimento>;
+  listarAtendimentos(status?: Atendimento["status"]): Promise<(Atendimento & { email: string | null })[]>;
+  responderAtendimento(id: string, resposta: string): Promise<void>;
+  painel(): Promise<PainelResumo>;
   /** Donos que têm pessoa cadastrada e ao menos um celular com notificação ativa. */
   donosComAparelho(): Promise<string[]>;
   salvarChamada(ownerId: string, c: Chamada): Promise<void>;

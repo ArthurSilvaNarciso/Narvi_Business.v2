@@ -264,7 +264,7 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
               {falas.map((f, i) => {
                 const recente = i >= falas.length - 2;
                 return (
-                  <li key={i} className={clsx("enter max-w-[90%] leading-snug transition-all", f.quem === "clara" ? "self-start" : "self-end text-right", i === falas.length - 1 ? "text-[22px] font-medium opacity-100" : recente ? "text-[17px] opacity-80" : "text-[15px] opacity-40")}>
+                  <li key={i} className={clsx("enter max-w-[90%] leading-snug transition-all", f.quem === "clara" ? "self-start" : "self-end text-right", i === falas.length - 1 ? "text-[22px] font-medium opacity-100" : recente ? "text-[17px]" : "text-[15px] opacity-60")}>
                     <span className="mb-0.5 block text-[12px] font-medium tracking-wide text-white/45 uppercase">{f.quem === "clara" ? "Clara" : exemplo ? "Dona Lúcia" : real ? "Você" : `${nome} (você)`}</span>
                     {f.texto}
                   </li>

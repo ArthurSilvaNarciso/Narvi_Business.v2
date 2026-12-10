@@ -103,7 +103,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
         <Link href={`/app/ligacoes/${alerta.id}`} className={clsx("toque mx-4 mt-3 flex items-center gap-3 rounded-[22px] p-4", alerta.nivel === "urg" ? "bg-danger text-white" : "bg-warn-soft text-label")}>
           <AlertTriangle className={clsx("size-6 shrink-0", alerta.nivel !== "urg" && "text-warn")} />
           <div className="flex-1">
-            <p className="text-[13px] font-semibold opacity-80">{alerta.nivel === "urg" ? "Urgente" : "Atenção"} · {rotuloDia(new Date(alerta.inicio))}</p>
+            <p className="text-[13px] font-semibold">{alerta.nivel === "urg" ? "Urgente" : "Atenção"} · {rotuloDia(new Date(alerta.inicio))}</p>
             <p className="text-[16px] leading-snug font-semibold">{alerta.motivo || alerta.resumo}</p>
           </div>
           <ChevronRight className="size-5 shrink-0 opacity-60" />
@@ -115,7 +115,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
           <BellRing className="size-6 shrink-0" />
           <div className="flex-1">
             <p className="text-[16px] leading-snug font-semibold">Ative a ligação no celular de {nome}</p>
-            <p className="text-[14px] opacity-85">Grátis. Leva 1 minuto.</p>
+            <p className="text-[14px]">Grátis. Leva 1 minuto.</p>
           </div>
           <ChevronRight className="size-5 shrink-0" />
         </Link>
@@ -151,7 +151,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
             <>
               <span className={clsx("block h-1.5", l ? tomDe(l).fundo : "bg-sep")} />
               <span className="block pt-1.5 text-[11px] font-semibold text-label-3">{diaSemanaCurto(d)}</span>
-              <span className={clsx("font-display num block pb-2 text-[22px] leading-tight font-[760]", dom ? "text-danger" : "text-label", !l && "opacity-40")}>{diaDoMes(d)}</span>
+              <span className={clsx("font-display num block pb-2 text-[22px] leading-tight font-[760]", dom ? "text-danger" : l ? "text-label" : "text-label-3")}>{diaDoMes(d)}</span>
             </>
           );
           const cls = "block overflow-hidden rounded-[12px] bg-surface text-center";
