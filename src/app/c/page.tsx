@@ -2,11 +2,13 @@ import { Phone } from "lucide-react";
 import Link from "next/link";
 import { aparelhoAtual } from "@/lib/auth/aparelho";
 import { nomeCurto } from "@/lib/clara/engine";
-import { diaBR, diaDoMes, diaSemanaLongo, fmtHora, mesNome, minutosAgoraBR, saudacao } from "@/lib/datas";
+import { diaBR, diaDoMes, diaSemanaLongo, fmtHora, horaBR, mesNome, minutosAgoraBR, rotuloDia, saudacao } from "@/lib/datas";
 import { Clara } from "@/components/Clara";
 import { minutos } from "@/lib/push/agenda";
 import { vapid } from "@/lib/push/enviar";
 import { AceiteIdoso } from "./aceite";
+import { Jardim } from "./jardim";
+import { ClaraFala, LetraMaior, RecadoCard, Relogio } from "./painel";
 import { AtivarLigacoes } from "./ativar";
 import { BotaoAjuda, RemediosHoje } from "./cuidado";
 
@@ -34,46 +36,70 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
   }
 
   const agora = new Date();
-  const [idoso, chave, remedios, tomadas, contatos] = await Promise.all([a.store.idoso(), vapid().then((v) => v.publicKey), a.store.remedios(), a.store.tomadas(diaBR(agora)), a.store.contatos()]);
+  const [idoso, chave, remedios, tomadas, contatos, ligacoes, recados] = await Promise.all([
+    a.store.idoso(), vapid().then((v) => v.publicKey), a.store.remedios(), a.store.tomadas(diaBR(agora)), a.store.contatos(), a.store.ligacoes(20), a.store.recados(3),
+  ]);
   const nome = idoso ? nomeCurto(idoso) : "";
+  const familia = contatos[0]?.nome ?? "sua família";
   const agoraMin = minutosAgoraBR(agora);
   const itens = remedios.map((r) => {
     const t = tomadas.find((x) => x.nome === r.nome && x.horario === r.horario);
     const chegou = agoraMin >= minutos(r.horario) - 60; // pode confirmar a partir de 1 h antes
     return { nome: r.nome, horario: r.horario, rotulo: `às ${fmtHora(r.horario)}`, status: t?.status ?? ("pendente" as const), chegou };
   });
+  // dias com conversa nos últimos 7 dias (para o jardim)
+  const semana = new Set(ligacoes.filter((l) => !l.teste && l.transcricao.length > 0 && Date.now() - Date.parse(l.inicio) < 7 * 864e5).map((l) => diaBR(new Date(l.inicio)))).size;
+  const recado = recados.find((r) => Date.now() - Date.parse(r.criado_em) < 3 * 864e5);
+  const proximo = itens.find((i) => i.chegou && i.status !== "tomou");
+  const hora = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(agora);
+  const falaTexto = [
+    `${saudacao()}${nome ? `, ${nome}` : ""}! Aqui é a Clara.`,
+    idoso ? `Eu ligo todo dia às ${fmtHora(idoso.horario).replace("h00", " horas")}.` : "",
+    recado ? `Tem recado de ${recado.autor}: ${recado.texto}.` : "",
+    proximo ? `Não esqueça do ${proximo.nome}.` : "",
+  ].filter(Boolean).join(" ");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-8 pb-8 safe-t safe-b">
-      <p className="text-[17px] font-medium text-label-2">{diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}, {diaDoMes(agora)} de {mesNome(agora)}</p>
-      <div className="mt-5 flex items-end gap-3">
-        <Clara size={76} titulo="Clara" />
-        <div className="relative mb-3 flex-1 rounded-[24px] rounded-bl-[6px] bg-surface px-5 py-4">
-          <h1 className="font-display text-[30px] leading-[1.05] font-[760]">
-            {saudacao()}{nome ? `, ${nome}` : ""}!
-          </h1>
-          <p className="mt-1 text-[19px] leading-snug text-label-2">
-            Eu ligo todo dia{idoso ? <> às <b className="font-display text-[22px] font-[760] text-label">{fmtHora(idoso.horario)}</b></> : ""}.
-          </p>
+    <main id="tela-idoso" className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-6 pb-6 safe-t safe-b">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <Relogio inicial={hora} />
+          <p className="mt-2 text-[18px] font-medium text-label-2">{diaSemanaLongo(agora).replace(/^./, (c) => c.toUpperCase())}, {diaDoMes(agora)} de {mesNome(agora)}</p>
         </div>
-      </div>
+        <LetraMaior />
+      </header>
+
+      <ClaraFala
+        titulo={`${saudacao()}${nome ? `, ${nome}` : ""}!`}
+        linha={idoso ? <>Eu ligo todo dia às <b className="font-display text-[22px] font-[760] text-label">{fmtHora(idoso.horario)}</b>.</> : "Eu ligo todo dia."}
+        falaTexto={falaTexto}
+      />
+      <h1 className="sr-only">{saudacao()}{nome ? `, ${nome}` : ""}!</h1>
 
       {a.aceite ? (
         <>
+          {recado && <RecadoCard id={recado.id} autor={recado.autor} texto={recado.texto} quando={`${rotuloDia(new Date(recado.criado_em)).toLowerCase()}, ${horaBR(new Date(recado.criado_em))}`} />}
           <AtivarLigacoes chavePublica={chave} />
           <RemediosHoje itens={itens} />
+          <Jardim dias={semana} />
         </>
       ) : (
-        <AceiteIdoso familia={contatos[0]?.nome ?? "sua família"} />
+        <AceiteIdoso familia={familia} />
       )}
 
-      <div className="mt-auto flex flex-col gap-4 pt-10">
-        {a.aceite && <Link href="/c/chamada" className="flex h-[68px] items-center justify-center gap-3 rounded-full bg-brand text-[21px] font-semibold text-brand-ink active:scale-[0.98]">
-          <Phone className="size-7" /> Falar com a Clara agora
-        </Link>}
-        <BotaoAjuda familia={contatos[0]?.nome ?? "sua família"} />
+      <div className="mt-8 flex flex-col gap-3">
+        <BotaoAjuda familia={familia} />
         <p className="text-center text-[16px] text-label-2">Emergência: <b className="text-label">192</b></p>
       </div>
+
+      {a.aceite && (
+        // o botão principal fica sempre à mão, no mesmo lugar
+        <div className="sticky bottom-0 -mx-5 mt-4 bg-gradient-to-t from-bg from-60% to-transparent px-5 pt-6 pb-2">
+          <Link href="/c/chamada" className="toque flex h-[72px] items-center justify-center gap-3 rounded-full bg-brand text-[22px] font-semibold text-brand-ink shadow-[0_12px_28px_-14px_rgba(14,122,78,.8)]">
+            <Phone className="size-7" /> Falar com a Clara agora
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

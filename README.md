@@ -26,9 +26,9 @@ A Clara não usa telefone (nada de Twilio ou Retell): a família cria um **link 
 ### Ecossistema
 | Porta | Quem | O que faz |
 |---|---|---|
-| `/app` | Família que contrata | Tudo |
-| `/c` | Pessoa acompanhada | Aceite, ligação, remédios, ajuda |
-| `/f` | Irmãos e netos (link, sem conta) | Resumos, remédios e alertas |
+| `/app` | Família que contrata | Tudo, inclusive mandar recados que a Clara lê em voz alta |
+| `/c` | Pessoa acompanhada | Relógio grande, letra maior (AA), a Clara fala ao toque, recados da família, remédios, jardim da semana, ajuda |
+| `/f` | Irmãos e netos (link, sem conta) | Resumos, remédios, alertas e recados |
 | `/ajuda` | Qualquer pessoa | Perguntas e atendimento com protocolo |
 | `/admin` | Equipe (`ADMIN_EMAILS`) | Números do negócio e respostas; sem dados de saúde |
 
@@ -61,9 +61,9 @@ npm run dev                  # http://localhost:3000
 
 | Comando | O que testa |
 |---|---|
-| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (33 testes) |
-| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (21 testes) |
-| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (35 testes, com acessibilidade axe e telas de 320 px) |
+| `npm test` | Lógica: senhas, assinaturas de webhook (Meta e Mercado Pago), limite de tentativas, validação, regras da Clara, agenda das ligações e bloqueio de endereços falsos de notificação (34 testes) |
+| `npm run test:db` | Banco real (Postgres 16 local): RLS, um usuário não vê nem altera dados de outro, aceites imutáveis, assinatura não se autoativa, segredos internos invisíveis, celular de outra família inacessível, exclusão em cascata (22 testes, com recados) |
+| `npm run build && npm run test:e2e` | Celular (iPhone 13) de ponta a ponta: cadastro → onboarding → ligação → resumo → relatório → exportar → excluir conta, mais 12 ataques (IDOR, XSS, força bruta, cookie forjado, CSRF, injeção de prompt, webhooks sem assinatura, redirecionamento aberto, cadastro em massa) e 7 testes do celular do idoso: link, conversa real, link não abre a conta da família, SSRF, agendador protegido e revogação (36 testes, com recado lido no celular, acessibilidade axe também na tela do idoso e telas de 320 px) |
 
 ---
 
@@ -71,7 +71,7 @@ npm run dev                  # http://localhost:3000
 
 ### 1. Supabase
 1. Crie um projeto em [supabase.com](https://supabase.com) (região **São Paulo**).
-2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql`, `0005_regras.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
+2. **SQL Editor** → rode, nesta ordem: `0001_init.sql`, `0002_chamadas.sql`, `0004_cuidado.sql`, `0005_regras.sql`, `0006_recados.sql` e, por último, `0003_agendador.sql` (pasta `supabase/migrations`). No `0003`, troque `https://SEU-DOMINIO` pelo endereço do app na Vercel.
 3. **Authentication → URL Configuration**
    - Site URL: `https://SEU-DOMINIO`
    - Redirect URLs: `https://SEU-DOMINIO/auth/confirmar`

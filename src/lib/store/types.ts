@@ -1,4 +1,4 @@
-import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 
 /** Acesso a dados sempre restrito ao usuário logado. */
 export interface Store {
@@ -32,6 +32,11 @@ export interface Store {
   familiares(): Promise<Familiar[]>;
   criarFamiliar(nome: string, tokenHash: string): Promise<Familiar>;
   removerFamiliar(id: string): Promise<void>;
+  recados(limite?: number): Promise<Recado[]>;
+  criarRecado(autor: string, texto: string): Promise<Recado>;
+  removerRecado(id: string): Promise<void>;
+  /** só o celular da pessoa (cliente do servidor) consegue marcar como lido */
+  marcarRecadoLido(id: string): Promise<void>;
 }
 
 /** Números do negócio para o painel da Narvi (sem dados de saúde). */

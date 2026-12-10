@@ -31,6 +31,7 @@ beforeAll(async () => {
   await admin.query(readFileSync("supabase/migrations/0002_chamadas.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0004_cuidado.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0005_regras.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0006_recados.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -190,10 +191,26 @@ describe("regras e leis", () => {
   });
 });
 
+describe("recados da família", () => {
+  it("cada família só vê os seus recados e não marca como lido pelo banco", async () => {
+    await admin.query(`insert into recados (owner_id,autor,texto) values ($1,'Bia','oi mãe')`, [B]);
+    await como(A, (c) => c.query(`insert into recados (owner_id,autor,texto) values ($1,'Ana','bom dia')`, [A]));
+    const a = (await como(A, (c) => c.query("select texto from recados"))) as { rows: { texto: string }[] };
+    expect(a.rows.map((r) => r.texto)).toEqual([]); // transação desfeita: o recado da Ana não ficou
+    await expect(como(A, (c) => c.query(`insert into recados (owner_id,autor,texto) values ($1,'Ana','x')`, [B]))).rejects.toThrow(/row-level security/);
+    await expect(como(A, (c) => c.query(`insert into recados (owner_id,autor,texto,lido_em) values ($1,'Ana','x',now())`, [A]))).rejects.toThrow(/row-level security/);
+    const up = (await como(B, (c) => c.query(`update recados set lido_em=now()`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+    const del = (await como(A, (c) => c.query(`delete from recados`))) as { rowCount: number };
+    expect(del.rowCount).toBe(0);
+    await expect(admin.query(`insert into recados (owner_id,autor,texto) values ($1,'Ana',$2)`, [A, "x".repeat(281)])).rejects.toThrow(/check constraint/);
+  });
+});
+
 describe("exclusão de conta (LGPD)", () => {
   it("apagar o usuário apaga todos os dados dele", async () => {
     await admin.query("delete from auth.users where id=$1", [B]);
-    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push", "atendimentos", "familiares"]) {
+    for (const t of ["perfis", "ligacoes", "assinaturas", "aparelhos", "chamadas", "tomadas", "familia_push", "atendimentos", "familiares", "recados"]) {
       const col = t === "perfis" ? "id" : "owner_id";
       const r = await admin.query(`select count(*)::int n from ${t} where ${col}=$1`, [B]);
       expect(r.rows[0].n).toBe(0);

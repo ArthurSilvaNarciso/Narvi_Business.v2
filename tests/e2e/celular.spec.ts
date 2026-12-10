@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 /** Ligação grátis pelo app: a família cria o link, o celular do idoso ativa e conversa com a Clara. */
@@ -172,6 +173,29 @@ test("família liga os alertas no próprio celular", async () => {
   expect(ruim.status()).toBe(400);
   expect((await idoso.request.post("/api/familia/push", { data: { endpoint: ENDPOINT, keys: CHAVES } })).status()).toBe(401);
   await shot(familia, "28-familia-ajustes");
+});
+
+test("família manda recado, a Clara mostra no celular e a família vê que foi lido", async () => {
+  await familia.goto("/app");
+  await familia.getByText("Mandar recado para Seu Antônio").click();
+  await expect(familia).toHaveURL(/\/app\/recados/);
+  await familia.getByLabel("Recado para Seu Antônio").fill("Pai, passo aí no domingo. Te amo.");
+  await familia.getByRole("button", { name: "Enviar recado" }).click();
+  await expect(familia.getByText("Pai, passo aí no domingo. Te amo.").first()).toBeVisible();
+  await idoso.goto("/c");
+  const card = idoso.getByRole("region", { name: "Recado de Carlos" });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("button", { name: "Ouvir recado" })).toBeVisible();
+  await shot(idoso, "29-idoso-recado");
+  await idoso.emulateMedia({ reducedMotion: "reduce" });
+  const ax = await new AxeBuilder({ page: idoso }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(ax.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
+  await expect.poll(async () => {
+    await familia.goto("/app/recados");
+    return familia.getByText(/Lido às/).count();
+  }).toBeGreaterThan(0);
+  // o celular não marca recado de outra família
+  expect((await idoso.request.post("/api/aparelho/recado-lido", { data: { id: "3f1c2a9e-4b7d-4e2a-9c1d-7a2b3c4d5e6f" } })).ok()).toBe(true);
 });
 
 test("remover o celular desliga o link na hora", async () => {

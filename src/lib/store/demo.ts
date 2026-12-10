@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { idAleatorio, novoProtocolo } from "@/lib/security/crypto";
 import { PLANOS } from "@/lib/types";
-import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
+import type { Aparelho, Assinatura, Atendimento, Chamada, Familiar, PushSub, Recado, Tomada, Consentimento, Contato, Idoso, Ligacao, Mensagem, Perfil, Remedio } from "@/lib/types";
 import type { AdminStore, PainelResumo, Store } from "./types";
 
 /**
@@ -27,6 +27,7 @@ interface Conta {
   familiaPush?: { id: string; push: PushSub }[];
   atendimentos?: (Atendimento & { email: string | null })[];
   familiares?: (Familiar & { token_hash: string })[];
+  recados?: Recado[];
 }
 interface Db { users: DemoUser[]; contas: Record<string, Conta>; segredo: string; config?: Record<string, string>; acessos?: { evento: string; owner_id: string | null; ip: string; criado_em: string }[] }
 
@@ -132,6 +133,16 @@ export function demoStore(uid: string): Store {
       return pub;
     },
     async removerFamiliar(id) { const c = conta(); c.familiares = (c.familiares ?? []).filter((f) => f.id !== id); gravar(); },
+    async recados(limite = 20) { return [...(conta().recados ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, limite); },
+    async criarRecado(autor, texto) {
+      const c = conta();
+      const r = { id: crypto.randomUUID(), autor, texto, criado_em: agora(), lido_em: null };
+      c.recados = [...(c.recados ?? []), r].slice(-200);
+      gravar();
+      return r;
+    },
+    async removerRecado(id) { const c = conta(); c.recados = (c.recados ?? []).filter((r) => r.id !== id); gravar(); },
+    async marcarRecadoLido(id) { const r = (conta().recados ?? []).find((x) => x.id === id); if (r && !r.lido_em) { r.lido_em = agora(); gravar(); } },
   };
 }
 

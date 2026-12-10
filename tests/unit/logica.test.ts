@@ -139,4 +139,11 @@ describe("Clara sem IA reage ao que ouviu", () => {
     const f3 = falaRoteiro(idoso, remedios, contatos, [{ quem: "clara", texto: f1 }, { quem: "idoso", texto: "bem" }, { quem: "clara", texto: f2 }, { quem: "idoso", texto: "tudo certo" }], 10 * 60);
     expect(f3).toContain("remédio das 8h, Losartana 50 mg");
   });
+  it("lê o recado da família logo no começo, só uma vez", () => {
+    const rec = [{ autor: "Marta", texto: "Te amo, mãe" }];
+    const f1 = falaRoteiro(idoso, remedios, contatos, [], 10 * 60, rec);
+    expect(f1).toContain('chegou um recado de Marta: "Te amo, mãe"');
+    const f2 = falaRoteiro(idoso, remedios, contatos, [{ quem: "clara", texto: f1 }, { quem: "idoso", texto: "que bom" }], 10 * 60, rec);
+    expect(f2).not.toContain("chegou um recado");
+  });
 });

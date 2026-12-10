@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServico } from "@/lib/supabase/server";
 import { novoProtocolo } from "@/lib/security/crypto";
-import { PLANOS, type Aparelho, type Assinatura, type Atendimento, type Chamada, type Familiar, type Ligacao, type PushSub, type Tomada } from "@/lib/types";
+import { PLANOS, type Aparelho, type Assinatura, type Atendimento, type Chamada, type Familiar, type Ligacao, type PushSub, type Recado, type Tomada } from "@/lib/types";
 import type { AdminStore, PainelResumo, Store } from "./types";
 
 const hm = (t: string | null | undefined) => (t ? String(t).slice(0, 5) : "");
@@ -150,6 +150,24 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
     async removerFamiliar(id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return;
       falhou((await sb.from("familiares").delete().eq("owner_id", uid).eq("id", id)).error);
+    },
+    async recados(limite = 20) {
+      const { data, error } = await sb.from("recados").select("id,autor,texto,criado_em,lido_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(limite);
+      falhou(error);
+      return (data ?? []) as Recado[];
+    },
+    async criarRecado(autor, texto) {
+      const { data, error } = await sb.from("recados").insert({ owner_id: uid, autor, texto }).select("id,autor,texto,criado_em,lido_em").single();
+      falhou(error);
+      return data as Recado;
+    },
+    async removerRecado(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("recados").delete().eq("owner_id", uid).eq("id", id)).error);
+    },
+    async marcarRecadoLido(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+      falhou((await sb.from("recados").update({ lido_em: new Date().toISOString() }).eq("owner_id", uid).eq("id", id).is("lido_em", null)).error);
     },
   };
 }

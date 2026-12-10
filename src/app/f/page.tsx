@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { AlertTriangle, Check, Phone } from "lucide-react";
 import { Clara } from "@/components/Clara";
 import { AlertasNesteCelular } from "@/app/app/ajustes/alertas";
+import { NovoRecado } from "@/app/app/recados/form";
+import { mandarRecadoFamiliar } from "./actions";
 import { familiarAtual } from "@/lib/auth/familiar";
 import { nomeCurto } from "@/lib/clara/engine";
 import { diaBR, fmtHora, horaBR, rotuloDia } from "@/lib/datas";
@@ -72,6 +74,11 @@ export default async function Familiar({ searchParams }: { searchParams: Promise
 
       <section className="mt-3 rounded-[24px] bg-surface p-5">
         <AlertasNesteCelular chavePublica={chave} endpoint="/api/familiar/push" />
+      </section>
+
+      <section className="mt-6" aria-labelledby="recado">
+        <h2 id="recado" className="font-display mb-2 px-1 text-[22px] font-[720]">Mandar recado</h2>
+        <NovoRecado pessoa={nome} acao={mandarRecadoFamiliar} />
       </section>
 
       {ultima && (

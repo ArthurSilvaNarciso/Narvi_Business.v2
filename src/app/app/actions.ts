@@ -8,6 +8,7 @@ import { admin, COOKIE_DEMO, exigirSessao, ipHash } from "@/lib/auth/session";
 import { nomeCurto } from "@/lib/clara/engine";
 import { env, isDemo } from "@/lib/env";
 import { tocarFamilia, toqueDaClara } from "@/lib/push/enviar";
+import { enviarRecado } from "@/lib/recados/enviar";
 import { limitar } from "@/lib/security/ratelimit";
 import { novoToken, sha256Hex } from "@/lib/security/crypto";
 import { cancelarAssinaturaMP, criarAssinatura } from "@/lib/integrations/mercadopago";
@@ -209,4 +210,26 @@ export async function removerFamiliarLink(id: string) {
   await s.store.removerFamiliar(id);
   await s.store.auditar("familiar_removido");
   revalidatePath("/app/ajustes/familia");
+}
+
+// ── Recados para a pessoa acompanhada ──
+export type EstadoRecado = { erro?: string; ok?: string } | undefined;
+const textoRecado = z.string().trim().min(1, "Escreva o recado.").max(280, "Até 280 letras.");
+
+export async function mandarRecado(_: EstadoRecado, fd: FormData): Promise<EstadoRecado> {
+  const s = await exigirSessao();
+  const t = textoRecado.safeParse(String(fd.get("texto") ?? "").replace(/[\u0000-\u0009\u000b-\u001f]/g, ""));
+  if (!t.success) return { erro: msg(t.error) };
+  if (!limitar("recado:" + s.usuario.id, 30, 24 * 60 * 60 * 1000).ok) return { erro: "Muitos recados hoje. Tente amanhã." };
+  const perfil = await s.store.perfil();
+  await enviarRecado(s.store, (perfil?.nome || "Família").split(" ")[0], t.data);
+  revalidatePath("/app", "layout");
+  return { ok: "Recado enviado." };
+}
+
+export async function apagarRecado(id: string) {
+  const s = await exigirSessao();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await s.store.removerRecado(id);
+  revalidatePath("/app/recados");
 }

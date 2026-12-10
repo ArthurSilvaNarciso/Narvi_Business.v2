@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, BellRing, Check, ChevronRight, Phone, PlayCircle } from "lucide-react";
+import { AlertTriangle, BellRing, Check, ChevronRight, MessageCircleHeart, Phone, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clara } from "@/components/Clara";
@@ -23,7 +23,8 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
   if (!idoso) redirect("/app/boas-vindas");
   const agora = new Date();
   const hoje = diaBR(agora);
-  const tomadas = await store.tomadas(hoje);
+  const [tomadas, recados] = await Promise.all([store.tomadas(hoje), store.recados(1)]);
+  const recado = recados[0];
   const celularAtivo = aparelhos.some((a) => a.push);
   const bemVindo = (await searchParams)["bem-vindo"];
   const nome = idoso.apelido || idoso.nome.split(" ")[0];
@@ -98,6 +99,17 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
           </ButtonLink>
         </div>
       </section>
+
+      <Link href="/app/recados" className="toque mx-4 mt-3 flex items-center gap-3 rounded-[22px] bg-surface p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><MessageCircleHeart className="size-6" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-semibold">Mandar recado para {nome}</p>
+          <p className="truncate text-[14px] text-label-2">
+            {recado ? (recado.lido_em ? `Lido às ${horaBR(new Date(recado.lido_em))}: “${recado.texto}”` : `Enviado: “${recado.texto}”`) : "A Clara lê para ela em voz alta"}
+          </p>
+        </div>
+        <ChevronRight className="size-5 shrink-0 text-label-3" />
+      </Link>
 
       {alerta && (
         <Link href={`/app/ligacoes/${alerta.id}`} className={clsx("toque mx-4 mt-3 flex items-center gap-3 rounded-[22px] p-4", alerta.nivel === "urg" ? "bg-danger text-white" : "bg-warn-soft text-label")}>

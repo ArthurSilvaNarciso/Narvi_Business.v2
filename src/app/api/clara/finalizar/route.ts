@@ -79,6 +79,10 @@ export async function POST(req: Request) {
       const ch = (await s.store.chamadas(dia)).find((c) => c.turno === turno);
       await admin.salvarChamada(s.ownerId, { dia, turno, tentativas: ch?.tentativas ?? 0, ultima_em: ch?.ultima_em ?? null, atendida: true, aviso_enviado: ch?.aviso_enviado ?? false });
     }
+    if (real && atendeu) {
+      // recados contados na ligação contam como lidos
+      for (const rc of (await s.store.recados(5)).filter((x) => !x.lido_em && Date.now() - Date.parse(x.criado_em) < 864e5)) await s.store.marcarRecadoLido(rc.id);
+    }
     if (real) {
       const titulo = r.nivel === "urg" ? `URGENTE: ${nome}` : r.nivel === "warn" ? `Atenção: ${nome}` : `Clara falou com ${nome}`;
       await avisarFamilia(s.store, { titulo, corpo: r.resumo.slice(0, 200), url: `/app/ligacoes/${lig.id}`, tag: "resumo", insistente: r.nivel === "urg" });

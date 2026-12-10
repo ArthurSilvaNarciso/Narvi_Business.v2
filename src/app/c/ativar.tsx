@@ -48,10 +48,9 @@ export function AtivarLigacoes({ chavePublica }: { chavePublica: string }) {
 
   if (estado === "ativo")
     return (
-      <div className={caixa} role="status">
-        <p className="flex items-center gap-3 text-[21px] font-semibold text-brand-ink-soft"><CheckCircle2 className="size-8 shrink-0 text-brand" /> Tudo pronto</p>
-        <p className="mt-2 text-[18px] leading-snug text-label-2">Na hora marcada, o celular toca.</p>
-      </div>
+      <p role="status" className="mt-5 flex items-center gap-2 px-1 text-[17px] font-medium text-label-2">
+        <CheckCircle2 className="size-6 shrink-0 text-brand" /> Ligações ativadas neste celular
+      </p>
     );
 
   if (estado === "instalar-iphone")

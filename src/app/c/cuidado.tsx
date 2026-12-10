@@ -105,7 +105,7 @@ export function BotaoAjuda({ familia }: { familia: string }) {
     );
 
   return (
-    <button onClick={() => setFase("confirmar")} className="flex h-[64px] w-full items-center justify-center gap-3 rounded-full border-2 border-danger text-[20px] font-semibold text-danger active:bg-danger-soft">
+    <button onClick={() => setFase("confirmar")} className="flex h-[64px] w-full items-center justify-center gap-3 rounded-full border-2 border-danger text-[20px] font-bold text-danger active:bg-danger-soft">
       <HeartHandshake className="size-7" /> Preciso de ajuda
     </button>
   );

@@ -289,7 +289,7 @@ export function CallScreen({ nome, familia, exemplo, ia, modo = "familia" }: { n
             <div className="mb-7 flex justify-between">
               {[
                 { on: !teclado ? false : true, fn: () => setTeclado(!teclado), Icon: Keyboard, label: "Teclado", hide: exemplo },
-                { on: ouvindo, fn: microfone, Icon: ouvindo ? Mic : temMic ? Mic : MicOff, label: ouvindo ? "Ouvindo…" : "Falar", hide: exemplo, big: true },
+                { on: ouvindo, fn: microfone, Icon: ouvindo ? Mic : temMic ? Mic : MicOff, label: ouvindo ? "Ouvindo…" : real ? "Toque e fale" : "Falar", hide: exemplo, big: true },
                 { on: !som, fn: () => setSom(!som), Icon: som ? Volume2 : VolumeX, label: som ? "Áudio" : "Mudo" },
               ].map((b) => (
                 <button key={b.label} onClick={b.fn} disabled={b.hide || (b.big && pensando)} className={clsx("flex w-20 flex-col items-center gap-2 text-[12.5px] text-white/80 disabled:opacity-30", b.hide && "invisible")} aria-pressed={b.on}>

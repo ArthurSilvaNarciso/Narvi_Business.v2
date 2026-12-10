@@ -36,8 +36,10 @@ export async function POST(req: Request) {
     }, []);
     if (alternadas[alternadas.length - 1].role !== "user") alternadas.push({ role: "user", content: "(silêncio)" });
 
-    const ia = await claude(promptClara(idoso, remedios, contatos), alternadas);
-    const texto = (ia ?? falaRoteiro(idoso, remedios, contatos, falas)).replace(/[*_#`]/g, "").slice(0, 400);
+    // recados da família das últimas 24 h: a Clara conta logo no começo
+    const recados = (await s.store.recados(5)).filter((r) => Date.now() - Date.parse(r.criado_em) < 864e5).reverse();
+    const ia = await claude(promptClara(idoso, remedios, contatos, new Date(), recados), alternadas);
+    const texto = (ia ?? falaRoteiro(idoso, remedios, contatos, falas, undefined, recados)).replace(/[*_#`]/g, "").slice(0, 400);
     return json({ texto: texto.replace("[FIM]", "").trim(), fim: texto.includes("[FIM]"), fonte: ia ? "ia" : "roteiro" });
   } catch (e) {
     if (e instanceof ErroHttp) return erro(e.message, e.status);

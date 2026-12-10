@@ -160,3 +160,12 @@ export interface Familiar {
   criado_em: string;
   visto_em: string | null;
 }
+
+/** Recado curto da família, mostrado e lido em voz alta no celular da pessoa acompanhada. */
+export interface Recado {
+  id: string;
+  autor: string;
+  texto: string;
+  criado_em: string;
+  lido_em: string | null;
+}
