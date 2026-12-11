@@ -152,12 +152,12 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
       falhou((await sb.from("familiares").delete().eq("owner_id", uid).eq("id", id)).error);
     },
     async recados(limite = 20) {
-      const { data, error } = await sb.from("recados").select("id,autor,texto,criado_em,lido_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(limite);
+      const { data, error } = await sb.from("recados").select("id,autor,texto,criado_em,lido_em,resposta,respondido_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(limite);
       falhou(error);
       return (data ?? []) as Recado[];
     },
     async criarRecado(autor, texto) {
-      const { data, error } = await sb.from("recados").insert({ owner_id: uid, autor, texto }).select("id,autor,texto,criado_em,lido_em").single();
+      const { data, error } = await sb.from("recados").insert({ owner_id: uid, autor, texto }).select("id,autor,texto,criado_em,lido_em,resposta,respondido_em").single();
       falhou(error);
       return data as Recado;
     },
@@ -168,6 +168,13 @@ export function supabaseStore(sb: SupabaseClient, uid: string): Store {
     async marcarRecadoLido(id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return;
       falhou((await sb.from("recados").update({ lido_em: new Date().toISOString() }).eq("owner_id", uid).eq("id", id).is("lido_em", null)).error);
+    },
+    async responderRecado(id, resposta) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+      const agora = new Date().toISOString();
+      const { data, error } = await sb.from("recados").update({ resposta, respondido_em: agora }).eq("owner_id", uid).eq("id", id).is("respondido_em", null).select("id,autor,texto,criado_em,lido_em,resposta,respondido_em").maybeSingle();
+      falhou(error);
+      return (data ?? null) as Recado | null;
     },
     async memorias() {
       const { data, error } = await sb.from("memorias").select("id,tipo,texto,busca,fonte,criado_em").eq("owner_id", uid).order("criado_em", { ascending: false }).limit(200);

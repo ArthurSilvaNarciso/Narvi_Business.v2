@@ -169,6 +169,9 @@ export interface Recado {
   texto: string;
   criado_em: string;
   lido_em: string | null;
+  /** resposta de um toque da pessoa acompanhada */
+  resposta?: string | null;
+  respondido_em?: string | null;
 }
 
 /** O que a Clara sabe sobre a pessoa: aprendeu nas conversas ou a família contou. */

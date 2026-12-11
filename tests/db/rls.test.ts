@@ -33,6 +33,7 @@ beforeAll(async () => {
   await admin.query(readFileSync("supabase/migrations/0005_regras.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0006_recados.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0007_voz.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0008_respostas.sql", "utf8"));
   await admin.query(
     `insert into auth.users (id,email,raw_user_meta_data) values ($1,'a@x.com','{"nome":"Ana","whatsapp":"5524999990000"}'),($2,'b@x.com','{"nome":"Bia","whatsapp":"<script>"}')`,
     [A, B],
@@ -205,6 +206,15 @@ describe("recados da família", () => {
     const del = (await como(A, (c) => c.query(`delete from recados`))) as { rowCount: number };
     expect(del.rowCount).toBe(0);
     await expect(admin.query(`insert into recados (owner_id,autor,texto) values ($1,'Ana',$2)`, [A, "x".repeat(281)])).rejects.toThrow(/check constraint/);
+  });
+
+  it("a família não inventa a resposta da pessoa", async () => {
+    await expect(como(A, (c) => c.query(`insert into recados (owner_id,autor,texto,resposta) values ($1,'Ana','x','Estou bem')`, [A]))).rejects.toThrow(/row-level security/);
+    await expect(como(A, (c) => c.query(`insert into recados (owner_id,autor,texto,respondido_em) values ($1,'Ana','x',now())`, [A]))).rejects.toThrow(/row-level security/);
+    await admin.query(`insert into recados (owner_id,autor,texto) values ($1,'Ana','oi pai')`, [A]);
+    const up = (await como(A, (c) => c.query(`update recados set resposta='Estou bem'`))) as { rowCount: number };
+    expect(up.rowCount).toBe(0);
+    await expect(admin.query(`update recados set resposta=$1 where owner_id=$2`, ["x".repeat(81), A])).rejects.toThrow(/check constraint/);
   });
 });
 

@@ -19,7 +19,7 @@ export default async function Recados() {
       <div className="enter px-4 pb-8">
         <div className="mb-4 flex items-center gap-3 px-1">
           <Clara size={44} />
-          <p className="text-[15px] leading-snug text-label-2">O recado aparece grande no celular de {pessoa} e eu leio em voz alta na próxima ligação.</p>
+          <p className="text-[15px] leading-snug text-label-2">O recado aparece grande no celular de {pessoa}, que pode responder com um toque. Eu também leio em voz alta na próxima ligação.</p>
         </div>
         <NovoRecado pessoa={pessoa} acao={mandarRecado} />
 
@@ -39,6 +39,15 @@ export default async function Recados() {
                     <button aria-label="Apagar recado" className="grid size-8 place-items-center rounded-full text-label-3 hover:text-danger"><Trash2 className="size-4" /></button>
                   </form>
                 </div>
+                {r.resposta && (
+                  <div className="mt-2 flex flex-col items-start self-start">
+                    <div className="max-w-[88%] rounded-[22px] rounded-bl-[6px] bg-surface px-4 py-3 text-[16px] leading-snug shadow-[var(--shadow-card)]">
+                      <span className="block text-[12.5px] font-semibold text-brand">{pessoa} respondeu</span>
+                      {r.resposta}
+                    </div>
+                    {r.respondido_em && <span className="mt-1 pl-1 text-[12.5px] text-label-3">{rotuloDia(new Date(r.respondido_em))}, {horaBR(new Date(r.respondido_em))}</span>}
+                  </div>
+                )}
               </li>
             ))}
           </ol>

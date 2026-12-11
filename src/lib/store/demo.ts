@@ -139,13 +139,22 @@ export function demoStore(uid: string): Store {
     async recados(limite = 20) { return [...(conta().recados ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, limite); },
     async criarRecado(autor, texto) {
       const c = conta();
-      const r = { id: crypto.randomUUID(), autor, texto, criado_em: agora(), lido_em: null };
+      const r: Recado = { id: crypto.randomUUID(), autor, texto, criado_em: agora(), lido_em: null, resposta: null, respondido_em: null };
       c.recados = [...(c.recados ?? []), r].slice(-200);
       gravar();
       return r;
     },
     async removerRecado(id) { const c = conta(); c.recados = (c.recados ?? []).filter((r) => r.id !== id); gravar(); },
     async marcarRecadoLido(id) { const r = (conta().recados ?? []).find((x) => x.id === id); if (r && !r.lido_em) { r.lido_em = agora(); gravar(); } },
+    async responderRecado(id, resposta) {
+      const r = (conta().recados ?? []).find((x) => x.id === id);
+      if (!r || r.respondido_em) return null;
+      r.resposta = resposta;
+      r.respondido_em = agora();
+      r.lido_em ??= r.respondido_em;
+      gravar();
+      return r;
+    },
     async memorias() { return [...(conta().memorias ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)); },
     async criarMemoria(m) {
       const c = conta();

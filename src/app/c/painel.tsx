@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Volume2 } from "lucide-react";
+import { Check, Phone, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Clara } from "@/components/Clara";
 import { falar, pararFala } from "./voz";
@@ -55,12 +55,31 @@ export function ClaraFala({ titulo, linha, falaTexto }: { titulo: string; linha:
   );
 }
 
-/** Recado da família: grande, com "Ouvir", e marcado como lido quando aparece. */
-export function RecadoCard({ id, autor, texto, quando }: { id: string; autor: string; texto: string; quando: string }) {
+/** Recado da família: grande, com "Ouvir", e marcado como lido quando aparece. Responde com um toque. */
+export function RecadoCard({ id, autor, texto, quando, resposta, respostas }: { id: string; autor: string; texto: string; quando: string; resposta: string | null; respostas: readonly string[] }) {
   const [falando, setFalando] = useState(false);
+  const [enviada, setEnviada] = useState<string | null>(resposta);
+  const [enviando, setEnviando] = useState<string | null>(null);
+  const [erro, setErro] = useState("");
   useEffect(() => {
     fetch("/api/aparelho/recado-lido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {});
   }, [id]);
+
+  async function responder(r: string) {
+    setEnviando(r);
+    setErro("");
+    try {
+      const res = await fetch("/api/aparelho/recado-resposta", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, resposta: r }) });
+      if (!res.ok && res.status !== 409) throw new Error((await res.json().catch(() => ({}))).erro ?? "Não deu certo. Tente de novo.");
+      setEnviada(r);
+      navigator.vibrate?.(40);
+    } catch (e) {
+      setErro((e as Error).message);
+    } finally {
+      setEnviando(null);
+    }
+  }
+
   return (
     <section aria-label={`Recado de ${autor}`} className="mt-6 rounded-[26px] bg-[#fff4d6] p-5 text-[#2b2410] dark:bg-[#2b2410] dark:text-[#fff4d6]">
       <p className="text-[16px] font-semibold">Recado de {autor} · {quando}</p>
@@ -68,6 +87,48 @@ export function RecadoCard({ id, autor, texto, quando }: { id: string; autor: st
       <button type="button" onClick={() => (falando ? (pararFala(), setFalando(false)) : falar(`Recado de ${autor}: ${texto}`, () => setFalando(true), () => setFalando(false)))} className="toque mt-4 inline-flex h-14 items-center gap-2 rounded-full bg-[#2b2410] px-6 text-[18px] font-semibold text-[#fff4d6] dark:bg-[#fff4d6] dark:text-[#2b2410]">
         <Volume2 className="size-6" /> {falando ? "Parar" : "Ouvir recado"}
       </button>
+
+      {enviada ? (
+        <p role="status" className="mt-5 flex items-center gap-2 rounded-[18px] bg-white/70 px-4 py-3 text-[18px] font-semibold dark:bg-black/25">
+          <Check className="size-6 shrink-0 text-brand" /> Você respondeu: “{enviada}”. Avisamos {autor}.
+        </p>
+      ) : (
+        <div className="mt-5">
+          <p className="text-[18px] font-semibold">Responder para {autor} com um toque:</p>
+          <div className="mt-3 grid grid-cols-2 gap-2.5" role="group" aria-label={`Respostas para ${autor}`}>
+            {respostas.map((r) => (
+              <button key={r} type="button" onClick={() => responder(r)} disabled={enviando !== null} className="toque min-h-[60px] rounded-[18px] bg-white px-3 py-2 text-[18px] leading-tight font-semibold text-[#2b2410] shadow-[0_1px_0_rgba(43,36,16,.12)] disabled:opacity-60 dark:bg-[#3a3118] dark:text-[#fff4d6]">
+                {enviando === r ? "Enviando…" : r}
+              </button>
+            ))}
+          </div>
+          {erro && <p role="alert" className="mt-2 text-[17px] text-danger">{erro}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Ligar para alguém da família com um toque (ligação comum do celular). */
+export function LigarFamilia({ contatos }: { contatos: { nome: string; parentesco: string; tel: string }[] }) {
+  if (!contatos.length) return null;
+  return (
+    <section className="mt-8" aria-labelledby="ligar-titulo">
+      <h2 id="ligar-titulo" className="font-display text-[26px] font-[760]">Ligar para a família</h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {contatos.map((c) => (
+          <li key={c.tel}>
+            <a href={`tel:${c.tel}`} className="toque flex items-center gap-4 rounded-[24px] bg-surface p-4 shadow-[var(--shadow-card)]">
+              <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-ceu-soft font-display text-[24px] font-[780] text-ceu">{c.nome.slice(0, 1).toUpperCase()}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[21px] leading-tight font-semibold break-words">{c.nome}</span>
+                {c.parentesco && <span className="block text-[17px] text-label-2">{c.parentesco}</span>}
+              </span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand text-brand-ink"><Phone className="size-7" /><span className="sr-only">Ligar para {c.nome}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

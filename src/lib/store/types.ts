@@ -37,6 +37,8 @@ export interface Store {
   removerRecado(id: string): Promise<void>;
   /** só o celular da pessoa (cliente do servidor) consegue marcar como lido */
   marcarRecadoLido(id: string): Promise<void>;
+  /** só o celular da pessoa: responde uma vez; devolve o recado respondido ou null */
+  responderRecado(id: string, resposta: string): Promise<Recado | null>;
   memorias(): Promise<Memoria[]>;
   criarMemoria(m: { tipo: TipoMemoria; texto: string; busca?: string | null; fonte: Memoria["fonte"] }): Promise<Memoria>;
   removerMemoria(id: string): Promise<void>;

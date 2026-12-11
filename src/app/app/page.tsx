@@ -129,7 +129,7 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ "
       </div>
       {recado && (
         <p className="mx-5 mt-2 truncate text-[14px] text-label-2">
-          {recado.lido_em ? <><Check className="mr-1 inline size-4 text-brand" />Recado lido às {horaBR(new Date(recado.lido_em))}</> : "Recado enviado, ainda não lido"}: “{recado.texto}”
+          {recado.resposta ? <><Check className="mr-1 inline size-4 text-brand" />{nome} respondeu “{recado.resposta}”</> : recado.lido_em ? <><Check className="mr-1 inline size-4 text-brand" />Recado lido às {horaBR(new Date(recado.lido_em))}: “{recado.texto}”</> : <>Recado enviado, ainda não lido: “{recado.texto}”</>}
         </p>
       )}
 

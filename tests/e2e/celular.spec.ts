@@ -198,6 +198,28 @@ test("família manda recado, a Clara mostra no celular e a família vê que foi 
   expect((await idoso.request.post("/api/aparelho/recado-lido", { data: { id: "3f1c2a9e-4b7d-4e2a-9c1d-7a2b3c4d5e6f" } })).ok()).toBe(true);
 });
 
+test("a pessoa responde o recado com um toque e liga para a família", async () => {
+  await idoso.goto("/c");
+  const card = idoso.getByRole("region", { name: "Recado de Carlos" });
+  await card.getByRole("button", { name: "Também te amo" }).click();
+  await expect(card.getByRole("status")).toContainText("Você respondeu: “Também te amo”");
+  await idoso.reload();
+  await expect(idoso.getByRole("region", { name: "Recado de Carlos" }).getByRole("status")).toBeVisible();
+  // ligar para a família: ligação comum, com o número da família
+  const ligar = idoso.getByRole("link", { name: /Ligar para / }).first();
+  await expect(ligar).toHaveAttribute("href", /^tel:\+\d{11,}$/);
+  await shot(idoso, "30-idoso-respondeu");
+  // só respostas da lista, uma vez, e só do celular ativado
+  expect((await idoso.request.post("/api/aparelho/recado-resposta", { data: { id: "3f1c2a9e-4b7d-4e2a-9c1d-7a2b3c4d5e6f", resposta: "Mande dinheiro" } })).status()).toBe(400);
+  expect((await idoso.request.post("/api/aparelho/recado-resposta", { data: { id: "3f1c2a9e-4b7d-4e2a-9c1d-7a2b3c4d5e6f", resposta: "Estou bem" } })).status()).toBe(409);
+  expect((await familia.request.post("/api/aparelho/recado-resposta", { data: { id: "3f1c2a9e-4b7d-4e2a-9c1d-7a2b3c4d5e6f", resposta: "Estou bem" } })).status()).toBe(401);
+  await familia.goto("/app/recados");
+  await expect(familia.getByText("Seu Antônio respondeu")).toBeVisible();
+  await expect(familia.getByText("Também te amo")).toBeVisible();
+  await familia.goto("/app");
+  await expect(familia.getByText(/respondeu “Também te amo”/)).toBeVisible();
+});
+
 test("remover o celular desliga o link na hora", async () => {
   await familia.goto("/app/ajustes/aparelho");
   await familia.getByRole("button", { name: /^Remover / }).click();

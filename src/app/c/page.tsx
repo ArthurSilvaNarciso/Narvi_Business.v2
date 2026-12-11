@@ -10,7 +10,8 @@ import { minutos } from "@/lib/push/agenda";
 import { vapid } from "@/lib/push/enviar";
 import { AceiteIdoso } from "./aceite";
 import { Jardim } from "./jardim";
-import { ClaraFala, LetraMaior, RecadoCard, Relogio } from "./painel";
+import { ClaraFala, LetraMaior, LigarFamilia, RecadoCard, Relogio } from "./painel";
+import { RESPOSTAS } from "@/lib/recados/respostas";
 import { AtivarLigacoes } from "./ativar";
 import { BotaoAjuda, RemediosHoje } from "./cuidado";
 
@@ -55,6 +56,8 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
   ]);
   const nome = idoso ? nomeCurto(idoso) : "";
   const familia = contatos[0]?.nome ?? "sua família";
+  // até 3 pessoas, na ordem que a família escolheu; só números que dá para discar
+  const paraLigar = [...contatos].sort((x, y) => x.ordem - y.ordem).map((c) => ({ nome: c.nome, parentesco: c.parentesco, tel: "+" + c.whatsapp.replace(/\D/g, "") })).filter((c) => c.tel.length >= 11).slice(0, 3);
   const agoraMin = minutosAgoraBR(agora);
   const itens = remedios.map((r) => {
     const t = tomadas.find((x) => x.nome === r.nome && x.horario === r.horario);
@@ -101,9 +104,10 @@ export default async function CelularDoIdoso({ searchParams }: { searchParams: P
 
       {a.aceite ? (
         <>
-          {recado && <RecadoCard id={recado.id} autor={recado.autor} texto={recado.texto} quando={`${rotuloDia(new Date(recado.criado_em)).toLowerCase()}, ${horaBR(new Date(recado.criado_em))}`} />}
+          {recado && <RecadoCard id={recado.id} autor={recado.autor} texto={recado.texto} quando={`${rotuloDia(new Date(recado.criado_em)).toLowerCase()}, ${horaBR(new Date(recado.criado_em))}`} resposta={recado.resposta ?? null} respostas={RESPOSTAS} />}
           <AtivarLigacoes chavePublica={chave} />
           <RemediosHoje itens={itens} />
+          <LigarFamilia contatos={paraLigar} />
           <Jardim dias={semana} />
         </>
       ) : (
