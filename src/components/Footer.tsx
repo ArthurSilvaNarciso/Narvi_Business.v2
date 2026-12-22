@@ -23,7 +23,12 @@ export default function Footer() {
           <p className="text-xs sm:text-sm text-white/50">
             © {new Date().getFullYear()} narvi business. Todos os direitos reservados.
           </p>
-          <p className="text-xs sm:text-sm text-white/50">CNPJ 00.000.000/0001-00</p>
+          <div className="flex items-center gap-5">
+            <p className="text-xs sm:text-sm text-white/50">CNPJ 64.156.336/0001-20</p>
+            <a href="/admin" className="text-xs sm:text-sm text-white/40 hover:text-white transition-colors">
+              Área do administrador
+            </a>
+          </div>
         </div>
       </div>
     </footer>

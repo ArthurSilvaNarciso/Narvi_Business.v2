@@ -1,0 +1,15 @@
+{
+ "empresa": "Marcenaria Teste Planejados", "curto": "Marcenaria Teste", "artigo": "a",
+ "wordmark": "MARCENARIA TESTE", "wordmark_corte": 11,
+ "cidade": "Barbacena", "uf": "MG", "whatsapp": "32 99999-0000",
+ "endereco": "Rua Exemplo, 100 · Centro, Barbacena - MG", "horario": "Seg a sex, 8h às 18h",
+ "acento": "#1F6FEB", "cidades": ["Barbacena", "Antônio Carlos", "Alfredo Vasconcelos"],
+ "nota": "4,9", "n_avaliacoes": 27,
+ "fotos": ["01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg","07.jpg","08.jpg"],
+ "projetos": [
+  {"titulo": "Cozinha integrada", "ambiente": "Cozinha", "destaque": "Ilha", "foto": "01.jpg"},
+  {"titulo": "Painel de TV", "ambiente": "Sala", "destaque": "Ripado", "foto": "02.jpg"},
+  {"titulo": "Closet", "ambiente": "Closet", "destaque": "LED", "foto": "03.jpg"},
+  {"titulo": "Quarto de casal", "ambiente": "Quarto", "destaque": "Cabeceira", "foto": "05.jpg"}],
+ "avaliacoes": [{"texto": "Texto de teste um.", "autor": "Teste A"}, {"texto": "Texto de teste dois.", "autor": "Teste B"}]
+}
