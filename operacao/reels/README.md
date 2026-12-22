@@ -19,3 +19,13 @@ Motor: `reel.html` desenha cada quadro a partir de um roteiro JSON; `render_reel
 (problema → virada → como funciona → chamada). Nada de preço, número inventado, cliente ou
 depoimento inventado, logo de outra marca. Área segura: nada importante nos 300 px de baixo
 nem nos 150 px da direita (botões do Instagram).
+
+## Reel v2 (narração + trilha + motion) — padrão a partir de 22/12/2026
+
+`python build_reel2.py roteiro-queda.json saida.mp4` (ou `--quadros 1,5,9` para conferir antes).
+- Voz pt-BR: Piper (`pip install piper-tts --break-system-packages`), baixada sozinha do Hugging Face na 1ª vez. É voz sintética: ao postar, ligar "Rótulo de IA" no Instagram. Melhor ainda: a voz gravada do Arthur.
+- Cenas de `reel2.html`: `queda` (gráfico despencando, gancho de quebra de padrão), `titulo`, `busca` (Google no celular), `site` (site rolando no celular), `lista`, `zap` (conversa), `cta` (comentário digitando + mascote). Cada cena tem `fala`; a duração sai da fala.
+- Legenda palavra por palavra sincronizada, câmera com chicote/zoom/tremor, celular em 3D, partículas, impacto e whoosh nas trocas.
+- Áudio: trilha original gerada no script (sem direitos de terceiros), música abaixa sob a voz (sidechain), master -14 LUFS / -1 dBTP.
+- `agentes_reels.json`: os 117 papéis da linha de produção (pesquisa → pauta → gancho/roteiro → arte → voz → trilha → motion → qualidade → publicação → métricas).
+- Regras: nada de número, cliente ou depoimento inventado; demonstrações marcadas "Demonstração"; prévia grátis + R$ 500 + R$ 50/mês só quando citado certo.

@@ -1,0 +1,591 @@
+{
+ "total": 117,
+ "observacao": "Cada papel é uma função com entrega e critério próprios, executada em ordem pela linha de produção do agente de Reels (2 reels por dia).",
+ "papeis": [
+  {
+   "id": "R001",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Caçador de tendências do Instagram"
+  },
+  {
+   "id": "R002",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Caçador de tendências do TikTok"
+  },
+  {
+   "id": "R003",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Caçador de tendências do YouTube Shorts"
+  },
+  {
+   "id": "R004",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Leitor de áudios em alta (só para referência de ritmo)"
+  },
+  {
+   "id": "R005",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de ganchos virais"
+  },
+  {
+   "id": "R006",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de formatos que retêm"
+  },
+  {
+   "id": "R007",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de comentários do nicho"
+  },
+  {
+   "id": "R008",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de dores do marceneiro"
+  },
+  {
+   "id": "R009",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de dúvidas frequentes de clientes de planejados"
+  },
+  {
+   "id": "R010",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de concorrentes diretos"
+  },
+  {
+   "id": "R011",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de concorrentes indiretos"
+  },
+  {
+   "id": "R012",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de perfis de humor do nicho"
+  },
+  {
+   "id": "R013",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de datas e sazonalidade"
+  },
+  {
+   "id": "R014",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de notícias de negócios (gancho de contexto)"
+  },
+  {
+   "id": "R015",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de memes do momento"
+  },
+  {
+   "id": "R016",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Curador de repertório (biblioteca de referências)"
+  },
+  {
+   "id": "R017",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de métricas dos nossos reels"
+  },
+  {
+   "id": "R018",
+   "etapa": "1 Pesquisa e tendências",
+   "papel": "Analista de seguidores ganhos por reel"
+  },
+  {
+   "id": "R019",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Estrategista de pauta semanal"
+  },
+  {
+   "id": "R020",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Estrategista de alcance (público amplo)"
+  },
+  {
+   "id": "R021",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Estrategista de conversão (marceneiros)"
+  },
+  {
+   "id": "R022",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Estrategista de séries"
+  },
+  {
+   "id": "R023",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Planejador de calendário (2 por dia)"
+  },
+  {
+   "id": "R024",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Escolhedor de formato"
+  },
+  {
+   "id": "R025",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Definidor de objetivo do reel (alcance, envio, salvamento, DM)"
+  },
+  {
+   "id": "R026",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Guardião da oferta (prévia grátis, R$ 500 + R$ 50/mês)"
+  },
+  {
+   "id": "R027",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Guardião da verdade (nada inventado)"
+  },
+  {
+   "id": "R028",
+   "etapa": "2 Estratégia e pauta",
+   "papel": "Escolhedor de CTA e palavra-chave"
+  },
+  {
+   "id": "R029",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Criador de gancho de quebra de padrão"
+  },
+  {
+   "id": "R030",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Criador de gancho de curiosidade"
+  },
+  {
+   "id": "R031",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Criador de gancho de contraste"
+  },
+  {
+   "id": "R032",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Criador de gancho de ordem direta"
+  },
+  {
+   "id": "R033",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Criador de gancho de pergunta"
+  },
+  {
+   "id": "R034",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Juiz de ganchos (escolhe 1 de 5)"
+  },
+  {
+   "id": "R035",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Roteirista de história"
+  },
+  {
+   "id": "R036",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Roteirista de virada (engana no começo, revela depois)"
+  },
+  {
+   "id": "R037",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Roteirista de prova demonstrativa"
+  },
+  {
+   "id": "R038",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Roteirista de payoff"
+  },
+  {
+   "id": "R039",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Roteirista de CTA"
+  },
+  {
+   "id": "R040",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Enxugador de texto (100 a 130 palavras)"
+  },
+  {
+   "id": "R041",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Revisor de português"
+  },
+  {
+   "id": "R042",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Adaptador de linguagem de oficina"
+  },
+  {
+   "id": "R043",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Escritor de legenda do post"
+  },
+  {
+   "id": "R044",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Escolhedor de hashtags (3 a 5)"
+  },
+  {
+   "id": "R045",
+   "etapa": "3 Gancho e roteiro",
+   "papel": "Escritor do texto da capa"
+  },
+  {
+   "id": "R046",
+   "etapa": "4 Direção de arte",
+   "papel": "Diretor de arte"
+  },
+  {
+   "id": "R047",
+   "etapa": "4 Direção de arte",
+   "papel": "Guardião da marca Narvi (cores e logo)"
+  },
+  {
+   "id": "R048",
+   "etapa": "4 Direção de arte",
+   "papel": "Escolhedor de paleta por cena"
+  },
+  {
+   "id": "R049",
+   "etapa": "4 Direção de arte",
+   "papel": "Tipógrafo (títulos e legendas)"
+  },
+  {
+   "id": "R050",
+   "etapa": "4 Direção de arte",
+   "papel": "Diretor de cena 3D (celular, câmera, profundidade)"
+  },
+  {
+   "id": "R051",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de mockups de celular"
+  },
+  {
+   "id": "R052",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de gráficos e dados animados"
+  },
+  {
+   "id": "R053",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de ícones e setas"
+  },
+  {
+   "id": "R054",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer do mascote camaleão"
+  },
+  {
+   "id": "R055",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de capa (thumbnail)"
+  },
+  {
+   "id": "R056",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de transições"
+  },
+  {
+   "id": "R057",
+   "etapa": "4 Direção de arte",
+   "papel": "Designer de fundos e partículas"
+  },
+  {
+   "id": "R058",
+   "etapa": "4 Direção de arte",
+   "papel": "Verificador de área segura da interface"
+  },
+  {
+   "id": "R059",
+   "etapa": "5 Narração e voz",
+   "papel": "Diretor de voz"
+  },
+  {
+   "id": "R060",
+   "etapa": "5 Narração e voz",
+   "papel": "Narrador pt-BR"
+  },
+  {
+   "id": "R061",
+   "etapa": "5 Narração e voz",
+   "papel": "Ajustador de velocidade (160 a 180 palavras/min)"
+  },
+  {
+   "id": "R062",
+   "etapa": "5 Narração e voz",
+   "papel": "Ajustador de pausas e respiração"
+  },
+  {
+   "id": "R063",
+   "etapa": "5 Narração e voz",
+   "papel": "Revisor de pronúncia (MDF, Promob, nomes de cidades)"
+  },
+  {
+   "id": "R064",
+   "etapa": "5 Narração e voz",
+   "papel": "Sincronizador de legenda palavra por palavra"
+  },
+  {
+   "id": "R065",
+   "etapa": "5 Narração e voz",
+   "papel": "Conferente de sotaque"
+  },
+  {
+   "id": "R066",
+   "etapa": "5 Narração e voz",
+   "papel": "Responsável pelo rótulo de IA"
+  },
+  {
+   "id": "R067",
+   "etapa": "6 Trilha e som",
+   "papel": "Compositor da trilha original"
+  },
+  {
+   "id": "R068",
+   "etapa": "6 Trilha e som",
+   "papel": "Designer de batida"
+  },
+  {
+   "id": "R069",
+   "etapa": "6 Trilha e som",
+   "papel": "Designer de impacto no gancho"
+  },
+  {
+   "id": "R070",
+   "etapa": "6 Trilha e som",
+   "papel": "Designer de whoosh das transições"
+  },
+  {
+   "id": "R071",
+   "etapa": "6 Trilha e som",
+   "papel": "Designer de efeitos de interface (clique, notificação)"
+  },
+  {
+   "id": "R072",
+   "etapa": "6 Trilha e som",
+   "papel": "Mixador (música 12 a 18 dB abaixo da voz)"
+  },
+  {
+   "id": "R073",
+   "etapa": "6 Trilha e som",
+   "papel": "Engenheiro de ducking"
+  },
+  {
+   "id": "R074",
+   "etapa": "6 Trilha e som",
+   "papel": "Masterizador (-14 LUFS, -1 dBTP)"
+  },
+  {
+   "id": "R075",
+   "etapa": "6 Trilha e som",
+   "papel": "Guardião de licença musical"
+  },
+  {
+   "id": "R076",
+   "etapa": "7 Motion e edição",
+   "papel": "Editor-chefe"
+  },
+  {
+   "id": "R077",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de títulos 3D"
+  },
+  {
+   "id": "R078",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de câmera (zoom, chicote, tremor)"
+  },
+  {
+   "id": "R079",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de celular"
+  },
+  {
+   "id": "R080",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de gráficos"
+  },
+  {
+   "id": "R081",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de listas"
+  },
+  {
+   "id": "R082",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de conversa de WhatsApp"
+  },
+  {
+   "id": "R083",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de digitação"
+  },
+  {
+   "id": "R084",
+   "etapa": "7 Motion e edição",
+   "papel": "Animador de CTA"
+  },
+  {
+   "id": "R085",
+   "etapa": "7 Motion e edição",
+   "papel": "Controlador de ritmo (troca visual a cada 1,5 a 3 s)"
+  },
+  {
+   "id": "R086",
+   "etapa": "7 Motion e edição",
+   "papel": "Renderizador 1080x1920 30 fps"
+  },
+  {
+   "id": "R087",
+   "etapa": "7 Motion e edição",
+   "papel": "Codificador H.264"
+  },
+  {
+   "id": "R088",
+   "etapa": "7 Motion e edição",
+   "papel": "Conferente de quadros-chave"
+  },
+  {
+   "id": "R089",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor do checklist de 20 itens"
+  },
+  {
+   "id": "R090",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de gancho (1,5 s)"
+  },
+  {
+   "id": "R091",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de retenção"
+  },
+  {
+   "id": "R092",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de legenda (100% fiel à fala)"
+  },
+  {
+   "id": "R093",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de áudio"
+  },
+  {
+   "id": "R094",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de marca"
+  },
+  {
+   "id": "R095",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor jurídico (direitos, imagens, rótulo de IA)"
+  },
+  {
+   "id": "R096",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de promessas (nada de resultado garantido)"
+  },
+  {
+   "id": "R097",
+   "etapa": "8 Qualidade",
+   "papel": "Revisor de originalidade (sem marca d'água, sem repost)"
+  },
+  {
+   "id": "R098",
+   "etapa": "8 Qualidade",
+   "papel": "Aprovador final"
+  },
+  {
+   "id": "R099",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Publicador do Instagram"
+  },
+  {
+   "id": "R100",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Agendador de horário"
+  },
+  {
+   "id": "R101",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Configurador de rótulo de IA"
+  },
+  {
+   "id": "R102",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Fixador de comentário"
+  },
+  {
+   "id": "R103",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Respondedor de comentários"
+  },
+  {
+   "id": "R104",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Respondedor de DM \"PRÉVIA\""
+  },
+  {
+   "id": "R105",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Encaminhador de leads para o CRM"
+  },
+  {
+   "id": "R106",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Publicador de stories de apoio"
+  },
+  {
+   "id": "R107",
+   "etapa": "9 Publicação e comunidade",
+   "papel": "Repostador em destaques"
+  },
+  {
+   "id": "R108",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Coletor de métricas em 48 h"
+  },
+  {
+   "id": "R109",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Coletor de métricas em 7 dias"
+  },
+  {
+   "id": "R110",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Analista de taxa de pulo"
+  },
+  {
+   "id": "R111",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Analista de tempo médio"
+  },
+  {
+   "id": "R112",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Analista de envios por alcance"
+  },
+  {
+   "id": "R113",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Analista de seguidores por reel"
+  },
+  {
+   "id": "R114",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Analista de DMs e leads gerados"
+  },
+  {
+   "id": "R115",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Reescritor de gancho para reel fraco"
+  },
+  {
+   "id": "R116",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Relator semanal ao Arthur"
+  },
+  {
+   "id": "R117",
+   "etapa": "10 Métricas e melhoria",
+   "papel": "Arquivista de vencedores (vira série)"
+  }
+ ]
+}

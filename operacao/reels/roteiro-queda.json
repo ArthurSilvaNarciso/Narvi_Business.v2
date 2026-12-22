@@ -1,0 +1,10 @@
+{"voz":"tts/pt_BR-faber-medium.onnx","velocidade":0.86,"bpm":124,
+ "cenas":[
+  {"tipo":"queda","linhas":["TÁ *CAINDO*","_TUDO_"],"fala":"Tá caindo tudo. E não é a bolsa de valores.","min":3.2},
+  {"tipo":"titulo","linhas":["É O *ORÇAMENTO*","DA SUA","MARCENARIA"],"fala":"É o orçamento da marcenaria que vive só de indicação."},
+  {"tipo":"busca","demo":true,"consulta":"móveis planejados perto de mim","resultados":[["Ateliê Veio · Móveis Planejados","Site com projetos por ambiente","Site · WhatsApp"],["Marcenaria do bairro","Sem site","" ],["Planejados Centro","Só Instagram",""]],"fala":"Hoje o cliente faz isso antes de te chamar. Pesquisa no Google, abre o site, olha os projetos."},
+  {"tipo":"site","demo":true,"fala":"E manda mensagem para quem aparece com foto por ambiente e botão de WhatsApp."},
+  {"tipo":"lista","titulo":"SEM SITE, ELE...","itens":["Não te acha","Não vê seus projetos","Chama o _concorrente_"],"fala":"Sem site, ele não te acha, não vê seus projetos, e fecha com o concorrente."},
+  {"tipo":"zap","msgs":[["c","Vocês têm site pra eu ver os trabalhos?"],["n","Tenho sim! Olha aqui, com os projetos por ambiente."],["c","Nossa, que lindo. Quero um orçamento."]],"fala":"A Narvi monta uma prévia do site da sua marcenaria, com as suas fotos, de graça, antes de você decidir qualquer coisa."},
+  {"tipo":"cta","linhas":["COMENTA","*PRÉVIA*"],"palavra":"PRÉVIA","fala":"Comenta prévia aqui embaixo, que eu te mostro como fica a sua.","folga":1.2}
+ ]}
