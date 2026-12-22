@@ -1,0 +1,7 @@
+{"bpm": 100, "cenas": [
+ {"tipo": "gancho", "dur": 3.2, "eyebrow": "Marcenaria e planejados", "linhas": ["Seu cliente", "pesquisou *você*", "no Google."]},
+ {"tipo": "dor", "dur": 4.2, "titulo": "E achou o *concorrente*.", "itens": ["Sem site, só Instagram", "Fotos espalhadas no WhatsApp", "Orçamento que some na conversa"]},
+ {"tipo": "virada", "dur": 4.0, "eyebrow": "A virada", "titulo": "Um site com os *seus* projetos."},
+ {"tipo": "passos", "dur": 4.6, "titulo": "Como a *Narvi* faz", "passos": [["Você manda as fotos", "dos projetos que já entregou"], ["Montamos a prévia grátis", "você vê antes de decidir"], ["Site no ar", "com orçamento direto no WhatsApp"]]},
+ {"tipo": "cta", "dur": 3.4, "titulo": "Quer ver a *prévia* do seu?", "texto": "Comente a palavra abaixo ou chame no direct", "palavra": "SITE"}
+]}
