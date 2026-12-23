@@ -1,0 +1,321 @@
+{
+ "total": 63,
+ "observacao": "Cada papel é uma verificação com critério próprio, feita em ordem pelo agente de Prévias. Todos precisam aprovar; reprovou, corrige e repete a etapa.",
+ "papeis": [
+  {
+   "id": "P001",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Leitor da conversa: o que o cliente pediu e disse"
+  },
+  {
+   "id": "P002",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Conferidor de cidade, bairro e endereço no Google"
+  },
+  {
+   "id": "P003",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Conferidor de WhatsApp de contato (o confirmado pelo cliente vale mais)"
+  },
+  {
+   "id": "P004",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Conferidor de horário de funcionamento"
+  },
+  {
+   "id": "P005",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Leitor do site atual: o que manter e o que está ruim"
+  },
+  {
+   "id": "P006",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Leitor do Instagram da empresa"
+  },
+  {
+   "id": "P007",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Copiador fiel de avaliações reais do Google"
+  },
+  {
+   "id": "P008",
+   "etapa": "1 Pesquisa do cliente",
+   "papel": "Guardião da exclusividade (nenhuma loja de Valença - RJ)"
+  },
+  {
+   "id": "P009",
+   "etapa": "2 Fotos",
+   "papel": "Caçador de fotos dos projetos da própria empresa"
+  },
+  {
+   "id": "P010",
+   "etapa": "2 Fotos",
+   "papel": "Barreira de autoria: nada de outra empresa, banco de imagem ou IA"
+  },
+  {
+   "id": "P011",
+   "etapa": "2 Fotos",
+   "papel": "Seletor das 3 fotos do topo (horizontais, nítidas, ambientes diferentes)"
+  },
+  {
+   "id": "P012",
+   "etapa": "2 Fotos",
+   "papel": "Avaliador de nitidez e tamanho"
+  },
+  {
+   "id": "P013",
+   "etapa": "2 Fotos",
+   "papel": "Ampliador de foto pequena"
+  },
+  {
+   "id": "P014",
+   "etapa": "2 Fotos",
+   "papel": "Fiscal de deformação depois da ampliação"
+  },
+  {
+   "id": "P015",
+   "etapa": "2 Fotos",
+   "papel": "Fiscal de bagunça, sujeira e objeto pessoal em destaque"
+  },
+  {
+   "id": "P016",
+   "etapa": "2 Fotos",
+   "papel": "Fiscal de rosto, placa e documento na foto"
+  },
+  {
+   "id": "P017",
+   "etapa": "2 Fotos",
+   "papel": "Editor de corte (nada importante cortado no computador nem no celular)"
+  },
+  {
+   "id": "P018",
+   "etapa": "2 Fotos",
+   "papel": "Curador da ordem da galeria (os mais fortes primeiro)"
+  },
+  {
+   "id": "P019",
+   "etapa": "2 Fotos",
+   "papel": "Fiscal de foto repetida em seções vizinhas"
+  },
+  {
+   "id": "P020",
+   "etapa": "3 Identidade",
+   "papel": "Tratador do logo (limpo, sem fundo, na melhor qualidade)"
+  },
+  {
+   "id": "P021",
+   "etapa": "3 Identidade",
+   "papel": "Colorista: cor de destaque tirada do logo"
+  },
+  {
+   "id": "P022",
+   "etapa": "3 Identidade",
+   "papel": "Tipógrafo: peso do nome gigante igual ao do logo"
+  },
+  {
+   "id": "P023",
+   "etapa": "3 Identidade",
+   "papel": "Fiscal de herança do modelo (faixas, cores e textos da Independência)"
+  },
+  {
+   "id": "P024",
+   "etapa": "3 Identidade",
+   "papel": "Fiscal de contraste em fundo claro"
+  },
+  {
+   "id": "P025",
+   "etapa": "3 Identidade",
+   "papel": "Fiscal de contraste em fundo escuro e rodapé"
+  },
+  {
+   "id": "P026",
+   "etapa": "3 Identidade",
+   "papel": "Fiscal de legibilidade do texto sobre a foto do topo"
+  },
+  {
+   "id": "P027",
+   "etapa": "4 Texto",
+   "papel": "Redator do topo (o que faz e onde, em uma frase)"
+  },
+  {
+   "id": "P028",
+   "etapa": "4 Texto",
+   "papel": "Redator do Sobre nós"
+  },
+  {
+   "id": "P029",
+   "etapa": "4 Texto",
+   "papel": "Nomeador honesto de projetos (só o que aparece na foto)"
+  },
+  {
+   "id": "P030",
+   "etapa": "4 Texto",
+   "papel": "Redator das etapas do atendimento"
+  },
+  {
+   "id": "P031",
+   "etapa": "4 Texto",
+   "papel": "Redator dos diferenciais (só o que as avaliações ou o site confirmam)"
+  },
+  {
+   "id": "P032",
+   "etapa": "4 Texto",
+   "papel": "Redator das perguntas frequentes"
+  },
+  {
+   "id": "P033",
+   "etapa": "4 Texto",
+   "papel": "Barreira de promessa inventada (prazo, garantia, material, tempo de mercado)"
+  },
+  {
+   "id": "P034",
+   "etapa": "4 Texto",
+   "papel": "Revisor de português e acentos"
+  },
+  {
+   "id": "P035",
+   "etapa": "4 Texto",
+   "papel": "Fiscal de concordância do nome (o Studio, a Marcenaria)"
+  },
+  {
+   "id": "P036",
+   "etapa": "4 Texto",
+   "papel": "Redator dos botões e das mensagens prontas do WhatsApp"
+  },
+  {
+   "id": "P037",
+   "etapa": "5 Montagem",
+   "papel": "Montador do cliente.json"
+  },
+  {
+   "id": "P038",
+   "etapa": "5 Montagem",
+   "papel": "Gerador da página no padrão Narvi"
+  },
+  {
+   "id": "P039",
+   "etapa": "5 Montagem",
+   "papel": "Montador da galeria (8 ou mais, número par)"
+  },
+  {
+   "id": "P040",
+   "etapa": "5 Montagem",
+   "papel": "Montador do orçamento em três toques"
+  },
+  {
+   "id": "P041",
+   "etapa": "5 Montagem",
+   "papel": "Montador do cartão de endereço"
+  },
+  {
+   "id": "P042",
+   "etapa": "5 Montagem",
+   "papel": "Montador do menu e das âncoras"
+  },
+  {
+   "id": "P043",
+   "etapa": "5 Montagem",
+   "papel": "Ajustador de movimento e transições"
+  },
+  {
+   "id": "P044",
+   "etapa": "6 Testes",
+   "papel": "Testador no computador 1440"
+  },
+  {
+   "id": "P045",
+   "etapa": "6 Testes",
+   "papel": "Testador no tablet 820"
+  },
+  {
+   "id": "P046",
+   "etapa": "6 Testes",
+   "papel": "Testador no celular 390"
+  },
+  {
+   "id": "P047",
+   "etapa": "6 Testes",
+   "papel": "Testador no celular pequeno 360"
+  },
+  {
+   "id": "P048",
+   "etapa": "6 Testes",
+   "papel": "Testador de todos os links do WhatsApp"
+  },
+  {
+   "id": "P049",
+   "etapa": "6 Testes",
+   "papel": "Testador do menu"
+  },
+  {
+   "id": "P050",
+   "etapa": "6 Testes",
+   "papel": "Testador do formulário de orçamento"
+  },
+  {
+   "id": "P051",
+   "etapa": "6 Testes",
+   "papel": "Caçador de erro de script e imagem quebrada"
+  },
+  {
+   "id": "P052",
+   "etapa": "6 Testes",
+   "papel": "Fiscal de peso das imagens"
+  },
+  {
+   "id": "P053",
+   "etapa": "6 Testes",
+   "papel": "Fiscal de rolagem lateral e texto cortado"
+  },
+  {
+   "id": "P054",
+   "etapa": "7 Aprovação final",
+   "papel": "Olhar do dono da marcenaria: isso me representa?"
+  },
+  {
+   "id": "P055",
+   "etapa": "7 Aprovação final",
+   "papel": "Olhar do cliente final: eu pediria orçamento aqui?"
+  },
+  {
+   "id": "P056",
+   "etapa": "7 Aprovação final",
+   "papel": "Diretor de arte: está no nível do site da Independência?"
+  },
+  {
+   "id": "P057",
+   "etapa": "7 Aprovação final",
+   "papel": "Comparador com o site atual do cliente: ficou claramente melhor?"
+  },
+  {
+   "id": "P058",
+   "etapa": "7 Aprovação final",
+   "papel": "Advogado do diabo: ache 3 defeitos e corrija"
+  },
+  {
+   "id": "P059",
+   "etapa": "7 Aprovação final",
+   "papel": "Conferidor final de dados (nome, cidade, WhatsApp, nota)"
+  },
+  {
+   "id": "P060",
+   "etapa": "8 Entrega",
+   "papel": "Fiscal do link: abre para quem não tem conta?"
+  },
+  {
+   "id": "P061",
+   "etapa": "8 Entrega",
+   "papel": "Redator da mensagem de entrega, com as palavras do cliente"
+  },
+  {
+   "id": "P062",
+   "etapa": "8 Entrega",
+   "papel": "Conferidor da conversa certa antes de enviar"
+  },
+  {
+   "id": "P063",
+   "etapa": "8 Entrega",
+   "papel": "Registrador no CRM e no Painel"
+  }
+ ]
+}
