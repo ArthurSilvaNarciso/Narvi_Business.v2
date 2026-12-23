@@ -1,0 +1,46 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+@font-face{font-family:Arc;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+:root{--lima:#B8FF4F;--tinta:#07130C;--verde:#0B3B26;--papel:#EFF2EA;--red:#FF2E2E}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0B3B26;font-family:Arc;-webkit-font-smoothing:antialiased}
+#palco{background:#0B3B26;position:absolute;inset:0;overflow:hidden;transform-origin:50% 45%}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+.s{position:absolute;inset:0;visibility:hidden;perspective:1700px;overflow:hidden}
+.k{position:absolute;left:-1000px;width:3080px;text-align:center;font-weight:900;font-stretch:125%;text-transform:uppercase;line-height:.86;letter-spacing:-.035em;white-space:nowrap;opacity:0;will-change:transform}
+.lm{color:var(--lima)}.br{color:#fff}.pt{color:var(--tinta)}.vm{color:var(--red)}
+.ph{position:absolute;left:230px;top:300px;width:620px;height:1290px;transform-style:preserve-3d}
+.ph .lat{position:absolute;inset:0;border-radius:92px;background:#1b1f1d}
+.ph .cara{position:absolute;inset:0;border-radius:92px;background:#050606;border:4px solid #59625c;padding:16px}
+.ph .tela{position:relative;width:100%;height:100%;border-radius:72px;overflow:hidden;background:#fff}
+.ph .ilha{position:absolute;left:50%;top:18px;width:158px;height:42px;margin-left:-79px;border-radius:30px;background:#000;z-index:9}
+.ph .luz{position:absolute;inset:0;border-radius:72px;z-index:10;pointer-events:none}
+.sit{position:absolute;left:0;top:0;width:100%;background:#F4F1EA;color:#1d1a15}
+.sit header{height:128px;padding:70px 34px 0;font-weight:800;font-stretch:110%;font-size:27px;display:flex;justify-content:space-between}
+.sit .hero{height:700px;position:relative;background-size:cover;background-position:50% 60%}
+.sit .hero h2{position:absolute;left:34px;right:20px;bottom:128px;color:#fff;font-weight:850;font-stretch:112%;font-size:62px;line-height:.95;letter-spacing:-.03em}
+.sit .bt{position:absolute;left:34px;bottom:36px;background:#1FAF5A;color:#fff;border-radius:40px;padding:20px 34px;font-weight:750;font-size:27px}
+.sit .gr{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:34px}.sit .gr div{height:300px;border-radius:20px;background-size:cover;background-position:center;position:relative}
+.sit .gr span{position:absolute;left:18px;bottom:16px;color:#fff;font-weight:800;font-size:26px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.barra{position:absolute;left:28px;right:28px;top:96px;height:104px;border-radius:54px;background:#fff;border:3px solid #cfd6d0;display:flex;align-items:center;padding:0 30px;font-weight:600;font-size:36px;color:#16201a;white-space:nowrap}
+.barra svg{flex:none;margin-right:18px}.cur{width:4px;height:46px;background:#1769ff;margin-left:3px}
+.rz{position:absolute;left:28px;right:28px;border-radius:30px;background:#fff;padding:26px 28px;font-size:26px;color:#56605a;font-weight:500}
+.rz b{display:block;font-size:35px;font-weight:800;color:#14391f;margin-bottom:8px;letter-spacing:-.01em}.rz .foto{height:210px;border-radius:20px;margin-top:18px;background-size:cover;background-position:50% 65%}
+.rz i{font-style:normal;color:#b13a2e;font-weight:700}
+#leg{position:absolute;left:60px;right:60px;top:1500px;text-align:center;font-weight:850;font-stretch:108%;font-size:70px;line-height:1.16;letter-spacing:-.02em;color:#fff}
+#leg span{display:inline-block;padding:2px 18px;border-radius:18px;margin:0 -4px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px rgba(0,0,0,.55)}#leg .on{background:var(--lima);color:var(--tinta);text-shadow:none}
+#leg.esc{color:#0b1c12}#leg.esc span{text-shadow:none}#leg.esc .on{background:#0b3b26;color:#fff}
+#marca{position:absolute;left:56px;top:132px;display:flex;align-items:center;gap:16px;font-weight:800;font-stretch:115%;font-size:30px;color:#fff}#marca img{width:56px;height:56px;border-radius:15px}#marca.esc{color:#0b1c12}
+.faixa{position:absolute;left:0;top:236px;display:flex;align-items:center;height:92px;width:1080px;background:var(--red);color:#fff;font-weight:850;font-stretch:115%;font-size:42px;overflow:hidden}
+.faixa b{background:#fff;color:var(--red);height:100%;padding:0 34px;display:flex;align-items:center;z-index:2}.faixa span{white-space:nowrap;position:absolute;left:300px}
+.card{position:absolute;width:560px;height:720px;left:260px;top:430px;border-radius:44px;background-size:cover;background-position:50% 60%;border:12px solid #fff}
+.bal{position:absolute;border-radius:44px;padding:34px 42px;font-weight:650;font-size:50px;line-height:1.14;letter-spacing:-.01em}
+.slab{position:absolute;top:-200px;height:2320px;width:520px;transform-origin:0 0}
+#fl{position:absolute;inset:0;background:#fff;opacity:0}#vin{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 46%,transparent 60%,rgba(0,0,0,.42));pointer-events:none}
+.chk{position:absolute;display:flex;align-items:center;gap:26px;background:#0b3b26;color:#fff;border-radius:60px;padding:24px 44px 24px 26px;font-weight:800;font-stretch:110%;font-size:48px;white-space:nowrap}.chk u{width:74px;height:74px;border-radius:50%;background:var(--lima);display:grid;place-items:center}
+.cx{position:absolute;left:70px;right:70px;top:905px;height:150px;border-radius:80px;background:#fff;display:flex;align-items:center;padding:0 24px 0 54px;font-weight:800;font-stretch:112%;font-size:58px;color:#07130C}
+.cx .env{margin-left:auto;width:106px;height:106px;border-radius:50%;background:#0b3b26;display:grid;place-items:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter>
+<filter id="rgb"><feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset id="ro" in="r" dx="0" result="r2"/><feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="g"/><feOffset id="go" in="g" dx="0" result="g2"/><feBlend in="r2" in2="g2" mode="screen"/></filter></svg>
+<div id="palco"><canvas id="gl" width="1080" height="1920"></canvas><div id="cenas"></div><div id="vin"></div></div>
+<div id="marca"><img src="assets/logo.png"><span>Narvi</span></div><div id="leg"></div><div id="wipe"></div><div id="fl"></div>
+<script src="filme.js"></script></body></html>
