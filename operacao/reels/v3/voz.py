@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepara a narração: python voz.py narracao.(mp3|wav) roteiro.txt saida_dir  -> voz.wav + palavras.json (tempo exato de cada palavra)."""
-import sys,json,re,subprocess,difflib,unicodedata,numpy as np,soundfile as sf
+import os,sys,json,re,subprocess,difflib,unicodedata,numpy as np,soundfile as sf
 from faster_whisper import WhisperModel
 SR=44100
 def ler(p,sr): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
@@ -30,7 +30,7 @@ for a,b in cortes:
     y.append(seg);p=int(b*SR)
 y.append(x[p:]);y=np.concatenate(y)
 rm=lambda t: t-sum(min(t,b)-a for a,b in cortes if t>a)
-v=1.05; T=[[rm(a)/v,rm(b)/v] for a,b in T]
+v=float(os.environ.get('VEL','1.05')); T=[[rm(a)/v,rm(b)/v] for a,b in T]
 sf.write(out+'/voz_crua.wav',y,SR)
 subprocess.run(['ffmpeg','-y','-v','error','-i',out+'/voz_crua.wav','-af',f'atempo={v},highpass=f=80,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=6:release=90:makeup=3,alimiter=limit=0.95','-ar',str(SR),out+'/voz.wav'],check=True)
 P=[{'w':w,'ini':round(a,3),'fim':round(b,3)} for w,(a,b) in zip(ws,T)]
