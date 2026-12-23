@@ -5,3 +5,5 @@ saida/
 narracao.wav
 filme.js
 package-lock.json
+node_modules/
+koko/
