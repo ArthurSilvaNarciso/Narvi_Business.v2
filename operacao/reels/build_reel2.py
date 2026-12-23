@@ -29,8 +29,8 @@ def grava_wav(p, x):
 
 
 def narrar(texto, modelo, vel, tmp):
-    subprocess.run([sys.executable, "-m", "piper", "-m", modelo, "--length-scale", str(vel), "-f", tmp],
-                   input=texto.encode(), check=True, capture_output=True)
+    subprocess.run([sys.executable, "-m", "piper", "-m", modelo, "--length-scale", str(vel), "--noise-scale", "0.7",
+                    "--noise-w-scale", "1.0", "-f", tmp], input=texto.encode(), check=True, capture_output=True)
     x = ler_wav(tmp)
     env = np.convolve(np.abs(x), np.ones(441) / 441, "same"); fala = np.where(env > 0.02)[0]
     a, b = (fala[0], fala[-1]) if len(fala) else (0, len(x))
@@ -92,16 +92,17 @@ def trilha(seg, cortes, impacto, bpm):
 def main():
     rot, saida = sys.argv[1], sys.argv[2]
     spec = json.load(open(rot, encoding="utf-8"))
-    modelo = os.path.join(AQUI, spec.get("voz", "tts/pt_BR-faber-medium.onnx"))
+    modelo = os.path.join(AQUI, spec.get("voz", "tts/pt_BR-cadu-medium.onnx"))
     if not os.path.exists(modelo):  # baixa a voz pt-BR (Piper, licença aberta) na primeira vez
         os.makedirs(os.path.dirname(modelo), exist_ok=True)
-        base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/"
-        for f in ("pt_BR-faber-medium.onnx", "pt_BR-faber-medium.onnx.json"):
+        nome = os.path.basename(modelo).replace(".onnx", ""); voz = nome.split("-")[1]
+        base = f"https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/{voz}/medium/"
+        for f in (nome + ".onnx", nome + ".onnx.json"):
             subprocess.run(["curl", "-sSL", "-m", "300", "-o", os.path.join(os.path.dirname(modelo), f), base + f], check=True)
     vel = spec.get("velocidade", 0.84); tmpd = saida + "_tmp"; os.makedirs(tmpd, exist_ok=True)
     tl, voz_partes, t = [], [], 0.0
     for i, c in enumerate(spec["cenas"]):
-        x = narrar(c["fala"], modelo, vel, f"{tmpd}/c{i}.wav") if c.get("fala") else np.zeros(0)
+        x = narrar(c["fala"], modelo, c.get("velocidade", vel), f"{tmpd}/c{i}.wav") if c.get("fala") else np.zeros(0)
         lead = c.get("respiro", 0.12 if i else 0.25); d = max(c.get("min", 1.6), lead + len(x) / SR + c.get("folga", 0.28))
         voz_partes.append((t + lead, x))
         tl.append({"ini": round(t, 3), "fim": round(t + d, 3), "cena": c,
@@ -110,7 +111,13 @@ def main():
     dur = t; n = int(dur * SR) + SR
     voz = np.zeros(n)
     for a, x in voz_partes: voz[int(a * SR):int(a * SR) + len(x)] += x
-    grava_wav(f"{tmpd}/voz.wav", voz / (np.abs(voz).max() + 1e-9) * 0.9)
+    grava_wav(f"{tmpd}/voz_crua.wav", voz / (np.abs(voz).max() + 1e-9) * 0.9)
+    # voz de locutor de reel: tom um pouco mais alto e brilhante, compressão forte (mais "na cara"), presença e excitação
+    fx = spec.get("voz_fx", "rubberband=pitch=1.07:formant=preserved,highpass=f=90,equalizer=f=200:t=q:w=1:g=2,"
+                  "equalizer=f=3200:t=q:w=1.2:g=5,aexciter=amount=2:drive=6:freq=4500,"
+                  "acompressor=threshold=-22dB:ratio=5:attack=4:release=80:makeup=7,alimiter=limit=0.95")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmpd}/voz_crua.wav", "-af", fx, "-ar", str(SR), "-ac", "1",
+                    f"{tmpd}/voz.wav"], check=True)
     cortes = [c["ini"] for c in tl[1:]]
     grava_wav(f"{tmpd}/musica.wav", trilha(dur + 1, cortes, tl[0]["fim"], spec.get("bpm", 124)))
     json.dump(tl, open(f"{tmpd}/tl.json", "w"), ensure_ascii=False)
@@ -137,7 +144,7 @@ def main():
         ff.stdin.close(); ff.wait(); b.close()
         if ff.returncode: sys.exit("ffmpeg falhou no vídeo")
     # mixagem: música abaixa quando a voz entra (sidechain) e master em -14 LUFS / -1 dBTP
-    fc = ("[1:a]volume=1.0,asplit=2[v1][v2];[2:a]volume=0.55[m];[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=250[md];"
+    fc = ("[1:a]volume=1.0,asplit=2[v1][v2];[2:a]volume=0.85[m];[m][v1]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=250[md];"
           "[md][v2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=9[a]")
     tmp = saida + ".tmp.mp4"
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tv, "-i", f"{tmpd}/voz.wav", "-i", f"{tmpd}/musica.wav",
