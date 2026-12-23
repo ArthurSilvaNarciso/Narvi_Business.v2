@@ -147,7 +147,7 @@ def gerar(cfg_path, saida):
     # ---- manifesto ----
     linhas = cfg.get("mani_titulo", ["Profissionalismo.", "Pontualidade e bom gosto."])
     for sp, t in zip(s.select("#maniH .l > span"), linhas): sp.string = t
-    mi = s.select_one(".mani-img img"); mi["src"] = f"img/{f('mani', 2)}"; mi["alt"] = f"Projeto da {emp}"
+    mi = s.select_one(".mani-img img"); mi["src"] = f"img/{f('mani', 2)}"; mi["alt"] = f"Projeto d{art} {emp}"
     ps = s.select(".mani-t p")
     mt = cfg.get("mani_textos", [f"Da cozinha ao closet, do painel da sala ao quarto: {art} {curto} projeta e fabrica cada móvel sob medida, pensando no espaço e na rotina de quem vai usar.",
                                  "Os clientes destacam o atendimento, a qualidade dos móveis e a entrega dentro do prazo."])
@@ -229,6 +229,30 @@ def gerar(cfg_path, saida):
         elif h == "Horário": b.span.string = cfg.get("horario", "Atendimento de segunda a sábado")
     rm = s.find(id="rodMarca"); rm.select_one(".mb").string = wm[:corte]; rm.select_one(".mp").string = wm[corte:]
     base = s.select(".rod-base span"); base[0].string = f"© 2026 {emp} · {cid} - {uf}"
+
+    # ---- mapa: a página de prévia bloqueia iframe de outros sites, então vai um cartão com link ----
+    if not cfg.get("mapa_iframe"):
+        mapa = s.select_one(".rod-map"); mapa.clear(); mapa["class"] = ["rod-mapa"]
+        a = s.new_tag("a", href=f"https://www.google.com/maps/search/?api=1&query={q_maps}", target="_blank", rel="noopener")
+        sm = s.new_tag("small"); sm.string = "Onde estamos"; b_ = s.new_tag("b"); b_.string = endereco
+        sp = s.new_tag("span"); sp.string = "Abrir no Google Maps →"
+        for x in (sm, b_, sp): a.append(x)
+        mapa.append(a)
+
+    # ---- as faixas diagonais são da identidade da Independência: só entram se o cliente pedir ----
+    if not cfg.get("faixas"):
+        for x in s.select(".slx"): x.decompose()
+    # peso do nome gigante igual ao do logo: "forte-fino" (padrão), "fino-forte" ou "igual"
+    p1, p2 = {"fino-forte": (300, 800), "igual": (700, 700)}.get(cfg.get("wordmark_peso", "forte-fino"), (700, 400))
+    s.head.append(s.new_tag("style")); s.head.find_all("style")[-1].string = (
+        f".wordmark{{font-weight:{p1}}}.wordmark .ch:nth-child(-n+{corte}) i{{font-weight:{p1};color:#fff}}"
+        f".wordmark .ch:nth-child(n+{corte + 1}) i{{font-weight:{p2};color:#fff}}"
+        f".rod .rod-marca .mb{{font-weight:{p1};color:#fff!important}}.rod .rod-marca .mp{{font-weight:{p2};color:rgba(255,255,255,.86)!important}}"
+        ".rod{--marca1:#fff!important;--marca2:#fff!important}.proc{border-top:0}"
+        ".pc small,.card dt,.nota span,.av footer span,.sim-box small{color:#5F594F}"
+        ".hero::after{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 35%,rgba(0,0,0,.22) 60%,rgba(0,0,0,.68))}"
+        ".rod-mapa a{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:200px;padding:24px;background:#171717;border:1px solid rgba(255,255,255,.16);color:#F4F2F0}"
+        ".rod-mapa small{font-size:12.5px;color:rgba(255,255,255,.66)}.rod-mapa b{font-weight:400;font-size:20px;line-height:1.3}.rod-mapa span{font-size:14px;margin-top:8px}")
 
     # ---- aviso de prévia ----
     if not s.select_one(".previa"):

@@ -20,14 +20,18 @@ só o que é do cliente.
    vazia: a seção sai sozinha. Nunca inventar depoimento.
 5. **Gerar**: `python gerar_previa.py cliente.json saida/`
    (o script trava se sobrar qualquer texto da Independência).
-6. **Conferir** a prévia aberta no celular e no computador.
-7. **Publicar como artifact privado** (pasta `saida/` inteira) e registrar na aba
-   "Prévias" do CRM com status `aguardando Arthur`. **Só vai ao cliente depois do ok do Arthur.**
+6. **Conferir**: `python conferir.py saida/ cliente.json prints/` tem que dar tudo OK. Depois,
+   OLHE todos os prints e passe pelos papéis de `agentes_previa.json`, um por um. Reprovou, corrija e repita.
+7. **Publicar** como artifact (pasta `saida/` inteira) e registrar na aba "Prévias" do CRM.
+8. **Enviar ao cliente**: desde 23/12/2026 o Arthur autorizou o envio automático da prévia que passou por
+   toda a revisão. Só envie se o link abrir para qualquer pessoa (`read` = `public`). Artifact novo nasce
+   privado e só o Arthur muda isso (Compartilhar > qualquer pessoa com o link).
 
 ## Regras
 
 - Exclusividade: nada de prévia com este modelo para marcenaria de **Valença - RJ**
   (contrato da Independência).
-- A cor de destaque (`acento`) sai do logo do cliente.
+- A cor de destaque (`acento`) e o peso do nome (`wordmark_peso`: `forte-fino`, `fino-forte`, `igual`)
+  saem do logo do cliente. As faixas diagonais são da Independência: não use `faixas`.
 - 400 dpi é a marcação de impressão pedida pelo Arthur; no site o que conta é o
   tamanho em pixels (3840/2400).
