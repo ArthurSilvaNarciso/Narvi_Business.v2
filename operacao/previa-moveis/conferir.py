@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Revisão automática da prévia. Uso: python conferir.py saida/ cliente.json [pasta_prints]
+"""Revisão automática da prévia. Uso: python conferir.py saida/ cliente.json [pasta_prints] [endereço publicado]
 Sai com erro se algo reprovar. Os prints são para o revisor OLHAR (agentes_previa.json)."""
 import json, os, re, sys
 from bs4 import BeautifulSoup
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=exe, args=["--no-sandbox"])
     for nome, w, alt, mob in (("pc", 1440, 900, False), ("tablet", 820, 1180, True), ("cel", 390, 844, True), ("cel-pequeno", 360, 640, True)):
         pg = b.new_context(viewport={"width": w, "height": alt}, has_touch=mob, is_mobile=mob).new_page(); er = []
-        pg.on("pageerror", lambda e: er.append(str(e))); pg.goto(f"file://{pasta}/index.html"); pg.wait_for_timeout(3000)
+        pg.on("pageerror", lambda e: er.append(str(e))); pg.on("console", lambda m: er.append(m.text) if "Content Security" in m.text else None); pg.goto(sys.argv[4] if len(sys.argv) > 4 else f"file://{pasta}/index.html"); pg.wait_for_timeout(3000)
         ok(f"{nome}: sem erro de script", not er, str(er)[:200])
         ok(f"{nome}: sem rolagem lateral", pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         r = pg.evaluate("(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('wordmark'));const b=r.getBoundingClientRect();return b.left>=-2&&b.right<=innerWidth+2})()")

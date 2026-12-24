@@ -22,10 +22,14 @@ só o que é do cliente.
    (o script trava se sobrar qualquer texto da Independência).
 6. **Conferir**: `python conferir.py saida/ cliente.json prints/` tem que dar tudo OK. Depois,
    OLHE todos os prints e passe pelos papéis de `agentes_previa.json`, um por um. Reprovou, corrija e repita.
-7. **Publicar** como artifact (pasta `saida/` inteira) e registrar na aba "Prévias" do CRM.
-8. **Enviar ao cliente**: desde 23/12/2026 o Arthur autorizou o envio automático da prévia que passou por
-   toda a revisão. Só envie se o link abrir para qualquer pessoa (`read` = `public`). Artifact novo nasce
-   privado e só o Arthur muda isso (Compartilhar > qualquer pessoa com o link).
+7. **Empacotar**: `python empacotar.py saida/ publicar/ <slug>`. O site da Narvi bloqueia script dentro do
+   HTML; aqui ele vira arquivo separado e as fotos ficam leves para o celular.
+8. **Publicar** em `https://narvibusiness.com/previa/<slug>/` pelo Gerenciador de arquivos da Hostinger
+   (hPanel, Chrome do Arthur). Criar a pasta `public_html/previa/<slug>` e `img` dentro dela e enviar os
+   arquivos (até 3,8 MB por envio). Só mexer na pasta desse cliente. Pediu login: parar e avisar o Arthur.
+9. **Conferir publicado**: abrir o link no Chrome e olhar topo, menu, fotos e rolagem até o fim.
+10. **Enviar ao cliente**: desde 23/12/2026 o Arthur autorizou o envio automático da prévia que passou por
+   toda a revisão. O link já nasce aberto, não precisa compartilhar nada. Registrar na aba "Prévias".
 
 ## Regras
 
