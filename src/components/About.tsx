@@ -20,9 +20,9 @@ const PILLARS = [
 ];
 
 const STATS = [
-  { value: '+120', label: 'projetos entregues' },
-  { value: '98%', label: 'de retenção de clientes' },
-  { value: '15 dias', label: 'até o primeiro entregável' },
+  { value: 'Grátis', label: 'prévia com as suas fotos' },
+  { value: '2 h', label: 'para a prévia sair (horário comercial)' },
+  { value: '1 dia útil', label: 'para o site entrar no ar após o contrato' },
 ];
 
 export default function About() {

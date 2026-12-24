@@ -12,7 +12,7 @@ export const HERO_GRADIENT = `linear-gradient(to bottom, ${BRAND.mint} 0%, ${BRA
 export const NAV_ITEMS = [
   { label: 'Sobre', href: '#sobre' },
   { label: 'Soluções', href: '#solucoes' },
-  { label: 'Depoimentos', href: '#depoimentos' },
+  { label: 'Clientes', href: '#clientes' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contato', href: '#contato' },
 ] as const;

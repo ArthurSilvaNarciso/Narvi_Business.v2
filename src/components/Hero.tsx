@@ -73,10 +73,10 @@ export default function Hero() {
 
       <div className="relative z-30 mt-auto pb-10 sm:pb-16 flex flex-col items-center text-center px-4">
         <h1 className="font-display text-white text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 max-w-3xl">
-          Tecnologia que se adapta ao seu negócio
+          Site para marcenaria e loja de móveis planejados
         </h1>
         <p className="text-white/85 text-sm sm:text-base md:text-lg mb-6 max-w-xl">
-          Software, dados e automação sob medida — do primeiro diagnóstico à operação rodando.
+          Seus ambientes prontos, botão de WhatsApp e ligação com o Google Maps. A gente monta uma prévia grátis com as suas fotos antes de você decidir.
         </p>
         <a
           href="#contato"

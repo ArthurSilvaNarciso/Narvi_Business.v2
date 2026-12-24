@@ -1,59 +1,57 @@
-import { Quote } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { BRAND } from '../brand';
 
-const REVIEWS = [
+const CLIENTS = [
   {
-    quote:
-      'Trocamos três planilhas e um sistema legado por uma plataforma só. O time inteiro parou de perder meio dia por semana com retrabalho.',
-    name: 'Marina Alves',
-    role: 'Diretora de Operações, Logística Verde',
+    name: 'Independência Móveis Planejados',
+    role: 'Site de móveis planejados · Valença - RJ',
+    url: 'https://independenciaplanejados.com.br',
   },
   {
-    quote:
-      'O que mais me surpreendeu foi o diagnóstico. Eles chegaram apontando um problema de processo que a gente nem tinha mapeado ainda.',
-    name: 'Rafael TeixeIra',
-    role: 'CEO, Grupo Meridiano',
+    name: 'Stay Móveis Artesanais',
+    role: 'Site de móveis artesanais',
+    url: 'https://staymoveisartesanais.com.br',
   },
   {
-    quote:
-      'Entregaram o primeiro módulo em duas semanas e seguiram ajustando com a gente. Sem sumir depois que o contrato fechou.',
-    name: 'Juliana Costa',
-    role: 'Head de Tecnologia, Rede Vitta',
+    name: 'Platore Movelaria',
+    role: 'Catálogo virtual de movelaria',
+    url: 'https://platoremovelaria.com.br',
   },
 ];
 
 export default function Testimonials() {
   return (
     <section
-      id="depoimentos"
+      id="clientes"
       className="py-20 sm:py-28 px-4 sm:px-6 md:px-12"
       style={{ background: `linear-gradient(160deg, ${BRAND.deep} 0%, ${BRAND.ink} 100%)` }}
     >
       <div className="max-w-6xl mx-auto">
         <div className="max-w-2xl mb-12 sm:mb-16">
           <span className="inline-block text-xs font-semibold tracking-[0.2em] uppercase mb-4 text-white/60">
-            Depoimentos
+            Clientes
           </span>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
-            Quem já trabalhou com a gente
+            Sites que a gente colocou no ar
           </h2>
         </div>
 
         <div className="grid md:grid-cols-3 gap-5">
-          {REVIEWS.map((r) => (
-            <figure
-              key={r.name}
-              className="flex flex-col p-7 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm"
+          {CLIENTS.map((c) => (
+            <a
+              key={c.name}
+              href={c.url}
+              target="_blank"
+              rel="noopener"
+              className="flex flex-col p-7 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm hover:bg-white/15 transition-colors"
             >
-              <Quote className="w-8 h-8 mb-4 shrink-0" style={{ color: BRAND.mint }} />
-              <blockquote className="text-white/90 text-sm sm:text-base leading-relaxed flex-1">
-                {r.quote}
-              </blockquote>
-              <figcaption className="mt-6 pt-5 border-t border-white/15">
-                <div className="font-semibold text-white">{r.name}</div>
-                <div className="text-xs sm:text-sm text-white/60 mt-0.5">{r.role}</div>
-              </figcaption>
-            </figure>
+              <div className="font-semibold text-lg text-white">{c.name}</div>
+              <div className="text-sm text-white/70 mt-1 flex-1">{c.role}</div>
+              <div className="mt-6 pt-5 border-t border-white/15 flex items-center gap-2 text-sm" style={{ color: BRAND.mint }}>
+                Ver o site no ar
+                <ExternalLink className="w-4 h-4" />
+              </div>
+            </a>
           ))}
         </div>
       </div>

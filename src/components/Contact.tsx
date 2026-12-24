@@ -4,8 +4,8 @@ import { BRAND } from '../brand';
 
 const CHANNELS = [
   { icon: Mail, label: 'contato@narvibusiness.com' },
-  { icon: Phone, label: '+55 (11) 4000-0000' },
-  { icon: MapPin, label: 'São Paulo — atendimento remoto para todo o Brasil' },
+  { icon: Phone, label: 'WhatsApp (24) 93618-1868' },
+  { icon: MapPin, label: 'Resende - RJ — atendimento remoto para todo o Brasil' },
   { icon: Clock, label: 'Seg a sex, 9h às 18h' },
 ];
 
