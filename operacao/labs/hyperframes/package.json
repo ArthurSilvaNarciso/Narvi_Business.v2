@@ -1,0 +1,8 @@
+{
+  "name": "narvi-labs-hyperframes",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "hyperframes": "0.10.68"
+  }
+}
