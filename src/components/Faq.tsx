@@ -2,26 +2,30 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { BRAND } from '../brand';
 
-const QUESTIONS = [
+export const QUESTIONS = [
   {
-    q: 'Vocês atendem empresas de qualquer porte?',
-    a: 'Sim. Trabalhamos desde negócios com uma pessoa até operações com centenas de funcionários. O que muda é o escopo e o ritmo — o diagnóstico inicial define isso junto com você.',
+    q: 'A prévia do site é grátis mesmo?',
+    a: 'É. A gente monta o site com as fotos dos seus ambientes e as avaliações reais do seu Google e te manda o link. Você só paga se quiser colocar no ar.',
   },
   {
-    q: 'Quanto tempo leva até eu ver алguma coisa funcionando?',
-    a: 'O primeiro entregável costuma sair em cerca de 15 dias. Não é um protótipo descartável: é uma parte real do sistema, já rodando, para você validar a direção antes de seguir.',
+    q: 'Em quanto tempo o site da minha marcenaria fica pronto?',
+    a: 'A prévia sai em até 2 horas no horário comercial. Depois que você aprova e assina o contrato, o site entra no ar em 1 dia útil.',
   },
   {
-    q: 'Como funciona a cobrança?',
-    a: 'Projetos fechados têm escopo e valor definidos antes de começar. Para evoluções contínuas trabalhamos com mensalidade, com horas acordadas e relatório do que foi entregue.',
+    q: 'O domínio fica no meu nome?',
+    a: 'Fica. O .com.br é registrado no seu CPF ou CNPJ, no Registro.br. O site é seu.',
   },
   {
-    q: 'O código fica com vocês ou comigo?',
-    a: 'Com você. Todo o código, a documentação e os acessos de infraestrutura são seus desde o primeiro dia, em repositório da sua empresa. Não prendemos ninguém por dependência técnica.',
+    q: 'Vou aparecer no Google?',
+    a: 'O site é feito com os termos que as pessoas realmente buscam, como "móveis planejados" com o nome da sua cidade, e ligado ao seu perfil do Google Maps. Ninguém pode garantir o 1º lugar no Google, e a gente também não promete isso.',
   },
   {
-    q: 'E se eu já tiver um sistema legado?',
-    a: 'É o cenário mais comum. Avaliamos o que vale manter, o que vale integrar e o que vale reescrever, e fazemos a migração em etapas para a operação não parar.',
+    q: 'Vocês atendem fora do Rio de Janeiro?',
+    a: 'Sim. A Narvi fica em Resende - RJ e atende marcenarias e lojas de móveis planejados de todo o Brasil, com tudo combinado pelo WhatsApp.',
+  },
+  {
+    q: 'Como funciona o pagamento?',
+    a: 'Contrato primeiro, depois Pix. A criação pode ser dividida em 2x e a mensalidade, que cobre os ajustes do dia a dia (foto nova, texto, telefone), só começa no 2º mês.',
   },
 ];
 

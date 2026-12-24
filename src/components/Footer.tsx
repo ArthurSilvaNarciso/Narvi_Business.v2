@@ -17,6 +17,12 @@ export default function Footer() {
                 {item.label}
               </a>
             ))}
+            <a
+              href="/site-para-marcenaria/"
+              className="text-sm text-white/70 hover:text-white transition-colors"
+            >
+              Site para marcenaria: o que precisa ter
+            </a>
           </nav>
         </div>
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
