@@ -4,18 +4,18 @@ import { BRAND } from '../brand';
 const PILLARS = [
   {
     icon: Compass,
-    title: 'Diagnóstico antes de código',
-    text: 'Entendemos o gargalo real antes de propor solução. Nada de tecnologia procurando problema.',
+    title: 'Feito só para marcenaria e móveis planejados',
+    text: 'A Narvi cria sites para marcenarias, movelarias e lojas de móveis planejados. Cada site mostra as fotos dos ambientes do cliente, tem botão de WhatsApp e é ligado ao perfil do Google Maps.',
   },
   {
     icon: Gauge,
-    title: 'Entrega em ciclos curtos',
-    text: 'Você vê valor rodando em semanas, não em trimestres. Ajustamos o rumo com você no processo.',
+    title: 'Você vê o site antes de pagar',
+    text: 'A prévia é grátis e sai em até 2 horas no horário comercial. Depois do contrato assinado, o site entra no ar em 1 dia útil, com o domínio .com.br no seu CPF ou CNPJ.',
   },
   {
     icon: HeartHandshake,
-    title: 'Parceria depois do go-live',
-    text: 'Continuamos junto após a entrega, monitorando, corrigindo e evoluindo o que foi construído.',
+    title: 'Preço claro e ajuda depois',
+    text: 'A implantação custa R$ 500 (pode ser em 2x) e a mensalidade é de R$ 50 a partir do 2º mês. A mensalidade cobre os ajustes do dia a dia, como foto nova, texto e telefone.',
   },
 ];
 
@@ -41,16 +41,16 @@ export default function About() {
               className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-6"
               style={{ color: BRAND.navy }}
             >
-              Somos a equipe de tecnologia que o seu negócio ainda não tem
+              Sites para marcenarias e lojas de móveis planejados
             </h2>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-4">
-              A narvi business nasceu para tirar empresas do improviso digital. Assumimos a parte
-              técnica inteira — arquitetura, desenvolvimento, dados e infraestrutura — para que a sua
-              equipe possa focar no que ela faz melhor.
+              A Narvi Business é uma empresa de Resende - RJ (CNPJ 64.156.336/0001-20) que cria
+              sites para marcenarias, movelarias e lojas de móveis planejados de todo o Brasil. O
+              atendimento é todo pelo WhatsApp.
             </p>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-              O camaleão não é enfeite: ele é o nosso jeito de trabalhar. Cada empresa tem um
-              contexto, um orçamento e um ritmo. A solução se adapta a você, nunca o contrário.
+              O camaleão é o nosso símbolo: cada marcenaria tem o seu estilo, e o site se adapta às
+              fotos, às cores e à cidade de cada cliente.
             </p>
 
             <div className="grid grid-cols-3 gap-4 sm:gap-6 mt-10 pt-8 border-t border-slate-200">
