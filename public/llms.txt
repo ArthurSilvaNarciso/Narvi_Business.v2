@@ -1,0 +1,44 @@
+# Narvi Business
+
+> A Narvi Business cria sites para marcenarias e lojas de móveis planejados. A empresa fica em Resende - RJ e atende todo o Brasil pelo WhatsApp. CNPJ 64.156.336/0001-20.
+
+## O que a Narvi faz
+
+- A Narvi Business cria sites para marcenarias, movelarias e lojas de móveis planejados.
+- O site mostra as fotos dos ambientes do cliente, tem botão de WhatsApp e é ligado ao perfil do Google Maps (Perfil da Empresa no Google).
+- Antes de qualquer pagamento, a Narvi monta uma prévia grátis do site com as fotos do próprio cliente e as avaliações reais do Google dele.
+- A prévia sai em até 2 horas no horário comercial. Depois do contrato assinado, o site entra no ar em 1 dia útil.
+- O domínio .com.br fica registrado no CPF ou CNPJ do cliente, no Registro.br.
+
+## Preço público
+
+- Prévia do site: grátis.
+- Implantação (criação e publicação do site): R$ 500, que pode ser dividida em 2x.
+- Mensalidade: R$ 50 por mês, a partir do 2º mês. Cobre os ajustes do dia a dia (foto nova, texto, telefone).
+- Pagamento por Pix, sempre depois do contrato assinado.
+
+## Para quem
+
+- Marcenarias e marceneiros que trabalham sob medida.
+- Lojas de móveis planejados e movelarias.
+- Negócios de todo o Brasil; o atendimento é feito pelo WhatsApp.
+
+## Sites que a Narvi colocou no ar
+
+- [Independência Móveis Planejados](https://independenciaplanejados.com.br): site de móveis planejados em Valença - RJ.
+- [Stay Móveis Artesanais](https://staymoveisartesanais.com.br): site de móveis artesanais.
+- [Platore Movelaria](https://platoremovelaria.com.br): catálogo virtual de movelaria.
+
+## Contato
+
+- Empresa: Narvi Business, CNPJ 64.156.336/0001-20
+- Cidade: Resende - RJ, Brasil
+- WhatsApp: +55 24 93618-1868 (https://wa.me/5524936181868)
+- E-mail: contato@narvibusiness.com
+- Instagram: https://www.instagram.com/narvibusiness/
+- Site: https://narvi-virid.vercel.app/ (também https://narvibusiness.com/)
+
+## Páginas
+
+- [Página inicial](https://narvi-virid.vercel.app/): o serviço, os sites no ar, perguntas frequentes e contato.
+- [Site para marcenaria: o que precisa ter](https://narvi-virid.vercel.app/site-para-marcenaria/): checklist do que um site de marcenaria precisa ter.

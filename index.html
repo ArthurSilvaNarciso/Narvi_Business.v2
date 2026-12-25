@@ -42,6 +42,12 @@
       "address": { "@type": "PostalAddress", "addressLocality": "Resende", "addressRegion": "RJ", "addressCountry": "BR" },
       "areaServed": { "@type": "Country", "name": "Brasil" },
       "sameAs": ["https://narvibusiness.com/", "https://www.instagram.com/narvibusiness/"],
+      "priceRange": "R$ 500 (implantação) + R$ 50/mês",
+      "makesOffer": [
+        { "@type": "Offer", "name": "Prévia do site com as fotos do cliente", "price": "0", "priceCurrency": "BRL" },
+        { "@type": "Offer", "name": "Implantação do site para marcenaria ou loja de móveis planejados", "price": "500", "priceCurrency": "BRL" },
+        { "@type": "Offer", "name": "Mensalidade de manutenção do site (a partir do 2º mês)", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "50", "priceCurrency": "BRL", "unitCode": "MON" } }
+      ],
       "knowsAbout": ["site para marcenaria", "site para loja de móveis planejados", "Google Meu Negócio", "SEO local"]
     },
     {
@@ -60,6 +66,22 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quem faz site para marcenaria e loja de móveis planejados?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Narvi Business, de Resende - RJ (CNPJ 64.156.336/0001-20), cria sites para marcenarias, movelarias e lojas de móveis planejados de todo o Brasil. O site tem as fotos dos seus ambientes, botão de WhatsApp e ligação com o seu perfil do Google Maps, e você vê uma prévia grátis antes de decidir."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quanto custa o site para marcenaria da Narvi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A prévia é grátis. Se você aprovar, a implantação custa R$ 500, que pode ser dividida em 2x, e a mensalidade é de R$ 50 por mês, a partir do 2º mês. O pagamento é por Pix, depois do contrato assinado."
+      }
+    },
     {
       "@type": "Question",
       "name": "A prévia do site é grátis mesmo?",

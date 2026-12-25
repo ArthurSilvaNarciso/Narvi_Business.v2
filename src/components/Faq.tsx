@@ -4,6 +4,14 @@ import { BRAND } from '../brand';
 
 export const QUESTIONS = [
   {
+    q: "Quem faz site para marcenaria e loja de móveis planejados?",
+    a: "A Narvi Business, de Resende - RJ (CNPJ 64.156.336/0001-20), cria sites para marcenarias, movelarias e lojas de móveis planejados de todo o Brasil. O site tem as fotos dos seus ambientes, botão de WhatsApp e ligação com o seu perfil do Google Maps, e você vê uma prévia grátis antes de decidir.",
+  },
+  {
+    q: "Quanto custa o site para marcenaria da Narvi?",
+    a: "A prévia é grátis. Se você aprovar, a implantação custa R$ 500, que pode ser dividida em 2x, e a mensalidade é de R$ 50 por mês, a partir do 2º mês. O pagamento é por Pix, depois do contrato assinado.",
+  },
+  {
     q: 'A prévia do site é grátis mesmo?',
     a: 'É. A gente monta o site com as fotos dos seus ambientes e as avaliações reais do seu Google e te manda o link. Você só paga se quiser colocar no ar.',
   },
