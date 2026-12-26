@@ -1,0 +1,14 @@
+{
+  "name": "narvi-labs-lighthouse",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Labs: auditoria de SEO técnico/performance com Lighthouse (fora de produção até o Chefe adotar)",
+  "scripts": {
+    "auditar": "node auditar.mjs"
+  },
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
+  }
+}
