@@ -43,4 +43,4 @@
 <filter id="rgb"><feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset id="ro" in="r" dx="0" result="r2"/><feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="g"/><feOffset id="go" in="g" dx="0" result="g2"/><feBlend in="r2" in2="g2" mode="screen"/></filter></svg>
 <div id="palco"><canvas id="gl" width="1080" height="1920"></canvas><div id="cenas"></div><div id="vin"></div></div>
 <div id="marca"><img src="assets/logo.png"><span>Narvi</span></div><div id="leg"></div><div id="wipe"></div><div id="fl"></div>
-<script src="filme.js"></script></body></html>
+<script>document.fonts.load('900 40px Arc').then(()=>document.fonts.load('700 40px Arc')).then(()=>{const s=document.createElement('script');s.src='filme.js';document.body.appendChild(s)})</script></body></html>
