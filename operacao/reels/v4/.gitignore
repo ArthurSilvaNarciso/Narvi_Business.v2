@@ -1,0 +1,6 @@
+saida/*
+!saida/.gitkeep
+dados.js
+cbv/
+*.wav
+!voz_ref.wav
