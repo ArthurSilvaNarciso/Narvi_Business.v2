@@ -31,6 +31,23 @@ só o que é do cliente.
 10. **Enviar ao cliente**: desde 23/12/2026 o Arthur autorizou o envio automático da prévia que passou por
    toda a revisão. O link já nasce aberto, não precisa compartilhar nada. Registrar na aba "Prévias".
 
+## Fotos pelo Instagram (testado em 30/12/2026, Essência)
+
+Na aba do perfil, com o Chrome do Arthur:
+1. JavaScript: role a página de 600 em 600 px (900 ms cada) guardando num `Map` o link do post, `img.currentSrc`
+   e `naturalWidth` de cada `a[href*="/p/"] img` (pule os de vídeo). A grade já vem no tamanho original (até 4096 px).
+2. Mostre todas numa grade numerada por cima da página, tire um print e escolha de 12 a 19: ambientes prontos,
+   arrumados, de tipos diferentes, sem gente, sem texto por cima.
+3. Junte as escolhidas num `Blob` só, baixe por um link com `download="<slug>-fotos.bin"` e devolva a lista `n:tamanho`.
+4. `device_stage_files` com `C:\\Users\\tutun\\Downloads\\<slug>-fotos.bin`, depois `dividir.py`.
+Logo: a foto de perfil do WhatsApp do cliente tem 640 px (elemento `image` dos dados do contato). Recorte o círculo em PNG.
+
+## O que olhar sempre nos prints
+
+- Topo: a 1ª foto é a mais bonita e arrumada (nada de louça, detergente, galão de água).
+- Nome gigante com a última letra inteira. Botões com o texto legível.
+- `folhas.py` (rodar na pasta que tem `prints/`) junta os prints em duas folhas para olhar de uma vez.
+
 ## Regras
 
 - Exclusividade: nada de prévia com este modelo para marcenaria de **Valença - RJ**

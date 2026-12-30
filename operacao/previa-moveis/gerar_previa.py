@@ -248,6 +248,8 @@ def gerar(cfg_path, saida):
         f".wordmark{{font-weight:{p1}}}.wordmark .ch:nth-child(-n+{corte}) i{{font-weight:{p1};color:#fff}}"
         f".wordmark .ch:nth-child(n+{corte + 1}) i{{font-weight:{p2};color:#fff}}"
         f".rod .rod-marca .mb{{font-weight:{p1};color:#fff!important}}.rod .rod-marca .mp{{font-weight:{p2};color:rgba(255,255,255,.86)!important}}"
+        ".wordmark .ch:last-child{padding-right:.05em;margin-right:-.05em}"
+        ".pill.linha-p .pill-t,.pill.linha-p .pill-c{color:var(--tinta)}"
         ".rod{--marca1:#fff!important;--marca2:#fff!important}.proc{border-top:0}"
         ".pc small,.card dt,.nota span,.av footer span,.sim-box small{color:#5F594F}"
         ".hero::after{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 35%,rgba(0,0,0,.22) 60%,rgba(0,0,0,.68))}"
@@ -260,7 +262,7 @@ def gerar(cfg_path, saida):
         s.body.append(pv)
 
     out = str(s)
-    out = re.sub(r'var WA = "[^"]*", EMPRESA = "[^"]*"', f'var WA = "https://wa.me/{num}", EMPRESA = {json.dumps(emp)}', out)
+    out = re.sub(r'var WA = "[^"]*", EMPRESA = "[^"]*"', lambda m: f'var WA = "https://wa.me/{num}", EMPRESA = {json.dumps(emp, ensure_ascii=False)}', out)
     # trava: nada do modelo pode sobrar
     restos = [t for t in ("Independ", "Valença", "Adriano", "Higor", "Durval", "98420898", "Ingrid", "Gisela") if t in out]
     if restos:
