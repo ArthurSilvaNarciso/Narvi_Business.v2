@@ -42,7 +42,7 @@ def poe(m,a,x,g=1):
 fx=np.zeros(N)
 for a,n,g in J['sfx']:poe(fx,a,E(n),g)
 # música: tensão -> entra batida no orçamento -> silêncio no "E você?" -> tensão -> refrão quando o site aparece
-bpm=126;b=60/bpm;t0=P['papeis']['ini'];sil=P['silencio'];mo=P['monta']['ini'];m=np.zeros(N);pump=np.ones(N)
+bpm=126;b=60/bpm;t0=P['busca']['ini'];mo=P['monta']['ini'];m=np.zeros(N);pump=np.ones(N)
 k=T(.32);kick=np.tanh(2*np.sin(2*np.pi*(47*k+7*(1-np.exp(-k*34))))*np.exp(-k*9))*.9;cl_=flt(no(.24),'band',[900,6500]);cl_=cl_/abs(cl_).max()*np.exp(-T(.24)*20)*.55;hat=flt(no(.05),'high',7500);hat=hat/abs(hat).max()*np.exp(-T(.05)*75)*.2;oh=flt(no(.17),'high',7000);oh=oh/abs(oh).max()*np.exp(-T(.17)*17)*.17
 hz=lambda n:440*2**((n-69)/12)
 def pad(ns,d,cut): t=T(d);x=sum(2*((hz(n)*q*t+rg.random())%1)-1 for n in ns for q in(.995,1,1.006));return flt(x/len(ns)/3,'low',cut)*np.minimum(1,t*18)*np.minimum(1,(d-t)*18)
@@ -61,10 +61,10 @@ def bloco(ini,fim,cheio):
         if cheio and s in(0,2,3,5,6,8,10,11,13,14):poe(m,a,pluck(AC[c][(i*3)%4]+(12 if s>7 else 0)))
         if s==0:poe(pd,a,pad(AC[c],min(b*4,fim-a),2300 if cheio else 950),.34 if cheio else .22)
         i+=1
-pd=np.zeros(N);t=T(t0);dr=(np.sin(2*np.pi*55*t)+.6*np.sin(2*np.pi*58.3*t)+.4*np.sin(2*np.pi*110*t+np.sin(t*4)))*.2*np.where(t<P['freeze']['ini'],1,.35);poe(m,0,dr);[poe(m,x,kick,.55) for x in np.arange(0,P['freeze']['ini'],b/2)]
-bloco(t0,sil['ini'],0);u=T(mo-P['mapa']['ini']);poe(m,P['mapa']['ini'],(np.sin(2*np.pi*49*u)+.5*np.sin(2*np.pi*51.9*u))*.24);[poe(m,x,kick*.9,.6) for x in np.arange(P['mapa']['ini'],mo-.2,b)];rs=varre(1.3,300,8000);poe(m,mo-1.3,rs*np.linspace(0,1,len(rs))**2.4*.5)
+pd=np.zeros(N);t=T(t0);dr=(np.sin(2*np.pi*55*t)+.6*np.sin(2*np.pi*58.3*t)+.4*np.sin(2*np.pi*110*t+np.sin(t*4)))*.2*np.where(t<P['nem']['ini'],1,.45);poe(m,0,dr);[poe(m,x,kick,.55) for x in np.arange(0,P['nem']['ini'],b/2)]
+bloco(t0,mo,0);rs=varre(1.3,300,8000);poe(m,mo-1.3,rs*np.linspace(0,1,len(rs))**2.4*.5)
 bloco(mo,D-.75,1);poe(m,D-.75,boom,.5);poe(pd,D-.75,pad(AC[0],.75,2300),.3)
 m+=pd*pump;imp=no(.9)*np.exp(-T(.9)*6);rev=fftconvolve(pd+fx*.5,flt(imp,'high',500))[:N];rev=rev/abs(rev).max();m+=rev*.05
-m*=np.where(np.arange(N)/SR>=sil['ini'],np.where(np.arange(N)/SR<P['mapa']['ini'],0,1),1)
+z=P['presenca']['ini'];tt=np.arange(N)/SR;m*=np.where((tt>=z)&(tt<z+.28),.15,1)
 m*=np.minimum(1,(D-np.arange(N)/SR)*4)
 sf.write('saida/musica.wav',np.tanh(m*.8)*.85,SR);sf.write('saida/efeitos.wav',np.tanh(fx*.85),SR)

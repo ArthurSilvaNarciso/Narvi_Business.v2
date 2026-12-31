@@ -1,4 +1,10 @@
-node_modules/
+# gerados a cada rodada (modelo de voz ~3 GB, ambiente, áudio e render)
+cb/
+cbv/
 saida/
-koko/
+narracao.wav
 filme.js
+package-lock.json
+node_modules/
+koko/
+voz.log
